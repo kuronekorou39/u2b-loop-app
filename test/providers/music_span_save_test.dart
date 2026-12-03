@@ -123,6 +123,23 @@ void main() {
     expect(item().headDb, isNull);
   });
 
+  test('和音で広げた曲の範囲は飛ばす長さに使い、拍の範囲は別に残す（手で直したテンポもそのまま）', () async {
+    // 前の解析（版 10）でも拍の範囲は頭 40 秒から・お尻 30 秒前まで。和音で見ると頭 2 秒から曲
+    final x = item()
+      ..musicHeadMs = 40000
+      ..musicTailMs = 30000
+      ..analysisVersion = 10;
+    await AppBoxes.loopItems.put('x', x);
+    await save(const MusicSpanInfo(
+        headMs: 40000, tailMs: 30000, notMusic: false, songHeadMs: 2000, songTailMs: 20000));
+    expect(item().musicHeadMs, 40000);
+    expect(item().musicTailMs, 30000);
+    expect(item().songHeadMs, 2000);
+    expect(item().introSkipMs, 2000);
+    expect(item().outroSkipMs, 20000);
+    expect(item().bpm, 60, reason: '拍の範囲は動いていないので、手で直した BPM は残す');
+  });
+
   test('曲ではないなら BPM は空で、表示は「BPM —」', () async {
     await container.read(loopItemsProvider.notifier).saveAnalysis('x',
         bpm: null,

@@ -105,14 +105,20 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
     }
     var keepTempo = false;
     if (span != null) {
+      final oldBeatHead = item.musicHeadMs, oldBeatTail = item.musicTailMs;
       item.musicHeadMs = span.headMs;
       item.musicTailMs = span.tailMs;
+      item.songHeadMs = span.songHeadMs;
+      item.songTailMs = span.songTailMs;
       item.notMusic = span.notMusic ? true : null;
       item.noSteadyBeat = span.noSteadyBeat ? true : null;
       final version = item.analysisVersion ?? 0;
       // 飛ばす部分が 1 秒以上変わったら、波形から求めたミックス点と音量の流れを取り直す
       final moved = (item.introSkipMs - oldIntro).abs() >= 1000 ||
           ((item.outroSkipMs ?? 0) - oldOutro).abs() >= 1000;
+      // 拍の範囲が動いたか（和音で曲の範囲を広げただけなら、手で直したテンポは残す）
+      final beatMoved = ((span.headMs - (oldBeatHead ?? 0)).abs() >= 1000) ||
+          ((span.tailMs ?? 0) - (oldBeatTail ?? 0)).abs() >= 1000;
       // 版 10 より前の短い曲は波形に穴があり、音量の流れを低く読んでいたので取り直す
       final d = item.durationMs;
       final holey = version < 10 && d != null && d < LoopItem.holeyWaveformMs;
@@ -135,7 +141,7 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
           edited &&
           !span.notMusic &&
           !span.noSteadyBeat &&
-          !moved &&
+          !beatMoved &&
           sections.length < 2;
       item.tempoSectionData =
           keepTempo || sections.length < 2 ? null : TempoSection.flatten(sections);

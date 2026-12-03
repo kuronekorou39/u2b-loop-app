@@ -6,6 +6,7 @@ import 'bpm_key_detector.dart';
 import 'cq_chroma.dart';
 import 'key_sections.dart';
 import 'music_span_detector.dart';
+import 'song_edges.dart';
 import 'tempo_resolver.dart';
 import 'tempo_sections.dart';
 
@@ -54,6 +55,7 @@ class AudioAnalyzer {
   AudioAnalyzer._();
 
   /// 曲の範囲（[MusicSpanDetector]）を求め、その中だけで BPM・キー・拍の格子を求める。
+  /// 曲の範囲は和音が続く限り外へ広げたもの（[MusicSpan.songStartMs]）も出す。
   /// 曲ではないと判定したら BPM・キー・格子は空。
   /// テンポが変わる曲（[TempoSectionDetector]）は、BPM・拍の格子を一番長い区切りだけで求める
   static AudioAnalysisResult analyze(Int16List pcm, int sampleRate) {
@@ -151,12 +153,20 @@ class AudioAnalyzer {
         KeySectionDetector.detect(chroma, sampleRate, startMs: span.startMs);
     final keys = _mainKey(keySections, CqChroma.sum(chroma),
         endMs: span.startMs + musicPart.length * 1000 ~/ sampleRate);
+    // 拍の範囲の外でも、和音が続く限り曲に戻す（拍を揺らして歌う歌い出し・終わり）
+    final lengthMs = pcm.length * 1000 ~/ sampleRate;
+    final song = SongEdges.extend(
+      SongEdges.tonalScores(CqChroma.frames(pcm, sampleRate), sampleRate),
+      beatStartMs: span.startMs,
+      beatEndMs: span.endMs ?? lengthMs,
+      lengthMs: lengthMs,
+    );
     return AudioAnalysisResult(
       bpmCandidates: bpms,
       keyCandidates: keys,
       beatGrid: grid,
       baseGrid: detected?.base.shiftedBy(partStartMs),
-      span: span,
+      span: span.widened(songStartMs: song.startMs, songEndMs: song.endMs),
       sections: outSections,
       keySections: keySections,
       sectionGrids: sectionGrids,

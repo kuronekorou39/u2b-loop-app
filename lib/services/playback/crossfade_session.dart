@@ -61,6 +61,7 @@ class _CrossfadeSession {
     required this.sfxOffsetMs,
     required this.onForceCut,
     required double jogMs,
+    this.levelsAt,
   })  : outVolume = volume,
         appliedInRate = inRate,
         _jogMs = jogMs;
@@ -70,6 +71,10 @@ class _CrossfadeSession {
 
   /// この交差のつなぎ方（開始時に決めたもの。途中で設定が変わっても使い続ける）
   final TransitionRecipe recipe;
+
+  /// 進捗ごとの音量を別に決めたつなぎ（曲の形で決めたつなぎ [PairMix.levels]）。
+  /// null なら [curve] の曲線
+  final ({double out, double in_}) Function(double t)? levelsAt;
 
   /// 交差開始時の出る曲の速度。ブレーキで落とした後はこれに戻す
   final double outRate;
@@ -458,7 +463,7 @@ class _CrossfadeSession {
         : ((pos - start).inMilliseconds / total).clamp(0.0, 1.0);
     // 切替点で前の曲を止める演出は、曲線がカット（[curve]）。トリックが音量を握っていれば
     // それに従い、実時間で切り替えた後は出る曲 0・入る曲 1
-    final levels = _cutFired ? (out: 0.0, in_: 1.0) : curve.levels(t);
+    final levels = _cutFired ? (out: 0.0, in_: 1.0) : (levelsAt ?? curve.levels)(t);
     outVolume = volume * (_outOverride ?? levels.out);
     outPlayer.setVolume(outVolume);
     inPlayer.setVolume(inVolume * levels.in_);

@@ -89,11 +89,12 @@ class LoopItem {
   /// 解析に入れるものを増やしたら上げる（1: 無音、2: 拍の格子、3: 格子の信頼度、4: 小節頭、
   /// 5: 曲の範囲、6: テンポの区切り、7: キーの検出を CQT に直して転調も、
   /// 8: テンポの 2:3 の取り違えを区切りにしない、9: 拍のない曲（和音で判定）にキー、
-  /// 10: テンポの倍・半分・2:3 の取り違えを直す。短い曲の波形の穴を直す）
-  static const currentAnalysisVersion = 10;
+  /// 10: テンポの倍・半分・2:3 の取り違えを直す。短い曲の波形の穴を直す、
+  /// 11: 曲の範囲を和音で広げる（[songHeadMs]））
+  static const currentAnalysisVersion = 11;
 
   /// これより古い解析は解析し直す
-  static const minAnalysisVersion = 10;
+  static const minAnalysisVersion = 11;
 
   /// 共通の端（[sharedEdge]）が変わった曲をこの版に下げて、次の再生で解析し直す。
   /// 版が古い扱いなので、手で直した BPM・拍は [LoopItemsNotifier.saveAnalysis] で残る
@@ -117,6 +118,13 @@ class LoopItem {
   /// 曲が終わってからの曲でない部分（ミリ秒。ED の語りなど）。
   /// null = 未計測、または曲末まで解析していない
   int? musicTailMs;
+
+  /// [musicHeadMs] / [musicTailMs]（拍のはっきりした範囲）を、和音が続く限り外へ広げた
+  /// 曲の範囲（SongEdges。拍を揺らして歌う歌い出し・歌い上げる終わりも曲に入れる）。
+  /// 飛ばす長さ（[introSkipMs] / [outroSkipMs]）はこちらで決め、拍の格子は拍の範囲だけで使う。
+  /// null = 未計測（版 11 より前の解析）
+  int? songHeadMs;
+  int? songTailMs;
 
   /// ほかの曲と共通の頭・終わりの長さ（ミリ秒。ロゴやエンドカードなど。[SharedEdges]）。
   /// つなぎでも解析でも飛ばす。null = 無い、または未計測
@@ -264,12 +272,15 @@ class LoopItem {
 
   /// 曲頭で飛ばしてよい長さ: 無音・曲でない部分・ほかの曲と共通の頭の一番長いもの
   int get introSkipMs =>
-      max(max(leadingSilenceMs ?? 0, musicHeadMs ?? 0), sharedHeadMs ?? 0);
+      max(max(leadingSilenceMs ?? 0, songHeadMs ?? musicHeadMs ?? 0), sharedHeadMs ?? 0);
+
+  /// 曲末の曲でない部分（和音で広げた範囲があればそちら）
+  int? get _songTail => songTailMs ?? musicTailMs;
 
   /// 曲末で飛ばしてよい長さ: 無音・曲でない部分・ほかの曲と共通の終わりの一番長いもの。
   /// どれも未計測なら null
   int? get outroSkipMs {
-    final silence = trailingSilenceMs, tail = musicTailMs, shared = sharedTailMs;
+    final silence = trailingSilenceMs, tail = _songTail, shared = sharedTailMs;
     if (silence == null && tail == null && shared == null) return null;
     // 拍が取れなくなってから無音までが短いのは、伸ばして歌う最後の一節や余韻。曲の一部なので残す
     final ringsOut =
@@ -280,9 +291,9 @@ class LoopItem {
   /// 拍のある本体の後ろで飛ばす長さ（最後の一節も除く）。音量の比較やアウトロの判定はここまでで行う。
   /// 伸ばして歌う最後の一節は音量が下がるので、入れると「静かなアウトロ」と間違えて手前で抜ける
   int? get bodyOutroSkipMs =>
-      trailingSilenceMs == null && musicTailMs == null && sharedTailMs == null
+      trailingSilenceMs == null && _songTail == null && sharedTailMs == null
           ? null
-          : max(max(trailingSilenceMs ?? 0, musicTailMs ?? 0), sharedTailMs ?? 0);
+          : max(max(trailingSilenceMs ?? 0, _songTail ?? 0), sharedTailMs ?? 0);
 
   /// 曲の範囲の終わりから無音までがこの長さ以内なら、曲の終わりの一節とみなす（ミリ秒）
   static const maxRingOutMs = 10000;
@@ -380,6 +391,8 @@ class LoopItem {
     this.trailingSilenceMs,
     this.musicHeadMs,
     this.musicTailMs,
+    this.songHeadMs,
+    this.songTailMs,
     this.sharedHeadMs,
     this.sharedTailMs,
     this.notMusic,
@@ -696,6 +709,8 @@ class LoopItemAdapter extends TypeAdapter<LoopItem> {
       sharedHeadMs: fields[56] as int?,
       sharedTailMs: fields[57] as int?,
       firstVerseEnding: fields[58] as String?,
+      songHeadMs: fields[59] as int?,
+      songTailMs: fields[60] as int?,
     );
   }
 
@@ -761,6 +776,8 @@ class LoopItemAdapter extends TypeAdapter<LoopItem> {
       56: obj.sharedHeadMs,
       57: obj.sharedTailMs,
       58: obj.firstVerseEnding,
+      59: obj.songHeadMs,
+      60: obj.songTailMs,
     });
   }
 }

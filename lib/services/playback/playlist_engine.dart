@@ -13,9 +13,11 @@ import '../../core/audio/energy_profile.dart';
 import '../../core/audio/entry_planner.dart';
 import '../../core/audio/exit_planner.dart';
 import '../../core/audio/loudness.dart';
+import '../../core/audio/pair_planner.dart';
 import '../../core/audio/sfx_library.dart';
 import '../../core/audio/sfx_plan.dart';
 import '../../core/audio/track_compatibility.dart';
+import '../../core/audio/track_shape.dart';
 import '../../core/audio/transition_effect.dart';
 import '../../core/audio/transition_planner.dart';
 import '../../core/audio/verse_ending.dart';
@@ -167,6 +169,9 @@ class PlaylistEngine {
     if (fade == Duration.zero) return Duration.zero;
     // 1 番をエコー・残響で終えるときは、次の曲を切替点で頭から聴かせる
     if (_verseTailRecipe() != null) return _verseTailEntry(track);
+    // 曲の形で決めたつなぎがあれば、その鳴り始め
+    final pair = _pairPlan(track);
+    if (pair != null) return _msDuration(pair.mix.inStartMs);
     final leading = Duration(milliseconds: track.item.introSkipMs);
     // 前曲の出口に合わせた入り口（静かなイントロを飛ばして、鳴っている段落の頭を切替点に）
     final entry = _smartEntryMs(track);
@@ -297,6 +302,8 @@ class PlaylistEngine {
     if (_verseTailRecipe() != null) {
       return _verseTailEntry(next).inMicroseconds / 1000;
     }
+    final pair = _pairPlan(next);
+    if (pair != null) return pair.mix.inAtMs;
     final entry = _smartEntryMs(next);
     if (entry != null) return entry;
     final mixIn = next.item.mixInMs;
@@ -791,6 +798,8 @@ class PlaylistEngine {
     if (manualBeats > 0) {
       final verseTail = _verseTailRecipe();
       if (verseTail != null) return verseTail;
+      final pair = _pairPlan(next);
+      if (pair != null) return _pairRecipe(pair.mix, pair.cut);
     }
     if (manualBeats > 0 && current != null && _ref.read(autoMixProvider)) {
       final pro = _ref.read(djProProvider);
@@ -906,6 +915,9 @@ class PlaylistEngine {
   Duration get crossfadeDuration {
     final manual = _ref.read(crossfadeProvider);
     if (manual <= 0) return Duration.zero;
+    // 曲の形で決めたつなぎは、重ね始めから消えるまで（前の曲の時刻）
+    final pair = _pairPlan();
+    if (pair != null) return pair.cut - _msDuration(pair.mix.startMs);
     final armed = _armedTrack;
     final beats = armed == null ? manual : recipeFor(armed).beats;
     if (beats <= 0) return Duration.zero;
@@ -1088,8 +1100,124 @@ class PlaylistEngine {
     }
     final d = activePlayer.state.duration;
     if (d <= Duration.zero) return null;
+    final pair = _pairPlan();
+    if (pair != null) return (cut: pair.cut, advancesAtCut: pair.advancesAtCut);
     final item = _ref.read(playlistPlayerProvider).currentTrack?.item;
     return _smartExit(item, _plainCutPoint(item, d));
+  }
+
+  // --- 曲の形で決めるつなぎ（PairPlanner。2026-12 の聞き比べで今までの決め方より良かった） ---
+
+  static Duration _msDuration(double ms) => Duration(microseconds: (ms * 1000).round());
+
+  /// 曲の形（[TrackShape]）の覚え。帯域の波形・長さ・飛ばす長さが変われば求め直す
+  final _shapes = <String, ({Object key, TrackShape? shape})>{};
+
+  /// [item]（長さ [durationMs]）の曲の形。帯域の波形がまだ無ければ null（裏で読み始める）
+  TrackShape? _shapeOf(LoopItem item, int durationMs) {
+    final bands = WaveformCache.cachedBands(item.id);
+    if (bands == null) return null;
+    final key = (bands, durationMs, item.introSkipMs, item.outroSkipMs ?? 0);
+    final hit = _shapes[item.id];
+    if (hit != null && hit.key == key) return hit.shape;
+    final shape = TrackShape.of(bands,
+        durationMs: durationMs,
+        introSkipMs: item.introSkipMs,
+        outroSkipMs: item.outroSkipMs ?? 0);
+    _shapes[item.id] = (key: key, shape: shape);
+    // 覚えておくのは最近の数曲だけ
+    if (_shapes.length > 8) _shapes.remove(_shapes.keys.first);
+    return shape;
+  }
+
+  static PairSide _sideOf(LoopItem item, TrackShape shape, int durationMs) => PairSide(
+        shape: shape,
+        gridAt: item.beatGridAt,
+        barAnchorAt: item.barAnchorAt,
+        beatStartMs: (item.musicHeadMs ?? 0).toDouble(),
+        beatEndMs: (durationMs - (item.musicTailMs ?? 0)).toDouble(),
+      );
+
+  /// 次に鳴る曲: 予約済みならその曲、まだなら再生順の次
+  PlaylistTrack? _upcomingTrack() {
+    final armed = _armedTrack;
+    if (armed != null) return armed;
+    final state = _ref.read(playlistPlayerProvider);
+    final i = state.peekNextTrackIndex();
+    return i == null || i < 0 || i >= state.tracks.length ? null : state.tracks[i];
+  }
+
+  /// 直前に決めたつなぎ（同じ材料なら決め直さない。毎 100ms の監視から何度も呼ばれる）
+  ({Object key, PairMix mix})? _pairMemo;
+
+  /// 今の曲から [next]（省略時は次に鳴る曲）へ、曲の形で決めたつなぎと、前の曲を切る位置。
+  /// おまかせと「出入り口を選ぶ」がオンで、AB ループ・区間・1 番だけの B 点で切らない組だけ。
+  /// 材料（帯域の波形・長さ）が無い、同じ曲が続く、もう切る位置を過ぎたなら null
+  /// （今までの決め方 [_smartExit] / [_smartEntryMs] / [TransitionPlanner] に任せる）。
+  /// [crossfadeDuration] / [recipeFor] / [inAtMs] を呼ばないこと（それらがここを呼ぶ）
+  ({PairMix mix, Duration cut, bool advancesAtCut})? _pairPlan([PlaylistTrack? next]) {
+    if (_ref.read(crossfadeProvider) <= 0 ||
+        !_ref.read(autoMixProvider) ||
+        !_ref.read(smartEntryProvider)) {
+      return null;
+    }
+    next ??= _upcomingTrack();
+    if (next == null || next.startMs != null) return null;
+    final ls = _ref.read(loopProvider);
+    final b = ls.pointB;
+    if (ls.enabled && b != null && (ls.pointA ?? Duration.zero) < b) return null;
+    final current = _ref.read(playlistPlayerProvider).currentTrack;
+    if (current == null || current.hasRegion) return null;
+    final outItem = current.item, inItem = next.item;
+    if (outItem.id == inItem.id) return null;
+    final d = activePlayer.state.duration;
+    final inD = inItem.durationMs;
+    if (d <= Duration.zero || inD == null) return null;
+    final outShape = _shapeOf(outItem, d.inMilliseconds);
+    final inShape = _shapeOf(inItem, inD);
+    if (outShape == null || inShape == null) return null;
+    // 拍の格子（ジョグ・フェーダーで直す）も材料
+    final key = (
+      outShape,
+      inShape,
+      (outItem.beatBpm, outItem.beatOffsetMs, outItem.downbeatMs, outItem.sectionGridData),
+      (inItem.beatBpm, inItem.beatOffsetMs, inItem.downbeatMs, inItem.sectionGridData),
+    );
+    var memo = _pairMemo;
+    if (memo == null || memo.key != key) {
+      memo = (
+        key: key,
+        mix: PairPlanner.plan(_sideOf(outItem, outShape, d.inMilliseconds),
+            _sideOf(inItem, inShape, inD)),
+      );
+      _pairMemo = memo;
+      debugPrint('[PairPlan] ${outItem.title} → ${inItem.title}: ${memo.mix.kind.label}'
+          '（${memo.mix.reason}）重ね ${memo.mix.startMs.round()}〜${memo.mix.cutMs.round()}ms '
+          '次は ${memo.mix.inStartMs.round()}ms から ×${memo.mix.inRate.toStringAsFixed(3)}');
+    }
+    final mix = memo.mix;
+    // 曲の終端の少し手前で LoopNotifier が曲の終わりを知らせるので、それより後ろでは切れない
+    final last = d - LoopNotifier.trackEndLead;
+    final cut = _msDuration(mix.cutMs);
+    if (cut >= last) return (mix: mix, cut: last, advancesAtCut: false);
+    if (activePlayer.state.position >= cut) return null;
+    return (mix: mix, cut: cut, advancesAtCut: true);
+  }
+
+  /// 曲の形で決めたつなぎのレシピ（演出・効果音なし。テンポと拍は合わせられる組だけ）
+  TransitionRecipe _pairRecipe(PairMix mix, Duration cut) {
+    final fadeMs = cut.inMicroseconds / 1000 - mix.startMs;
+    return TransitionRecipe(
+      beats: max(1, (fadeMs / _outBeatMs()).round()),
+      curve: mix.outCurve,
+      bands: mix.bassSwap ? BandSwap.bass : BandSwap.none,
+      effect: TransitionEffect.none,
+      beatMatch: mix.bassSwap,
+      tempoMatch: mix.bassSwap,
+      name: mix.kind.label,
+      reason: mix.reason,
+      auto: true,
+    );
   }
 
   /// [_cutPoint] の AB ループ以外: アウトロ点 → 曲末の無音の手前 → 曲の終端の少し手前
@@ -1349,6 +1477,8 @@ class PlaylistEngine {
       sfxOffsetMs: _ref.read(sfxOffsetMsProvider),
       jogMs: jogMsFor(next),
       onForceCut: _forceCut,
+      // 曲の形で決めたつなぎは、その音量の動き（前の曲を終わりまで 100% で聴かせる・次の曲は最初から 100% など）
+      levelsAt: _pairPlan(next)?.mix.levels,
     );
     _crossfade = session;
     try {

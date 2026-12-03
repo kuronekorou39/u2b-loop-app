@@ -44,6 +44,11 @@ class WaveformCache {
     return b;
   }
 
+  /// テスト用: 読み込み済みの帯域の波形を置く（null で消す）
+  @visibleForTesting
+  static void debugSetBands(String itemId, WaveBands? bands) =>
+      bands == null ? _bandsMemo.remove(itemId) : _bandsMemo[itemId] = bands;
+
   /// 帯域の波形を保存した・解析し直した曲の ID（ミックス点の取り直しの合図）
   static Stream<String> get bandsChanged => _bandsChanged.stream;
 

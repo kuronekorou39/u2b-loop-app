@@ -123,6 +123,14 @@ void main() {
     expect(info.tailMs, 20000);
     expect(MusicSpanInfo.of(span, lengthMs: 110000, truncated: true).tailMs, isNull);
     expect(MusicSpanInfo.of(MusicSpan.notMusic, lengthMs: 1, truncated: false).notMusic, isTrue);
+    // 広げていなければ、和音の範囲も拍の範囲と同じ
+    expect(info.songHeadMs, 30000);
+    expect(info.songTailMs, 20000);
+    final wide = MusicSpanInfo.of(span.widened(songStartMs: 8000, songEndMs: 110000),
+        lengthMs: 110000, truncated: false);
+    expect(wide.headMs, 30000);
+    expect(wide.songHeadMs, 8000);
+    expect(wide.songTailMs, 0);
   });
 
   test('拍がなくても和音があれば曲（キーだけ）。トークは曲ではないまま', () {

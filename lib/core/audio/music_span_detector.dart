@@ -16,7 +16,26 @@ class MusicSpan {
     required this.startMs,
     required this.endMs,
     this.steadyBeat = true,
-  });
+    int? songStartMs,
+    int? songEndMs,
+  })  : _songStartMs = songStartMs,
+        _songEndMs = songEndMs;
+
+  final int? _songStartMs, _songEndMs;
+
+  /// 和音が続く限り外へ広げた曲の範囲（SongEdges）。広げていなければ [startMs]・[endMs] と同じ
+  int get songStartMs => _songStartMs ?? startMs;
+  int? get songEndMs => _songEndMs ?? endMs;
+
+  /// 曲の範囲を [songStartMs]〜[songEndMs] へ広げたもの（拍の範囲 [startMs]〜[endMs] はそのまま）
+  MusicSpan widened({required int songStartMs, required int songEndMs}) => MusicSpan(
+        isMusic: isMusic,
+        startMs: startMs,
+        endMs: endMs,
+        steadyBeat: steadyBeat,
+        songStartMs: songStartMs,
+        songEndMs: songEndMs,
+      );
 
   /// 範囲が分からない（短すぎる）ときの「全体が曲」
   static const whole = MusicSpan(isMusic: true, startMs: 0, endMs: null);
@@ -40,7 +59,8 @@ class MusicSpan {
   @override
   String toString() => !isMusic
       ? '曲ではない'
-      : '曲${steadyBeat ? '' : '（拍なし）'} ${startMs}ms〜${endMs ?? '終わり'}';
+      : '曲${steadyBeat ? '' : '（拍なし）'} ${startMs}ms〜${endMs ?? '終わり'}'
+          '${songStartMs != startMs || songEndMs != endMs ? '（和音で $songStartMs〜${songEndMs ?? '終わり'}）' : ''}';
 }
 
 /// 保存する形の曲の範囲（無音と同じく、頭から・お尻から何ミリ秒が曲でないか）
@@ -50,23 +70,33 @@ class MusicSpanInfo {
     required this.tailMs,
     required this.notMusic,
     this.noSteadyBeat = false,
-  });
+    int? songHeadMs,
+    int? songTailMs,
+  })  : songHeadMs = songHeadMs ?? headMs,
+        songTailMs = songTailMs ?? tailMs;
 
   /// [lengthMs] は解析した PCM の長さ。[truncated] なら曲末まで届いていないので
   /// お尻は分からない（null）
   factory MusicSpanInfo.of(MusicSpan span, {required int lengthMs, required bool truncated}) {
     if (!span.isMusic) return const MusicSpanInfo(headMs: 0, tailMs: null, notMusic: true);
-    final end = span.endMs;
+    int? tail(int? end) => truncated ? null : (end == null ? 0 : max(0, lengthMs - end));
     return MusicSpanInfo(
       headMs: span.startMs,
-      tailMs: truncated ? null : (end == null ? 0 : max(0, lengthMs - end)),
+      tailMs: tail(span.endMs),
       notMusic: false,
       noSteadyBeat: !span.steadyBeat,
+      songHeadMs: span.songStartMs,
+      songTailMs: tail(span.songEndMs),
     );
   }
 
+  /// 拍のはっきりした範囲の外（頭から・お尻から）
   final int headMs;
   final int? tailMs;
+
+  /// 和音で広げた曲の範囲の外（広げていなければ [headMs]・[tailMs] と同じ）
+  final int songHeadMs;
+  final int? songTailMs;
   final bool notMusic;
 
   /// 拍ははっきりしないが和音のある曲（[MusicSpan.steadyBeat] が false）
