@@ -138,8 +138,14 @@ class PairPlanner {
   /// （等パワーだと後半に前の曲が残る）
   static const minRingMs = 1000.0, maxRingMs = 3000.0;
 
-  /// 頭から全開の曲へ入れ替える前に、アウトロを聴かせる長さの上限と、入れ替えにかける長さ（ミリ秒）
-  static const dropHoldMs = 4000.0, dropFadeMs = 2000.0;
+  /// どちらも拍がはっきりしているのにテンポを合わせられない組の、重ねる長さの上限（ミリ秒）。
+  /// 違うテンポの拍が 2 つ鳴ると「もったり」「ごちゃつく」（2026-12 の聞き比べ: Bug Fables・
+  /// ZUTOMAYO で 6〜9 秒重ねた組）。拍の揺れる歌（hellaverse）は長く重ねても好評だったので対象外
+  static const clashBlendMs = 4000.0;
+
+  /// 頭から全開の曲へ入れ替える前に、アウトロを聴かせる長さの上限と、入れ替えにかける長さ（ミリ秒）。
+  /// 4 秒だと前の曲が小さくなりきる前に次の曲が全開で入り「急に上がる」（2026-12、Kirby）
+  static const dropHoldMs = 8000.0, dropFadeMs = 2000.0;
 
   static PairMix plan(PairSide out, PairSide next) {
     final o = out.shape, n = next.shape;
@@ -154,13 +160,6 @@ class PairPlanner {
     final tail = o.tailEndMs - exit;
     final intro = n.intro == IntroType.cold ? 0.0 : n.introMs;
     final cap = o.ending == EndingType.fade ? maxFadeBlendMs : maxBlendMs;
-    var blend = min(min(intro, tail), cap);
-    // 小節の数で重ねる（1 小節より短くはしない）
-    if (outBars != null && blend >= outBars.periodMs) {
-      blend = (blend / outBars.periodMs).floor() * outBars.periodMs;
-    }
-    if (blend < minBlendMs) return _dropIn(out, next, exit, tail);
-
     // テンポが近く、どちらも拍がはっきりしていれば、テンポと小節を合わせる
     final inBars = next.barsAt(n.riseMs);
     var rate = 1.0;
@@ -173,6 +172,13 @@ class PairPlanner {
         matched = true;
       }
     }
+    final clash = outBars != null && inBars != null && !matched;
+    var blend = min(min(intro, tail), clash ? min(cap, clashBlendMs) : cap);
+    // 小節の数で重ねる（1 小節より短くはしない）
+    if (outBars != null && blend >= outBars.periodMs) {
+      blend = (blend / outBars.periodMs).floor() * outBars.periodMs;
+    }
+    if (blend < minBlendMs) return _dropIn(out, next, exit, tail);
     var inStart = max(n.songStartMs, n.riseMs - blend * rate);
     if (matched) {
       final aligned = BeatMatcher.alignedStartMs(
@@ -198,7 +204,7 @@ class PairPlanner {
       outCurve: CrossfadeCurve.nextFirst,
       bassSwap: matched,
       reason: '${o.ending.label} + ${n.intro.label}'
-          '${matched ? ' · 拍を合わせる' : ''}',
+          '${matched ? ' · 拍を合わせる' : clash ? ' · テンポが違うので短く' : ''}',
     );
   }
 

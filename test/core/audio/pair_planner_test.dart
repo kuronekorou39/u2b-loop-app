@@ -168,5 +168,17 @@ void main() {
     );
     expect(m.inRate, 1);
     expect(m.bassSwap, isFalse);
+    // どちらも拍がはっきりしているのにテンポが違うので、重ねは短く
+    expect(m.fadeMs, lessThanOrEqualTo(PairPlanner.clashBlendMs));
+  });
+
+  test('拍の揺れる曲とは、テンポが違っても長く重ねてよい', () {
+    const grid = BeatGrid(bpm: 120, offsetMs: 0, confidence: 1);
+    final m = PairPlanner.plan(
+      side(shape(ending: EndingType.outro, exit: 150000), grid: grid),
+      side(shape(intro: IntroType.soft, rise: 12000)),
+    );
+    expect(m.kind, PairKind.blend);
+    expect(m.fadeMs, greaterThan(PairPlanner.clashBlendMs));
   });
 }
