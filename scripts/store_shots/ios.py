@@ -1,4 +1,4 @@
-"""iPhone の WDA を叩く。座標は point。python ios.py shot NAME | tap X Y | hold X Y [秒] | swipe X1 Y1 X2 Y2 [秒] | launch BUNDLE | src"""
+"""iPhone の WDA を叩く。座標は point。python ios.py shot NAME | tap X Y | hold X Y [秒] | swipe X1 Y1 X2 Y2 [秒] | launch BUNDLE | kill BUNDLE | type TEXT | src"""
 import base64, json, sys, time, urllib.request
 from pathlib import Path
 BASE = "http://127.0.0.1:8110"
@@ -28,5 +28,7 @@ elif cmd == "tap": actions([(float(a[0]), float(a[1]))], 60)
 elif cmd == "hold": actions([(float(a[0]), float(a[1]))], int(float(a[2]) * 1000) if len(a) > 2 else 800)
 elif cmd == "swipe": actions([(float(a[0]), float(a[1])), (float(a[2]), float(a[3]))], int(float(a[4]) * 1000) if len(a) > 4 else 300)
 elif cmd == "launch": call("POST", f"/session/{sid()}/wda/apps/launch", {"bundleId": a[0]})
+elif cmd == "kill": call("POST", f"/session/{sid()}/wda/apps/terminate", {"bundleId": a[0]})
+elif cmd == "type": call("POST", f"/session/{sid()}/wda/keys", {"value": list(a[0])})
 elif cmd == "src": print(call("GET", f"/session/{sid()}/source?format=description")["value"][:6000])
 if cmd not in ("shot", "src"): time.sleep(1.2)

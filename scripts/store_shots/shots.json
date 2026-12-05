@@ -5,7 +5,7 @@
     {"name": "regions", "src": "スナップショット/raw/iphone/regions.png",
      "title": "区間はいくつでも", "subtitle": "サビだけ・ソロだけを並べて練習"},
     {"name": "speed", "src": "スナップショット/raw/iphone/speed.png",
-     "title": "速さとキーを\n別々に変えられる", "subtitle": "ゆっくりでも音程はそのまま"},
+     "title": "速さを\n自由に変えられる", "subtitle": "ゆっくりでも音程はそのまま"},
     {"name": "playlist", "src": "スナップショット/raw/iphone/playlist.png",
      "title": "プレイリストで\n曲をつないで流す", "subtitle": "テンポとキーを解析して並べ替え"},
     {"name": "mix", "src": "スナップショット/raw/iphone/mix.png",
