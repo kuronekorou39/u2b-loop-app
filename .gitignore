@@ -54,3 +54,6 @@ key.properties
 
 # Claude Code
 .claude/
+
+# App Store 用のキャプチャ（scripts/store_shots/compose.py の入出力）
+スナップショット/
