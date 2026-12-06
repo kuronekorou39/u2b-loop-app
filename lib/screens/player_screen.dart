@@ -66,6 +66,8 @@ import '../widgets/player/subtitle_language_sheet.dart';
 import '../widgets/player/subtitle_toggle_button.dart';
 import '../widgets/player/transition_stage.dart';
 import '../widgets/player/video_player_widget.dart';
+import '../widgets/practice/practice_overlay.dart';
+import '../providers/practice_provider.dart';
 import '../core/ui/app_snack_bar.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/utils/id_generator.dart';
@@ -354,6 +356,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   @override
   void dispose() {
+    // 練習モードは画面と一緒に終える（速度と消していた音を戻す。ミニプレイヤーへ続くときのため）
+    try {
+      if (ref.read(practiceProvider) != null) {
+        ref.read(practiceProvider.notifier).stop();
+        _transport.setBaseVolume(
+            _normalizedVolume(_currentItem, ignorePractice: true));
+      }
+    } catch (_) {}
     WidgetsBinding.instance.removeObserver(this);
     _bandsSub?.cancel();
     setPlayerScreenActive(false);
@@ -901,6 +911,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   /// 単体再生の AB 編集に入る（今の A/B を「元に戻す」の戻り先として覚える）
   void _beginSingleEdit() {
+    _stopPractice(); // 練習中の区間を動かすと進み具合と合わなくなる
     final loop = ref.read(loopProvider);
     _singleEditStart = (loop.pointA, loop.pointB);
     // 編集中に次の区間へ進むと、直している区間が変わってしまう
@@ -940,6 +951,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     setState(() => _activeRegionIdx = index);
     _loadRegion(regions[index]);
     if (_editMode) _beginSingleEdit();
+    // 練習中に選び直したら、その区間を練習する
+    ref.read(practiceProvider.notifier).retarget();
     // Seek to region start
     if (regions[index].pointAMs != null) {
       ref
@@ -1050,6 +1063,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final ok = await AppDialogs.confirmDelete(context,
         message: '区間「${regions[index].name}」を削除しますか？');
     if (!ok || !mounted) return;
+    _stopPractice();
     final editor = _regionEditor;
     if (!editor.delete(index)) return;
     _awaitingNewRegionB = false;
@@ -1112,6 +1126,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         confirmLabel: 'クリア',
         destructive: true);
     if (!ok || !mounted) return;
+    _stopPractice();
     if (index == _activeRegionIdx) {
       ref.read(loopProvider.notifier).reset();
       _syncRegionFromLoop();
@@ -1238,7 +1253,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   }
 
   /// 音量正規化がオンなら、その曲の大きさ（保存されている最新の値）に合わせた音量。オフなら 100
-  double _normalizedVolume(LoopItem item) {
+  double _normalizedVolume(LoopItem item, {bool ignorePractice = false}) {
+    // 練習モードの「見本なし」: 再生は続けたまま音だけ消す（B の検出をそのまま使う）
+    if (!ignorePractice && (ref.read(practiceProvider)?.mutes ?? false)) {
+      return 0;
+    }
     final user = ref.read(userVolumeProvider);
     if (!ref.read(volumeNormProvider)) return user;
     final latest = ref.read(loopItemsProvider.notifier).byId(item.id) ?? item;
@@ -1349,6 +1368,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     });
     // 音量のスライダー・ミュート: 今の曲の正規化をかけてプレイヤーへ（フェード中は上限だけ）
     ref.listen(userVolumeProvider, (_, _) => _applyVolumeNorm(_currentItem));
+    ref.listen(practiceProvider.select((s) => s?.mutes ?? false),
+        (_, _) => _applyVolumeNorm(_currentItem));
 
     // PiP中は映像をアプリのルートが描くので、ここでは何も描かない。
     // Videoウィジェットを2つ積むと media_kit のコントローラを取り合うため。
@@ -1488,6 +1509,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   /// 全画面に入る（動画の全画面ボタンから）。横に固定して没入表示にする。
   /// 端末を横に回しただけでは入らない（横画面は [PlayerShell] の横レイアウト）
   void _enterFullscreen() {
+    _stopPractice(); // 練習の表示は全画面には無い
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -1835,6 +1857,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             ? regions[_activeRegionIdx]
             : null;
     final item = _currentItem;
+    final practice = ref.watch(practiceProvider);
     final duration = ref.watch(durationProvider).valueOrNull;
     final subParts = <String>[
       ...item.musicInfoParts,
@@ -1891,18 +1914,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       wide: wide,
       topBar: wide ? _buildWideTopBar() : null,
       video: _stageStatus ??
-          (_hideVideo
-              ? null
-              : Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    VideoPlayerWidget(
-                      useAspectRatio: false,
-                      onFullscreen: _enterFullscreen,
-                    ),
-                    const LyricsOverlay(),
-                  ],
-                )),
+          _practiceStage(
+            practice,
+            _hideVideo
+                ? null
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      VideoPlayerWidget(
+                        useAspectRatio: false,
+                        onFullscreen: _enterFullscreen,
+                      ),
+                      const LyricsOverlay(),
+                    ],
+                  ),
+          ),
       // いまの区間: 縦は曲名の下の行の右、横は右の列の上
       header: NowPlayingHeader(
         title: item.title,
@@ -1922,6 +1948,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         onToggleLoop: notifier.toggleEnabled,
         editing: _editMode,
         canEdit: activeRegion != null,
+        practicing: practice != null,
+        onStopPractice: _stopPractice,
         onToggleRegions: () => _setPanelOpen(!panelOpen),
         onEdit: _beginSingleEdit,
         onFinishEdit: _finishEdit,
@@ -1954,8 +1982,41 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             : null,
         hideVideo: _hideVideo,
         onHideVideoChanged: (v) => setState(() => _hideVideo = v),
+        practicing: ref.read(practiceProvider) != null,
+        onTogglePractice: RegionSequence.playableIndexes(
+                    _currentItem.effectiveRegions)
+                .isNotEmpty
+            ? _togglePractice
+            : null,
       ),
     );
+  }
+
+  // --- 練習モード（単体再生） ---
+
+  /// 練習中は動画枠を練習の表示で包む（枠全体がミスのタップ領域）。
+  /// 動画を非表示にしていても、叩く場所が要るので枠は出す
+  Widget? _practiceStage(PracticeSession? practice, Widget? video) =>
+      practice == null ? video : PracticeOverlay(session: practice, video: video);
+
+  void _stopPractice() => ref.read(practiceProvider.notifier).stop();
+
+  Future<void> _togglePractice() async {
+    final practice = ref.read(practiceProvider.notifier);
+    if (ref.read(practiceProvider) != null) {
+      practice.stop();
+      return;
+    }
+    // いまの A・B を区間に保存してから（練習は保存された区間を読む）
+    _awaitingNewRegionB = false;
+    _syncRegionFromLoop();
+    await _saveRegions();
+    if (!mounted) return;
+    if (_editMode) setState(() => _editMode = false);
+    _exitFullscreen();
+    if (!practice.start(_currentItem.id)) {
+      AppToast.instance.show(AppSnackBar.info('A・B のそろった区間がありません'));
+    }
   }
 
   /// 開閉できる AB 区間の一覧（共通部品）。行: 全体 / 各区間

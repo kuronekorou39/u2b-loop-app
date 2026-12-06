@@ -34,7 +34,14 @@ class SinglePlayerBar extends ConsumerWidget {
     this.onSetB,
     this.editBlock,
     this.onRevert,
+    this.practicing = false,
+    this.onStopPractice,
   });
+
+  /// 練習モード中。編集と速度のピルの代わりに「練習」のピルを出す（押すと終える）。
+  /// 速度は練習が決めるので、手では変えさせない。入るのは「その他」から
+  final bool practicing;
+  final VoidCallback? onStopPractice;
 
   /// 編集中の「元に戻す」（編集を始めたときの A/B へ）。動かしていなければ null で無効
   final VoidCallback? onRevert;
@@ -152,7 +159,27 @@ class SinglePlayerBar extends ConsumerWidget {
       pills = [
         regionsPill,
         const Spacer(),
-        if (canEdit) ...[
+        if (practicing) ...[
+          GlassPill(
+            onTap: onStopPractice,
+            active: true,
+            tooltip: '練習を終える',
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.school_outlined,
+                    size: AppIconSizes.sm, color: AppTheme.accentGreen),
+                const SizedBox(width: AppSpacing.sm),
+                Text('練習 ${rateLabel(rate)}',
+                    style: theme.textTheme.labelMedium!.copyWith(
+                      color: AppTheme.accentGreen,
+                      fontFeatures: const [FontFeature('tnum')],
+                    )),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+        ] else if (canEdit) ...[
           GlassPill(
             onTap: onEdit,
             tooltip: 'AB 区間を編集',
@@ -167,8 +194,10 @@ class SinglePlayerBar extends ConsumerWidget {
           ),
           const SizedBox(width: AppSpacing.md),
         ],
-        speedPill,
-        const SizedBox(width: AppSpacing.md),
+        if (!practicing) ...[
+          speedPill,
+          const SizedBox(width: AppSpacing.md),
+        ],
         morePill,
       ];
     }

@@ -35,6 +35,10 @@ class LoopNotifier extends StateNotifier<LoopState> {
   /// 戻り値 true = 処理済み（ループしない）、false = 通常のABループを実行
   bool Function()? onBPointReached;
 
+  /// 1 周が終わって A へ戻る直前に呼ばれる（練習モードの判定）。
+  /// この中で A・B を変えてよい（戻り先は呼んだあとの A）
+  VoidCallback? onRepEnd;
+
   /// onBPointReached の二重実行を防ぐガードフラグ
   bool _bPointHandled = false;
 
@@ -131,6 +135,7 @@ class LoopNotifier extends StateNotifier<LoopState> {
         return;
       }
       if (_bPointHandled) return;
+      onRepEnd?.call();
       player.seek(state.pointA ?? Duration.zero);
       player.play();
       return;
@@ -206,6 +211,11 @@ class LoopNotifier extends StateNotifier<LoopState> {
       }
       if (_bPointHandled) return; // 既にコールバック処理済み
 
+      if (onRepEnd != null) {
+        onRepEnd!();
+        _jumpTo(state.pointA ?? Duration.zero);
+        return;
+      }
       _jumpTo(a);
     }
   }
@@ -220,7 +230,8 @@ class LoopNotifier extends StateNotifier<LoopState> {
         Duration(milliseconds: (state.gapSeconds * 1000).round()),
         () {
           if (!mounted) return;
-          player.seek(a);
+          // 練習モードは待っている間に戻り先を変えることがある（ミスの付け直しで前の区間へ）
+          player.seek(onRepEnd != null ? state.pointA ?? a : a);
           player.play();
           state = state.copyWith(isInGap: false);
         },

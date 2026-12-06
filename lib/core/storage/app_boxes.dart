@@ -16,11 +16,15 @@ class AppBoxes {
   static const playlistsName = 'playlists';
   static const tagsName = 'tags';
   static const settingsName = 'settings';
+  static const practiceName = 'practice';
 
   static Box<LoopItem> get loopItems => Hive.box<LoopItem>(loopItemsName);
   static Box<Playlist> get playlists => Hive.box<Playlist>(playlistsName);
   static Box<Tag> get tags => Hive.box<Tag>(tagsName);
   static Box<dynamic> get settings => Hive.box(settingsName);
+
+  /// 練習モードの進み具合。キーは曲の ID、値は PracticeItemState.toMap()
+  static Box<dynamic> get practice => Hive.box(practiceName);
 
   /// アプリ起動時に全boxを開く
   static Future<void> openAll() async {
@@ -28,6 +32,7 @@ class AppBoxes {
     await Hive.openBox<Playlist>(playlistsName);
     await Hive.openBox<Tag>(tagsName);
     await Hive.openBox(settingsName);
+    await Hive.openBox(practiceName);
   }
 }
 
