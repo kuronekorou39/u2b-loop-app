@@ -1,8 +1,11 @@
-"""iPhone の WDA を叩く。座標は point。python ios.py shot NAME | tap X Y | hold X Y [秒] | swipe X1 Y1 X2 Y2 [秒] | launch BUNDLE | kill BUNDLE | type TEXT | src"""
+"""iPhone / iPad の WDA を叩く。座標は point。python ios.py [--ipad] shot NAME | tap X Y | hold X Y [秒] | swipe X1 Y1 X2 Y2 [秒] | launch BUNDLE | kill BUNDLE | type TEXT | src
+iPhone は 8110、iPad は 8111 に WDA を forward しておく。"""
 import base64, json, sys, time, urllib.request
 from pathlib import Path
-BASE = "http://127.0.0.1:8110"
-OUT = Path(__file__).resolve().parents[2] / "スナップショット" / "raw" / "iphone"
+IPAD = "--ipad" in sys.argv
+if IPAD: sys.argv.remove("--ipad")
+BASE = "http://127.0.0.1:8111" if IPAD else "http://127.0.0.1:8110"
+OUT = Path(__file__).resolve().parents[2] / "スナップショット" / "raw" / ("ipad" if IPAD else "iphone")
 def call(method, path, body=None):
     req = urllib.request.Request(BASE + path, method=method,
         data=json.dumps(body).encode() if body is not None else None, headers={"Content-Type": "application/json"})
@@ -30,5 +33,6 @@ elif cmd == "swipe": actions([(float(a[0]), float(a[1])), (float(a[2]), float(a[
 elif cmd == "launch": call("POST", f"/session/{sid()}/wda/apps/launch", {"bundleId": a[0]})
 elif cmd == "kill": call("POST", f"/session/{sid()}/wda/apps/terminate", {"bundleId": a[0]})
 elif cmd == "type": call("POST", f"/session/{sid()}/wda/keys", {"value": list(a[0])})
+elif cmd == "url": call("POST", f"/session/{sid()}/url", {"url": a[0]})
 elif cmd == "src": print(call("GET", f"/session/{sid()}/source?format=description")["value"][:6000])
 if cmd not in ("shot", "src"): time.sleep(1.2)
