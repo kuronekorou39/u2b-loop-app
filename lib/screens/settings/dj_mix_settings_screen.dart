@@ -18,7 +18,7 @@ class DjMixSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return GlassScaffold(
-      title: Text('DJ ミックス', style: textTheme.titleMedium),
+      title: Text('ミックス', style: textTheme.titleMedium),
       bodyBuilder: (context) {
         final padding = MediaQuery.paddingOf(context);
         final viewPadding = MediaQuery.viewPaddingOf(context);

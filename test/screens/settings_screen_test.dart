@@ -61,7 +61,7 @@ void main() {
 
   const tileLabels = [
     // 設定する系の後にデータ（保存データとバックアップは 1 つにまとめた）
-    'DJ ミックス', '表示・再生', 'データ',
+    'ミックス', '表示・再生', 'データ',
   ];
 
   /// 画面の大きさ（論理ピクセル）を指定して設定のトップを出し、ボタンの矩形を返す
@@ -185,9 +185,9 @@ void main() {
     expect(rects.first.left, closeTo(915 - rects.last.right, 0.5));
   });
 
-  testWidgets('DJ ミックスのボタンから DJ ミックスのページへ', (tester) async {
+  testWidgets('ミックスのボタンからミックスのページへ', (tester) async {
     await pumpPage(tester, const SettingsScreen());
-    await tester.tap(find.text('DJ ミックス'));
+    await tester.tap(find.text('ミックス'));
     await tester.pumpAndSettle();
     expect(find.byType(DjMixSettingsScreen), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);

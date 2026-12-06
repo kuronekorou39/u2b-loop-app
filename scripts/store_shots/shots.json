@@ -9,7 +9,7 @@
     {"name": "playlist", "src": "スナップショット/raw/iphone/playlist.png",
      "title": "プレイリストで\n曲をつないで流す", "subtitle": "テンポとキーを解析して並べ替え"},
     {"name": "mix", "src": "スナップショット/raw/iphone/mix.png",
-     "title": "DJ のように\n自然につなぐ", "subtitle": "曲の形を見て、入る位置を自動で選ぶ"},
+     "title": "曲と曲を\n自然につなぐ", "subtitle": "曲の形を見て、入る位置を自動で選ぶ"},
     {"name": "library", "src": "スナップショット/raw/iphone/library.png",
      "title": "曲はタグで整理", "subtitle": "端末の動画・音楽をそのまま読み込める"}
   ],
@@ -19,6 +19,6 @@
     {"name": "playlist", "src": "スナップショット/raw/ipad/playlist.png",
      "title": "プレイリストで\n曲をつないで流す", "subtitle": "テンポとキーを解析して並べ替え"},
     {"name": "mix", "src": "スナップショット/raw/ipad/mix.png",
-     "title": "DJ のように\n自然につなぐ", "subtitle": "曲の形を見て、入る位置を自動で選ぶ"}
+     "title": "曲と曲を\n自然につなぐ", "subtitle": "曲の形を見て、入る位置を自動で選ぶ"}
   ]
 }

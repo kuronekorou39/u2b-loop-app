@@ -87,7 +87,7 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
               ),
               MoreTile(
                 icon: Icons.multitrack_audio,
-                label: 'DJ ミックス',
+                label: 'ミックス',
                 value: DjMixControls.crossfadeLabel(crossfade,
                     auto: ref.watch(autoMixProvider)),
                 onTap: () {

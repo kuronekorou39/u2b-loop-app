@@ -97,7 +97,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final tiles = <Widget>[
       MoreTile(
         icon: Icons.multitrack_audio,
-        label: 'DJ ミックス',
+        label: 'ミックス',
         onTap: () => _push(const DjMixSettingsScreen()),
       ),
       MoreTile(
