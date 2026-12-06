@@ -39,6 +39,12 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>写真アプリに保存されている動画を選んで、区間ループ再生するために使います。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>U2B Loop はカメラを使いません。ファイルを選ぶ部品が求めるため記載しています。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>U2B Loop は位置情報を使いません。ファイルを選ぶ部品が求めるため記載しています。</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
