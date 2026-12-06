@@ -1,5 +1,7 @@
 {
   "iphone": [
+    {"name": "library", "src": "スナップショット/raw/iphone/library.png",
+     "title": "曲はタグで整理", "subtitle": "端末の動画・音楽をそのまま読み込める"},
     {"name": "loop", "src": "スナップショット/raw/iphone/loop.png",
      "title": "好きな区間を\nくり返し再生", "subtitle": "波形を見ながら A・B 点を指でつまむ"},
     {"name": "regions", "src": "スナップショット/raw/iphone/regions.png",
@@ -9,9 +11,7 @@
     {"name": "playlist", "src": "スナップショット/raw/iphone/playlist.png",
      "title": "プレイリストで\n曲をつないで流す", "subtitle": "テンポとキーを解析して並べ替え"},
     {"name": "mix", "src": "スナップショット/raw/iphone/mix.png",
-     "title": "曲と曲を\n自然につなぐ", "subtitle": "曲の形を見て、入る位置を自動で選ぶ"},
-    {"name": "library", "src": "スナップショット/raw/iphone/library.png",
-     "title": "曲はタグで整理", "subtitle": "端末の動画・音楽をそのまま読み込める"}
+     "title": "曲と曲を\n自然につなぐ", "subtitle": "曲の形を見て、入る位置を自動で選ぶ"}
   ],
   "ipad": [
     {"name": "loop", "src": "スナップショット/raw/ipad/loop.png",
