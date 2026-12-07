@@ -10,7 +10,6 @@ import 'package:u2b_loop_app/models/loop_item.dart';
 import 'package:u2b_loop_app/models/playlist.dart';
 import 'package:u2b_loop_app/models/tag.dart';
 import 'package:u2b_loop_app/providers/data_provider.dart';
-import 'package:u2b_loop_app/screens/home/import_tag_dialog.dart';
 import 'package:u2b_loop_app/screens/home/playlist_tab.dart';
 import 'package:u2b_loop_app/screens/playlist_detail_screen.dart';
 import 'package:u2b_loop_app/services/backup_service.dart';
@@ -220,80 +219,5 @@ void main() {
     await tester.tap(find.text('う'));
     await tester.pumpAndSettle();
     expect(find.byType(PlaylistDetailScreen), findsNothing);
-  });
-
-  group('取り込みのタグ', () {
-    final tags = [
-      for (var i = 0; i < 30; i++) Tag(id: 't$i', name: 'タグ$i', order: i),
-    ];
-
-    Future<List<Object?>> open(WidgetTester tester, List<Tag> tags,
-        {String name = '新しい名前'}) async {
-      tester.view.physicalSize = const Size(400, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final results = <Object?>[];
-      await tester.pumpWidget(MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => results.add(await showImportTagDialog(
-                context,
-                tags: tags,
-                newTagName: name,
-                createTag: (n) async => Tag(id: 'new', name: n))),
-            child: const Text('開く'),
-          ),
-        ),
-      ));
-      await tester.tap(find.text('開く'));
-      await tester.pumpAndSettle();
-      return results;
-    }
-
-    testWidgets('最初は 3 択だけ（タグは並べない）。作って付ける / 付けない', (tester) async {
-      final results = await open(tester, tags);
-      expect(find.text('タグ0'), findsNothing);
-      expect(find.byType(ListTile), findsNWidgets(3));
-      await tester.tap(find.text('「新しい名前」を作って付ける'));
-      await tester.pumpAndSettle();
-      expect(results, ['new']);
-
-      await tester.tap(find.text('開く'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('付けない'));
-      await tester.pumpAndSettle();
-      expect(results, ['new', null]);
-    });
-
-    testWidgets('今あるタグから選ぶ: 一覧は次のダイアログ。戻ると 3 択に戻る', (tester) async {
-      final results = await open(tester, tags);
-      await tester.tap(find.text('今あるタグから選ぶ'));
-      await tester.pumpAndSettle();
-      expect(find.text('タグ0'), findsOneWidget);
-      await tester.tap(find.text('戻る'));
-      await tester.pumpAndSettle();
-      expect(results, isEmpty);
-      expect(find.text('付けない'), findsOneWidget);
-
-      await tester.tap(find.text('今あるタグから選ぶ'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('タグ2'));
-      await tester.pumpAndSettle();
-      expect(results, ['t2']);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('同じ名前のタグがあれば作らずにそれを付ける。タグが無ければ「選ぶ」は出さない',
-        (tester) async {
-      var results = await open(tester, tags, name: 'タグ3');
-      expect(find.text('「タグ3」を作って付ける'), findsNothing);
-      await tester.tap(find.text('「タグ3」を付ける'));
-      await tester.pumpAndSettle();
-      expect(results, ['t3']);
-
-      results = await open(tester, const []);
-      expect(find.text('今あるタグから選ぶ'), findsNothing);
-      expect(find.byType(ListTile), findsNWidgets(2));
-    });
   });
 }

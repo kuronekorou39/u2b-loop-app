@@ -9,28 +9,25 @@ import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_dialogs.dart';
 import '../../core/ui/app_snack_bar.dart';
 import '../../core/utils/add_input.dart';
-import '../../core/utils/app_errors.dart';
 import '../../providers/data_provider.dart';
 import '../../providers/thumbnail_queue_provider.dart';
 import '../../services/local_media_import.dart';
 import '../../services/playlist_service.dart';
 import '../../services/share_service.dart';
 import '../../widgets/share_import_dialog.dart';
-import 'import_tag_dialog.dart';
+import 'playlist_import_dialog.dart';
 import 'playlist_video_select_page.dart';
 
 /// ホームの「追加」から始まる取り込みの流れ。
 ///
 /// URL の判定（[AddInput]）→ 動画 1 本 / プレイリスト全体 / 共有 URL / ローカルファイル。
-/// プレイリストは進捗ダイアログ（キャンセル可）→ 重複の確認 → タグ付与 → 一括追加。
+/// プレイリストは 1 枚のダイアログ（[showPlaylistImportDialog]）で決めて一括追加。
 /// 画面の状態は持たないので、呼ぶたびに作って使い捨てる
 class YouTubeImportFlow {
   YouTubeImportFlow({required this.context, required this.ref});
 
   final BuildContext context;
   final WidgetRef ref;
-
-  bool _importCancelled = false;
 
   bool get _mounted => context.mounted;
 
@@ -61,29 +58,7 @@ class YouTubeImportFlow {
           importPlaylist(playlistId);
         case AddInputVideoInPlaylist(:final videoId, :final playlistId, :final url):
           Navigator.pop(dialogCtx);
-          final choice = await showDialog<String>(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: Text('どちらを追加しますか？',
-                  style: Theme.of(ctx).textTheme.titleMedium),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, 'video'),
-                  child: const Text('この動画のみ'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, 'playlist'),
-                  child: const Text('プレイリスト全体'),
-                ),
-              ],
-            ),
-          );
-          if (!_mounted || choice == null) return;
-          if (choice == 'playlist') {
-            importPlaylist(playlistId);
-          } else {
-            _addVideo(videoId, url);
-          }
+          importPlaylist(playlistId, videoId: videoId, videoUrl: url);
         case AddInputVideo(:final videoId, :final url):
           Navigator.pop(dialogCtx);
           _addVideo(videoId, url);
@@ -282,128 +257,57 @@ class YouTubeImportFlow {
 
   // --- YouTubeプレイリストインポート ---
 
-  Future<void> importPlaylist(String playlistId) async {
+  /// プレイリストの取り込み。読み込み・重複・タグを 1 枚のダイアログで決める。
+  /// URL が動画も指していれば（[videoId]）、その動画だけを足すこともそこで選べる
+  Future<void> importPlaylist(String playlistId,
+      {String? videoId, String? videoUrl}) async {
     if (!_mounted) return;
-    _importCancelled = false;
-
-    // 進捗付きダイアログ（キャンセル可能）
-    final countNotifier = ValueNotifier<int>(0);
-    final statusNotifier = ValueNotifier<String>('プレイリスト情報を取得中...');
-    // 進捗ダイアログを閉じたあとに例外が起きると、catch節のpopが
-    // 一覧画面自体をpopしてしまうため、閉じたかどうかを覚えておく
-    var progressDialogOpen = true;
-    void closeProgressDialog() {
-      if (!progressDialogOpen) return;
-      progressDialogOpen = false;
-      if (_mounted) Navigator.pop(context);
-    }
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        content: ValueListenableBuilder<String>(
-          valueListenable: statusNotifier,
-          builder: (_, status, _) => ValueListenableBuilder<int>(
-            valueListenable: countNotifier,
-            builder: (_, count, _) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    const SizedBox(
-                      width: AppIconSizes.lg,
-                      height: AppIconSizes.lg,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    const SizedBox(width: AppSpacing.xl),
-                    Expanded(
-                        child: Text(status,
-                            style: Theme.of(ctx).textTheme.bodyLarge)),
-                  ],
-                ),
-                if (count > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.md),
-                    child: Text('$count 件取得済み',
-                        style: Theme.of(ctx).textTheme.bodySmall),
-                  ),
-              ],
+    final choice = await showPlaylistImportDialog(
+      context,
+      fetch: ({isCancelled, onProgress}) => PlaylistService()
+          .fetch(playlistId, isCancelled: isCancelled, onProgress: onProgress),
+      isMix: playlistId.startsWith('RD'),
+      videoId: videoId,
+      existingVideoIds: ref
+          .read(loopItemsProvider)
+          .map((i) => i.videoId)
+          .whereType<String>()
+          .toSet(),
+      tags: ref.read(tagsProvider),
+    );
+    // lint が getter 越しの mounted を見ないので、ここは直接 context.mounted
+    if (!context.mounted) return;
+    switch (choice) {
+      case null:
+        return;
+      case ImportSingleVideo():
+        _addVideo(videoId!, videoUrl!);
+      case ImportPlaylistVideos(select: true):
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => PlaylistVideoSelectPage(
+              videos: choice.allVideos,
+              duplicateIds: choice.duplicateIds,
+              playlistTitle: choice.title,
+              onConfirm: (selected) =>
+                  _addVideos(selected, choice.title, choice.tag),
             ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              _importCancelled = true;
-              closeProgressDialog();
-            },
-            child: const Text('キャンセル'),
-          ),
-        ],
-      ),
-    );
-
-    try {
-      try {
-        statusNotifier.value = 'プレイリスト情報を取得中...';
-        final data = await PlaylistService().fetch(
-          playlistId,
-          isCancelled: () => _importCancelled,
-          onProgress: (count) {
-            countNotifier.value = count;
-            if (count > 0) statusNotifier.value = '動画を取得中...';
-          },
         );
-        if (_importCancelled || !_mounted) return;
-        closeProgressDialog();
-
-        final videos = data.videos;
-        if (videos.isEmpty) {
-          _snack(AppSnackBar.info(playlistId.startsWith('RD')
-              ? 'ミックスリストの取得に失敗しました（YouTube側の制限の可能性）'
-              : 'プレイリストに動画がありません'));
-          return;
-        }
-
-        final playlistTitle = data.title.isNotEmpty ? data.title : 'プレイリスト';
-
-        // 既存アイテムとの重複チェック
-        final existingVideoIds = ref
-            .read(loopItemsProvider)
-            .map((i) => i.videoId)
-            .whereType<String>()
-            .toSet();
-        final duplicates =
-            videos.where((v) => existingVideoIds.contains(v.id)).toList();
-        final newVideos =
-            videos.where((v) => !existingVideoIds.contains(v.id)).toList();
-
-        if (duplicates.isEmpty) {
-          _addVideos(videos, playlistTitle);
-        } else {
-          await _showDuplicateDialog(
-            playlistTitle: playlistTitle,
-            allVideos: videos,
-            newVideos: newVideos,
-            duplicates: duplicates,
-          );
-        }
-      } finally {
-        countNotifier.dispose();
-        statusNotifier.dispose();
-      }
-    } catch (e) {
-      if (_importCancelled) return;
-      closeProgressDialog();
-      _snack(AppSnackBar.error('取得に失敗しました: ${AppErrors.describe(e)}'));
+      case ImportPlaylistVideos():
+        _addVideos(choice.videos, choice.title, choice.tag);
     }
   }
 
-  Future<void> _addVideos(
-      List<PlaylistVideoInfo> videos, String playlistTitle) async {
-    // タグを選択/作成するダイアログ
-    final tagId = await _showImportTagDialog(playlistTitle);
+  Future<void> _addVideos(List<PlaylistVideoInfo> videos, String playlistTitle,
+      ImportTag tag) async {
+    if (videos.isEmpty) return;
+    // タグを作るのは、追加が決まったここで
+    final tagId = tag.existingId ??
+        (tag.createName == null
+            ? null
+            : (await ref.read(tagsProvider.notifier).create(tag.createName!))
+                .id);
     if (!_mounted) return;
 
     // 即座にHive保存（サムネイルDLなし）→ UIに即反映
@@ -426,87 +330,6 @@ class YouTubeImportFlow {
     // サムネイルは取得係の列へ（下の帯に進み具合。一時停止・再開もできる）
     if (addedIds.isNotEmpty) {
       ref.read(thumbnailQueueProvider.notifier).enqueue(addedIds);
-    }
-  }
-
-  /// インポート時にタグを付与するか選択するダイアログ
-  Future<String?> _showImportTagDialog(String playlistTitle) =>
-      showImportTagDialog(
-        context,
-        tags: ref.read(tagsProvider),
-        // プレイリスト名はタグ名の上限より長いことがある
-        newTagName: AppLimits.clip(playlistTitle, AppLimits.tagNameMaxLength),
-        createTag: ref.read(tagsProvider.notifier).create,
-      );
-
-  Future<void> _showDuplicateDialog({
-    required String playlistTitle,
-    required List<PlaylistVideoInfo> allVideos,
-    required List<PlaylistVideoInfo> newVideos,
-    required List<PlaylistVideoInfo> duplicates,
-  }) async {
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) {
-        final textTheme = Theme.of(ctx).textTheme;
-        return AlertDialog(
-          title: Text('$playlistTitle (${allVideos.length}件)',
-              style: textTheme.titleMedium),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${duplicates.length}件が既に登録されています。',
-                  style: textTheme.bodyMedium),
-              if (newVideos.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text('新規: ${newVideos.length}件',
-                      style: textTheme.bodySmall),
-                ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, 'cancel'),
-              child: const Text('キャンセル'),
-            ),
-            if (newVideos.isNotEmpty)
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, 'skip'),
-                child: Text('新規のみ追加 (${newVideos.length}件)'),
-              ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, 'all'),
-              child: Text('すべて追加 (${allVideos.length}件)'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, 'select'),
-              child: const Text('個別に選択'),
-            ),
-          ],
-        );
-      },
-    );
-    // lint が getter 越しの mounted を見ないので、ここは直接 context.mounted
-    if (!context.mounted || result == null || result == 'cancel') return;
-
-    switch (result) {
-      case 'skip':
-        _addVideos(newVideos, playlistTitle);
-      case 'all':
-        _addVideos(allVideos, playlistTitle);
-      case 'select':
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => PlaylistVideoSelectPage(
-              videos: allVideos,
-              duplicateIds: duplicates.map((v) => v.id).toSet(),
-              playlistTitle: playlistTitle,
-              onConfirm: (selected) => _addVideos(selected, playlistTitle),
-            ),
-          ),
-        );
     }
   }
 }
