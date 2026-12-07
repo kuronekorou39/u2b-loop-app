@@ -1050,7 +1050,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     _saveRegions();
   }
 
-  /// 「追加」のメニュー（YouTube の曲だけ。ほかは押すとすぐ今の位置から追加）
+  /// 「追加」のメニュー
   void _showAddRegionMenu(BuildContext anchor) {
     AppSheets.actions(
       context,
@@ -1061,13 +1061,81 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           label: '今の位置から追加',
           onTap: _addRegion,
         ),
+        if (_currentItem.isYouTube && _currentItem.videoId != null)
+          SheetAction(
+            icon: Icons.format_list_numbered,
+            label: 'チャプターを取り込む',
+            onTap: _importChapters,
+          ),
         SheetAction(
-          icon: Icons.format_list_numbered,
-          label: 'チャプターを取り込む',
-          onTap: _importChapters,
+          icon: Icons.view_week_outlined,
+          label: '曲全体を小節で分ける',
+          onTap: _showSongBarSplitMenu,
         ),
       ],
     );
+  }
+
+  /// 曲全体（最初の音から最後の音まで）を 1 つの区間とみなしたもの。長さが分からなければ null
+  LoopRegion? _wholeSongRegion() {
+    final item = _currentItem;
+    final duration = ref.read(playerProvider).state.duration.inMilliseconds;
+    final a = item.leadingSilenceMs ?? 0;
+    final b = duration - (item.trailingSilenceMs ?? 0);
+    if (duration <= 0 || b <= a) return null;
+    return LoopRegion(
+        id: IdGenerator.next(), name: '全体', pointAMs: a, pointBMs: b);
+  }
+
+  /// 曲全体を小節で分けて区間に足す、の選択肢（拍子 × 小節数）。
+  /// [title] はチャプターが無かったときの案内に使う
+  void _showSongBarSplitMenu({String? title}) {
+    final whole = _wholeSongRegion();
+    final tempo = whole == null ? null : _tempoForRegion(whole);
+    if (whole == null || tempo == null) {
+      AppToast.instance.show(AppSnackBar.info(title == null
+          ? 'テンポが分からないので小節では分けられません'
+          : '$title。テンポも分からないので、区間は手で作ってください'));
+      return;
+    }
+    AppSheets.actions(
+      context,
+      title: '${title ?? '曲全体'}。小節で分ける（BPM ${tempo.bpm.round()}）',
+      actions: [
+        for (final meter in RegionSplitter.meters)
+          for (final bars in RegionSplitter.barCounts)
+            SheetAction(
+              label: '$meter 拍子 · $bars 小節ずつ',
+              onTap: () => _addSongBars(whole, meter, bars),
+            ),
+      ],
+    );
+  }
+
+  /// 曲全体を小節ごとに割って、区間の一覧に足す
+  Future<void> _addSongBars(LoopRegion whole, int beatsPerBar, int bars) async {
+    final tempo = _tempoForRegion(whole);
+    if (tempo == null) return;
+    final parts = RegionSplitter.bars(whole,
+        periodMs: tempo.periodMs,
+        beatOffsetMs: tempo.offsetMs,
+        beatsPerBar: beatsPerBar,
+        barsPerChunk: bars);
+    if (parts.isEmpty) {
+      AppToast.instance.show(AppSnackBar.info('曲が短くて分けられません'));
+      return;
+    }
+    _stopPractice();
+    _syncRegionFromLoop();
+    final editor = _regionEditor;
+    final added = editor.addAll(parts);
+    setState(() {});
+    await _saveRegions();
+    AppToast.instance.show(added == 0
+        ? AppSnackBar.info('同じ区間がもうあります')
+        : AppSnackBar.success(added < parts.length
+            ? '$added 個の区間を追加しました（上限です。小節数を増やすと全部入ります）'
+            : '$added 個の区間を追加しました'));
   }
 
   /// 動画の説明文のチャプターを区間として足す（同じ A・B の区間がもうあれば足さない）
@@ -1088,7 +1156,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final chapters = ChapterParser.parse(description,
         durationMs: ref.read(playerProvider).state.duration.inMilliseconds);
     if (chapters.isEmpty) {
-      AppToast.instance.show(AppSnackBar.info('この動画にはチャプターがありません'));
+      // チャプターが無い動画: 代わりに小節で分ける選択肢を出す
+      AppToast.instance.hide();
+      _showSongBarSplitMenu(title: 'チャプターがありません');
       return;
     }
     _stopPractice();
@@ -2203,9 +2273,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       onSelect: _selectRegion,
       onMenu: _showRegionMenu,
       onAdd: regions.length < _maxRegions ? _addRegion : null,
-      onAddMenu: _currentItem.isYouTube && _currentItem.videoId != null
-          ? _showAddRegionMenu
-          : null,
+      onAddMenu: _showAddRegionMenu,
       chainOn: ref.watch(loopProvider).chainRegions,
       onToggleChain: ref.watch(videoSourceProvider) != null &&
               RegionSequence.canJoin(regions)
