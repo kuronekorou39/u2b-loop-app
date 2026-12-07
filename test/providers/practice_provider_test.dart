@@ -13,6 +13,7 @@ import 'package:u2b_loop_app/models/practice_state.dart';
 import 'package:u2b_loop_app/providers/loop_provider.dart';
 import 'package:u2b_loop_app/providers/player_provider.dart';
 import 'package:u2b_loop_app/providers/practice_provider.dart';
+import 'package:u2b_loop_app/services/practice_click.dart';
 
 class _FakePlayer implements Player {
   PlayerState _s = const PlayerState(rate: 1.0);
@@ -54,6 +55,33 @@ class _FakeLoop extends StateNotifier<LoopState> implements LoopNotifier {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+typedef _ClickCall = ({double? beatMs, int countInBeats, double repMs, bool clicks});
+
+/// クリックの予約を記録するだけ（本物は一時ファイルと効果音のプレイヤーが要る）
+class _FakeClick implements PracticeClick {
+  final calls = <_ClickCall>[];
+  int cancels = 0;
+
+  @override
+  Future<void> schedule({
+    required DateTime repStartsAt,
+    required double? beatMs,
+    required int countInBeats,
+    required double repMs,
+    required bool clicks,
+    required double volume,
+  }) async =>
+      calls.add((
+        beatMs: beatMs,
+        countInBeats: countInBeats,
+        repMs: repMs,
+        clicks: clicks
+      ));
+
+  @override
+  void cancel() => cancels++;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -61,12 +89,14 @@ void main() {
     Hive.registerAdapter(LoopItemAdapter());
     await Hive.openBox<LoopItem>(AppBoxes.loopItemsName, bytes: Uint8List(0));
     await Hive.openBox(AppBoxes.practiceName, bytes: Uint8List(0));
+    await Hive.openBox(AppBoxes.settingsName, bytes: Uint8List(0));
   });
   tearDownAll(() => Hive.close());
 
   const itemId = 'song';
   late _FakePlayer player;
   late _FakeLoop loop;
+  late _FakeClick click;
   late ProviderContainer c;
 
   LoopRegion region(String id, int a, int b) =>
@@ -96,9 +126,11 @@ void main() {
     await putItem([region('1', 0, 10000), region('2', 10000, 20000)]);
     player = _FakePlayer();
     loop = _FakeLoop();
+    click = _FakeClick();
     c = ProviderContainer(overrides: [
       playerProvider.overrideWithValue(player),
       loopProvider.overrideWith((ref) => loop),
+      practiceClickProvider.overrideWithValue(click),
     ]);
     addTearDown(c.dispose);
     // 画面が watch している状態にする（ループの見張りが動く）
@@ -276,6 +308,101 @@ void main() {
     c.read(activeRegionIndexProvider.notifier).state = 2;
     controller().retarget();
     expect(c.read(practiceProvider), isNull);
+  });
+
+  group('カウントインとクリック', () {
+    /// 見本なしの段階まで進める（3 周で映像なし、もう 3 周で見本なし）
+    void toSolo() {
+      for (var i = 0; i < 6; i++) {
+        rep();
+      }
+      expect(session().ladder.stage, PracticeStage.solo);
+    }
+
+    Future<void> putItemWithBpm(double bpm) => AppBoxes.loopItems.put(
+        itemId,
+        LoopItem(
+            id: itemId,
+            title: 't',
+            uri: 'u',
+            sourceType: SourceTypes.local,
+            bpm: bpm,
+            regions: [region('1', 0, 10000)]));
+
+    test('見本ありの段階では鳴らさない', () {
+      controller().start(itemId);
+      rep();
+      expect(click.calls, isEmpty);
+    });
+
+    test('見本なしに入る周の終わりから、速度に合わせた拍で予約する。周の間はカウントインが収まる長さ', () async {
+      await putItemWithBpm(120);
+      controller().start(itemId);
+      toSolo();
+      // BPM 120 を 60% で鳴らすと 1 拍 833ms。4 拍のカウントイン + 0.5 秒
+      expect(click.calls.single.beatMs, closeTo(833.3, 0.1));
+      expect(click.calls.single.countInBeats, 4);
+      expect(click.calls.single.repMs, closeTo(10000 / 0.6, 0.1));
+      expect(click.calls.single.clicks, isTrue);
+      expect(loop.state.gapSeconds, closeTo(4 * 0.8333 + 0.5, 0.01));
+
+      controller().stop();
+      expect(loop.state.gapSeconds, 0);
+    });
+
+    test('テンポが分からない曲は拍なしで予約する（合図音だけ）。周の間は延ばさない', () {
+      controller().start(itemId);
+      toSolo();
+      expect(click.calls.single.beatMs, isNull);
+      expect(loop.state.gapSeconds, PracticeController.minGapSeconds);
+    });
+
+    test('周の間にミスへ付け直して段階が戻ったら、予約を取り消す', () async {
+      await AppBoxes.practice.put(
+          itemId,
+          (PracticeItemState()
+                ..chunks['1'] = const ChunkProgress(
+                    ladder: LadderState(
+                        stage: PracticeStage.solo,
+                        phase: PracticePhase.learn,
+                        rate: 0.6,
+                        missStreak: 3)))
+              .toMap());
+      controller().start(itemId);
+      rep();
+      expect(click.calls, hasLength(1));
+      final cancels = click.cancels;
+      loop.setInGap(true);
+      controller().markMiss();
+      expect(session().ladder.stage, PracticeStage.audioOnly);
+      expect(click.cancels, cancels + 1);
+      expect(click.calls, hasLength(1));
+    });
+
+    test('設定は保存され、次の周から効く。終えると取り消す', () {
+      controller().start(itemId);
+      controller().setCountIn(2);
+      controller().setClick(false);
+      expect(session().countInBeats, 2);
+      expect(session().clickOn, isFalse);
+      final saved =
+          PracticeItemState.fromMap(AppBoxes.practice.get(itemId) as Map);
+      expect(saved.countInBeats, 2);
+      expect(saved.clickOn, isFalse);
+
+      toSolo();
+      expect(click.calls.single.countInBeats, 2);
+      expect(click.calls.single.clicks, isFalse);
+
+      final cancels = click.cancels;
+      controller().stop();
+      expect(click.cancels, cancels + 1);
+    });
+
+    test('知らない拍数は既定の 4 拍にする', () {
+      expect(PracticeItemState.fromMap({'countInBeats': 7}).countInBeats, 4);
+      expect(PracticeItemState.fromMap({}).clickOn, isTrue);
+    });
   });
 
   group('PracticeItemState', () {

@@ -55,14 +55,30 @@ class PracticeItemState {
   double startRate;
   double targetRate;
 
+  /// 見本なしの段階で、周の頭の前に鳴らすカウントインの拍数（0 = なし）
+  int countInBeats;
+
+  /// 見本なしの段階で、周の間も拍のクリックを鳴らすか
+  bool clickOn;
+
+  /// カウントインの拍数の候補
+  static const countInChoices = [0, 2, 3, 4];
+  static const defaultCountInBeats = 4;
+
   /// キー: LoopRegion.id
   final Map<String, ChunkProgress> chunks;
 
   PracticeItemState({
     double? startRate,
     double? targetRate,
+    int? countInBeats,
+    bool? clickOn,
     Map<String, ChunkProgress>? chunks,
-  })  : startRate = startRate ?? const LadderParams().startRate,
+  })  : countInBeats = countInChoices.contains(countInBeats)
+            ? countInBeats!
+            : defaultCountInBeats,
+        clickOn = clickOn ?? true,
+        startRate = startRate ?? const LadderParams().startRate,
         targetRate = targetRate ?? const LadderParams().targetRate,
         chunks = chunks ?? {};
 
@@ -82,6 +98,8 @@ class PracticeItemState {
   Map<String, dynamic> toMap() => {
         'startRate': startRate,
         'targetRate': targetRate,
+        'countInBeats': countInBeats,
+        'clickOn': clickOn,
         'chunks': {for (final e in chunks.entries) e.key: e.value.toMap()},
       };
 
@@ -98,6 +116,8 @@ class PracticeItemState {
     return PracticeItemState(
       startRate: (map['startRate'] as num?)?.toDouble(),
       targetRate: (map['targetRate'] as num?)?.toDouble(),
+      countInBeats: map['countInBeats'] is int ? map['countInBeats'] as int : null,
+      clickOn: map['clickOn'] is bool ? map['clickOn'] as bool : null,
       chunks: chunks,
     );
   }

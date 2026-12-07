@@ -14,6 +14,7 @@ import 'package:u2b_loop_app/models/loop_state.dart';
 import 'package:u2b_loop_app/providers/loop_provider.dart';
 import 'package:u2b_loop_app/providers/player_provider.dart';
 import 'package:u2b_loop_app/providers/practice_provider.dart';
+import 'package:u2b_loop_app/services/practice_click.dart';
 import 'package:u2b_loop_app/widgets/practice/practice_overlay.dart';
 
 class _FakePlayer implements Player {
@@ -55,12 +56,40 @@ class _FakeLoop extends StateNotifier<LoopState> implements LoopNotifier {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+typedef _ClickCall = ({double? beatMs, int countInBeats, double repMs, bool clicks});
+
+/// クリックの予約を記録するだけ（本物は一時ファイルと効果音のプレイヤーが要る）
+class _FakeClick implements PracticeClick {
+  final calls = <_ClickCall>[];
+  int cancels = 0;
+
+  @override
+  Future<void> schedule({
+    required DateTime repStartsAt,
+    required double? beatMs,
+    required int countInBeats,
+    required double repMs,
+    required bool clicks,
+    required double volume,
+  }) async =>
+      calls.add((
+        beatMs: beatMs,
+        countInBeats: countInBeats,
+        repMs: repMs,
+        clicks: clicks
+      ));
+
+  @override
+  void cancel() => cancels++;
+}
+
 void main() {
   setUpAll(() async {
     Hive.init(null);
     Hive.registerAdapter(LoopItemAdapter());
     await Hive.openBox<LoopItem>(AppBoxes.loopItemsName, bytes: Uint8List(0));
     await Hive.openBox(AppBoxes.practiceName, bytes: Uint8List(0));
+    await Hive.openBox(AppBoxes.settingsName, bytes: Uint8List(0));
   });
   tearDownAll(() => Hive.close());
 
@@ -87,6 +116,7 @@ void main() {
       overrides: [
         playerProvider.overrideWithValue(_FakePlayer()),
         loopProvider.overrideWith((ref) => loop),
+        practiceClickProvider.overrideWithValue(_FakeClick()),
         positionProvider
             .overrideWith((ref) => Stream.value(const Duration(seconds: 4))),
       ],

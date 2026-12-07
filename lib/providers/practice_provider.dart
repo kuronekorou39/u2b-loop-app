@@ -7,6 +7,7 @@ import '../core/utils/rate_label.dart';
 import '../models/loop_region.dart';
 import '../models/loop_state.dart';
 import '../models/practice_state.dart';
+import '../services/practice_click.dart';
 import 'loop_provider.dart';
 import 'player_provider.dart';
 
@@ -16,6 +17,10 @@ final practiceProvider =
   final controller = PracticeController(ref);
   // ループを切る・連続再生にする・区間を「全体」にする → 練習は続けられないので終える
   ref.listen(loopProvider, (_, next) => controller._onLoopChanged(next));
+  // 周の途中で止めたら、クリックも止める（周の間はループが止めているだけなので鳴らし続ける）
+  ref.listen(playingProvider, (_, next) {
+    if (next.valueOrNull == false) controller._onPaused();
+  }, onError: (_, _) {});
   return controller;
 });
 
@@ -36,6 +41,10 @@ class PracticeSession {
   /// 直前の周で起きたこと（「速度アップ 60% → 65%」など）
   final String? note;
 
+  /// 見本なしの段階のカウントインの拍数（0 = なし）と、周の間のクリック
+  final int countInBeats;
+  final bool clickOn;
+
   const PracticeSession({
     required this.itemId,
     required this.regionId,
@@ -45,6 +54,8 @@ class PracticeSession {
     this.missFlagged = false,
     this.lastRepMiss = false,
     this.note,
+    this.countInBeats = PracticeItemState.defaultCountInBeats,
+    this.clickOn = true,
   });
 
   LadderState get ladder => progress.ladder;
@@ -75,8 +86,16 @@ class PracticeController extends StateNotifier<PracticeSession?> {
   /// 周と周の間の長さ（秒）の下限。ミスに気づいて叩く・取り消す時間
   static const minGapSeconds = 2.0;
 
+  /// カウントインの前に空ける長さ（秒）。結果の表示を見る・構え直す時間
+  static const _countInLeadSeconds = 0.5;
+
   PracticeItemState _item = PracticeItemState();
   _JudgedRep? _lastRep;
+
+  /// いまの周の間が終わる（次の周が始まる）時刻。周の間でなければ null
+  DateTime? _gapEndsAt;
+
+  PracticeClick get _click => _ref.read(practiceClickProvider);
   bool _stopping = false;
 
   /// 自分でループを書き換えている最中（途中の状態を見て練習を終えないように）
@@ -85,6 +104,11 @@ class PracticeController extends StateNotifier<PracticeSession?> {
   void _onLoopChanged(LoopState loop) {
     if (_entering) return;
     if (!loop.enabled || loop.chainRegions) stop(restoreLoop: false);
+  }
+
+  void _onPaused() {
+    if (state == null || _ref.read(loopProvider).isInGap) return;
+    _click.cancel();
   }
 
   /// 始める前の速度とループの間（終えたら戻す）
@@ -142,6 +166,8 @@ class PracticeController extends StateNotifier<PracticeSession?> {
       final saved = _saved;
       _saved = null;
       _lastRep = null;
+      _gapEndsAt = null;
+      _click.cancel();
       if (saved != null) {
         _ref.read(playerProvider).setRate(saved.rate);
         if (restoreLoop) {
@@ -168,6 +194,8 @@ class PracticeController extends StateNotifier<PracticeSession?> {
       return;
     }
     _lastRep = null;
+    _gapEndsAt = null;
+    _click.cancel();
     _enter(s.itemId, regions, index, seek: false);
   }
 
@@ -187,6 +215,8 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     final last = _lastRep;
     if (last == null || last.miss == miss) return;
     _judge(s.itemId, last.regionId, last.before, miss: miss);
+    // 判定が変わると段階・速度・区間が変わりうるので、予約し直す
+    if (state != null) _scheduleClick();
   }
 
   /// いまの区間をやり直す（最初の段階・開始速度から）
@@ -215,13 +245,94 @@ class PracticeController extends StateNotifier<PracticeSession?> {
       return;
     }
     _lastRep = null;
+    _gapEndsAt = null;
+    _click.cancel();
     _enter(s.itemId, regions, index, seek: false);
+  }
+
+  /// カウントインの拍数を変える（0 = なし）
+  void setCountIn(int beats) {
+    final s = state;
+    if (s == null || !PracticeItemState.countInChoices.contains(beats)) return;
+    _item.countInBeats = beats;
+    _save(s.itemId);
+    _refreshSettings(s);
+  }
+
+  /// 見本なしの間のクリックを入れる・切る
+  void setClick(bool on) {
+    final s = state;
+    if (s == null) return;
+    _item.clickOn = on;
+    _save(s.itemId);
+    _refreshSettings(s);
+  }
+
+  /// 設定を変えた: 画面に出し、周の間の長さを合わせ直す（鳴らし方は次の周から変わる）
+  void _refreshSettings(PracticeSession s) {
+    state = _copy(s, missFlagged: s.missFlagged);
+    _applyGap(s.itemId, s.ladder);
   }
 
   void _onRepEnd() {
     final s = state;
     if (s == null) return;
     _judge(s.itemId, s.regionId, s.progress, miss: s.missFlagged);
+    if (state == null) return;
+    // このあとループが周の間を待ってから A へ戻る（LoopNotifier._jumpTo）
+    final gap = _ref.read(loopProvider).gapSeconds;
+    _gapEndsAt =
+        DateTime.now().add(Duration(milliseconds: (gap * 1000).round()));
+    _scheduleClick();
+  }
+
+  /// A 地点で効くテンポ（BPM）。分からなければ null
+  double? _bpm(String itemId) {
+    final item = AppBoxes.loopItems.get(itemId);
+    final a = _ref.read(loopProvider).pointA?.inMilliseconds.toDouble();
+    final bpm = item?.bpmAt(a);
+    return bpm != null && bpm > 0 ? bpm : null;
+  }
+
+  /// 周の間の長さを段階に合わせる: 見本なしの段階はカウントインが収まる長さに延ばす
+  void _applyGap(String itemId, LadderState ladder) {
+    final saved = _saved;
+    if (saved == null) return;
+    var gap = saved.gap < minGapSeconds ? minGapSeconds : saved.gap;
+    final bpm = _bpm(itemId);
+    if (ladder.stage == PracticeStage.solo && bpm != null) {
+      final countIn = _item.countInBeats * 60 / (bpm * ladder.rate);
+      if (countIn + _countInLeadSeconds > gap) gap = countIn + _countInLeadSeconds;
+    }
+    if (_ref.read(loopProvider).gapSeconds == gap) return;
+    _entering = true;
+    try {
+      _loop.setGap(gap);
+    } finally {
+      _entering = false;
+    }
+  }
+
+  /// 次の周のカウントインとクリックを予約する（見本なしの段階だけ。ほかは取り消す）
+  void _scheduleClick() {
+    final s = state;
+    final startsAt = _gapEndsAt;
+    final loop = _ref.read(loopProvider);
+    final a = loop.pointA, b = loop.pointB;
+    if (s == null || !s.mutes || startsAt == null || a == null || b == null) {
+      _click.cancel();
+      return;
+    }
+    final bpm = _bpm(s.itemId);
+    final rate = s.ladder.rate;
+    _click.schedule(
+      repStartsAt: startsAt,
+      beatMs: bpm == null ? null : 60000 / (bpm * rate),
+      countInBeats: _item.countInBeats,
+      repMs: (b - a).inMilliseconds / rate,
+      clicks: _item.clickOn,
+      volume: _ref.read(userVolumeProvider),
+    );
   }
 
   /// 区間 [regionId] の 1 周を [before] の状態から判定して、段階・速度・次の対象を決める
@@ -292,6 +403,8 @@ class PracticeController extends StateNotifier<PracticeSession?> {
       params: _item.params,
       lastRepMiss: lastRepMiss,
       note: note,
+      countInBeats: _item.countInBeats,
+      clickOn: _item.clickOn,
     );
     if (_ref.read(activeRegionIndexProvider) != index) {
       _ref.read(activeRegionIndexProvider.notifier).state = index;
@@ -305,6 +418,7 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     } finally {
       _entering = false;
     }
+    _applyGap(itemId, progress.ladder);
 
     final player = _ref.read(playerProvider);
     if (!sameRate(player.state.rate, progress.ladder.rate)) {
@@ -323,6 +437,8 @@ class PracticeController extends StateNotifier<PracticeSession?> {
         missFlagged: missFlagged,
         lastRepMiss: s.lastRepMiss,
         note: s.note,
+        countInBeats: _item.countInBeats,
+        clickOn: _item.clickOn,
       );
 
   void _save(String itemId) => AppBoxes.practice.put(itemId, _item.toMap());

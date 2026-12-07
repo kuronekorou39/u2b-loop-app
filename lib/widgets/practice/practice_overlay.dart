@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/practice/practice_ladder.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
+import '../../models/practice_state.dart';
 import '../../providers/loop_provider.dart';
 import '../../providers/player_provider.dart';
 import '../../providers/practice_provider.dart';
@@ -124,6 +125,32 @@ class PracticeOverlay extends ConsumerWidget {
                 title: '練習  ${_percent(session.params.startRate)} → '
                     '${_percent(session.params.targetRate)}',
                 actions: [
+                  SheetAction(
+                    icon: Icons.timer_outlined,
+                    label: session.countInBeats == 0
+                        ? 'カウントイン: なし'
+                        : 'カウントイン: ${session.countInBeats} 拍',
+                    onTap: () => AppSheets.actions(
+                      context,
+                      anchor: button,
+                      title: 'カウントイン（見本なしの段階）',
+                      actions: [
+                        for (final n in PracticeItemState.countInChoices)
+                          SheetAction(
+                            label: n == 0 ? 'なし' : '$n 拍',
+                            selected: n == session.countInBeats,
+                            onTap: () => controller.setCountIn(n),
+                          ),
+                      ],
+                    ),
+                  ),
+                  SheetAction(
+                    icon: session.clickOn
+                        ? Icons.music_note
+                        : Icons.music_off_outlined,
+                    label: session.clickOn ? 'クリック: オン' : 'クリック: オフ',
+                    onTap: () => controller.setClick(!session.clickOn),
+                  ),
                   SheetAction(
                     icon: Icons.restart_alt,
                     label: 'この区間をやり直す',
