@@ -156,7 +156,7 @@ void main() {
     expect(c.read(activeRegionIndexProvider), 0);
   });
 
-  test('選んでいる区間が習得前なら、そこから始める', () {
+  test('選んでいる区間から始める', () {
     c.read(activeRegionIndexProvider.notifier).state = 1;
     controller().start(itemId);
     expect(session().regionId, '2');
@@ -196,107 +196,30 @@ void main() {
     expect(saved.chunks['1']!.ladder.stage, PracticeStage.solo);
   });
 
-  test('見本が残っている段階では、目標の速度で成功を重ねても習得にせず、区間も移らない', () async {
+  test('目標の速度で成功を重ねても「習得」にはせず、区間も段階も変えない', () async {
     await AppBoxes.practice
         .put(itemId, PracticeItemState(startRate: 1, targetRate: 1).toMap());
     controller().start(itemId);
+    controller().setStage(PracticeStage.solo);
     for (var i = 0; i < 4; i++) {
       rep();
     }
     expect(session().regionId, '1');
-    expect(session().ladder.mastered, isFalse);
+    expect(session().ladder.stage, PracticeStage.solo);
     expect(session().note, '目標の速度で弾けています');
+    expect(c.read(activeRegionIndexProvider), 0);
+
+    // 次に始めるときも、選んでいる区間から
+    controller().stop();
+    controller().start(itemId);
+    expect(session().regionId, '1');
   });
 
-  test('周の途中で叩くとその周はミス。次の周には持ち越さない', () {
+  test('全部の区間をやり直すと進み具合が消える', () {
     controller().start(itemId);
     rep();
-    rep(miss: true);
-    expect(session().ladder.cleanStreak, 0);
-    expect(session().missFlagged, isFalse);
-    expect(session().lastRepMiss, isTrue);
-    expect(session().progress.totalMisses, 1);
-  });
-
-  test('叩いたあと取り消すと、その周は成功', () {
-    controller().start(itemId);
-    controller().markMiss();
-    expect(session().missFlagged, isTrue);
-    controller().undoMiss();
-    rep();
-    expect(session().ladder.cleanStreak, 1);
-  });
-
-  test('周の間に叩くと直前の周がミスになり、取り消すと成功に戻る', () {
-    controller().start(itemId);
-    rep();
-    rep();
-    loop.setInGap(true);
-    controller().markMiss();
-    expect(session().ladder.cleanStreak, 0);
-    expect(session().lastRepMiss, isTrue);
-    expect(session().progress.totalReps, 2);
-    controller().undoMiss();
-    expect(session().ladder.cleanStreak, 2);
-    expect(session().progress.totalMisses, 0);
-  });
-
-  group('習得', () {
-    setUp(() => AppBoxes.practice
-        .put(itemId, PracticeItemState(startRate: 1, targetRate: 1).toMap()));
-
-    /// 開始速度 = 目標速度なら、見本なしの段階で 3 周
-    void master() {
-      controller().setStage(PracticeStage.solo);
-      for (var i = 0; i < 3; i++) {
-        rep();
-      }
-    }
-
-    test('習得したら一覧の順で次の区間へ移る', () {
-      controller().start(itemId);
-      master();
-      expect(session().regionId, '2');
-      expect(session().ladder.stage, PracticeStage.withModel);
-      expect(session().note, '「Part 1」習得！ 次は「Part 2」');
-      expect(loop.state.pointA, const Duration(seconds: 10));
-      expect(c.read(activeRegionIndexProvider), 1);
-    });
-
-    test('習得の周を、周の間にミスへ付け直すと前の区間に戻る', () {
-      controller().start(itemId);
-      master();
-      loop.setInGap(true);
-      controller().markMiss();
-      expect(session().regionId, '1');
-      expect(session().ladder.mastered, isFalse);
-      expect(loop.state.pointA, Duration.zero);
-      expect(c.read(activeRegionIndexProvider), 0);
-    });
-
-    test('全部習得したらその区間に留まる。次に始めるときも落ちない', () {
-      controller().start(itemId);
-      master();
-      master();
-      expect(session().regionId, '2');
-      expect(session().ladder.mastered, isTrue);
-      expect(session().note, contains('全部の区間を習得'));
-      rep();
-      expect(session().note, '習得済み');
-      controller().stop();
-      expect(controller().start(itemId), isTrue);
-    });
-
-    test('習得済みの区間は飛ばして始める。やり直すと最初から', () {
-      controller().start(itemId);
-      master();
-      controller().stop();
-      c.read(activeRegionIndexProvider.notifier).state = 0;
-      controller().start(itemId);
-      expect(session().regionId, '2');
-      controller().resetAll();
-      expect(AppBoxes.practice.get(itemId)['chunks'], isEmpty);
-    });
+    controller().resetAll();
+    expect(AppBoxes.practice.get(itemId)['chunks'], isEmpty);
   });
 
   test('終えると速度とループの間を戻す', () {

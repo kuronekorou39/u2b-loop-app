@@ -74,7 +74,7 @@ class PracticeSession {
 typedef _JudgedRep = ({String regionId, ChunkProgress before, bool miss});
 
 /// 練習モードの進行役。1 周の終わり（[LoopNotifier.onRepEnd]）ごとに、ミスの有無で
-/// 段階と速度を進め、習得したら次の区間へ移る。
+/// 速度を上げ下げする。段階と区間は利用者が選ぶ（勝手に変えない）。
 ///
 /// 区間の切り替えは連続再生（LoopNotifier._advanceChain）と同じく、画面を通さずに
 /// [activeRegionIndexProvider] とループの A・B を直接書く
@@ -130,12 +130,9 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     _item = raw is Map ? PracticeItemState.fromMap(raw) : PracticeItemState();
     _item.prune(regions.map((r) => r.id));
 
-    // 選んでいる区間がまだ習得前ならそこから。そうでなければ一覧の順で最初の未習得
+    // 選んでいる区間から。選んでいない・再生できない区間なら、一覧の最初の再生できる区間
     final active = _ref.read(activeRegionIndexProvider);
-    final index = playable.contains(active) &&
-            !_item.progressOf(regions[active].id).ladder.mastered
-        ? active
-        : _nextUnmastered(regions) ?? (playable.contains(active) ? active : playable.first);
+    final index = playable.contains(active) ? active : playable.first;
 
     final loop = _ref.read(loopProvider);
     _saved = (
@@ -371,27 +368,8 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     _save(itemId);
     _lastRep = (regionId: regionId, before: before, miss: miss);
 
-    final name = regions[index].name;
-    var note = _note(step.event, before.ladder, step.state, miss: miss);
-    var target = index;
-    if (step.event == LadderEvent.mastered) {
-      final next = _nextUnmastered(regions);
-      if (next == null) {
-        note = '「$name」習得！ 全部の区間を習得しました';
-      } else {
-        note = '「$name」習得！ 次は「${regions[next].name}」';
-        target = next;
-      }
-    }
-    _enter(itemId, regions, target, seek: false, note: note, lastRepMiss: miss);
-  }
-
-  /// 一覧の順で最初の、再生できてまだ習得していない区間
-  int? _nextUnmastered(List<LoopRegion> regions) {
-    for (final i in RegionSequence.playableIndexes(regions)) {
-      if (!_item.progressOf(regions[i].id).ladder.mastered) return i;
-    }
-    return null;
+    final note = _note(step.event, before.ladder, step.state, miss: miss);
+    _enter(itemId, regions, index, seek: false, note: note, lastRepMiss: miss);
   }
 
   /// 区間 [index] を練習の対象にして、A・B と速度を合わせる
@@ -464,7 +442,6 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     LadderState after, {
     required bool miss,
   }) {
-    if (before.mastered) return '習得済み';
     final left = _item.params.cleanToAdvance - after.cleanStreak;
     return switch (event) {
       LadderEvent.none => miss ? 'ミス' : '成功 あと $left 回',
@@ -473,7 +450,6 @@ class PracticeController extends StateNotifier<PracticeSession?> {
       LadderEvent.rateDown =>
         'ミスが続いたので ${_percent(before.rate)} → ${_percent(after.rate)}',
       LadderEvent.atTarget => '目標の速度で弾けています',
-      LadderEvent.mastered => '習得！',
     };
   }
 

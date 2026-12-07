@@ -20,9 +20,8 @@ enum LadderEvent {
   rateUp,
   rateDown,
 
-  /// 目標の速度で規定回数成功したが、見本なしの段階ではないので習得にはしない
+  /// 目標の速度で規定回数成功した（それ以上は上げない）
   atTarget,
-  mastered,
 }
 
 /// ラダーの調整値。曲ごとに変えるのは開始速度と目標速度
@@ -54,14 +53,12 @@ class LadderState {
   final double rate;
   final int cleanStreak;
   final int missStreak;
-  final bool mastered;
 
   const LadderState({
     required this.stage,
     required this.rate,
     this.cleanStreak = 0,
     this.missStreak = 0,
-    this.mastered = false,
   });
 
   /// 新しいチャンク: 見本ありで、開始速度から
@@ -72,7 +69,7 @@ class LadderState {
   factory LadderState.soloAt(double rate) =>
       LadderState(stage: PracticeStage.solo, rate: rate);
 
-  /// 段階を選び直した状態: 速度はそのまま、連続回数は数え直し、習得は取り消す
+  /// 段階を選び直した状態: 速度はそのまま、連続回数は数え直し
   LadderState withStage(PracticeStage stage) =>
       LadderState(stage: stage, rate: rate);
 
@@ -81,14 +78,12 @@ class LadderState {
     double? rate,
     int? cleanStreak,
     int? missStreak,
-    bool? mastered,
   }) =>
       LadderState(
         stage: stage ?? this.stage,
         rate: rate ?? this.rate,
         cleanStreak: cleanStreak ?? this.cleanStreak,
         missStreak: missStreak ?? this.missStreak,
-        mastered: mastered ?? this.mastered,
       );
 
   @override
@@ -97,15 +92,14 @@ class LadderState {
       other.stage == stage &&
       other.rate == rate &&
       other.cleanStreak == cleanStreak &&
-      other.missStreak == missStreak &&
-      other.mastered == mastered;
+      other.missStreak == missStreak;
 
   @override
-  int get hashCode => Object.hash(stage, rate, cleanStreak, missStreak, mastered);
+  int get hashCode => Object.hash(stage, rate, cleanStreak, missStreak);
 
   @override
   String toString() => 'LadderState(${stage.name}, $rate, '
-      'clean $cleanStreak, miss $missStreak${mastered ? ', mastered' : ''})';
+      'clean $cleanStreak, miss $missStreak)';
 }
 
 /// 1 周の結果を当てはめたあとの状態と、起きたこと
@@ -115,7 +109,9 @@ typedef LadderStep = ({LadderState state, LadderEvent event});
 ///
 /// **段階は変えない**（利用者が自分で選ぶ。勝手に見本を外したり戻したりしない）。
 /// どの段階でも、連続成功で速度を上げ、連続ミスで下げる。
-/// 習得になるのは、見本なしの段階で、目標の速度のまま規定回数成功したときだけ
+///
+/// **「習得した」とは決めない**。成功かどうかは利用者の自己申告（ミスのタップ）でしか
+/// 分からず、弾けたかどうかをアプリは判定できていないため。目標の速度に着いたら、そこで止まるだけ
 class PracticeLadder {
   PracticeLadder._();
 
@@ -124,7 +120,6 @@ class PracticeLadder {
     required bool miss,
     LadderParams p = const LadderParams(),
   }) {
-    if (s.mastered) return (state: s, event: LadderEvent.none);
     return miss ? _onMiss(s, p) : _onClean(s, p);
   }
 
@@ -143,14 +138,7 @@ class PracticeLadder {
         event: LadderEvent.rateUp,
       );
     }
-    if (s.stage == PracticeStage.solo) {
-      return (
-        state: s.copyWith(cleanStreak: 0, missStreak: 0, mastered: true),
-        event: LadderEvent.mastered,
-      );
-    }
-    // 目標の速度で弾けているが、見本が残っている: 連続回数は満たしたままにして、
-    // 段階を進めるのは利用者に任せる
+    // 目標の速度: 連続回数は満たしたままにする。次にどうするか（段階・区間）は利用者が決める
     return (
       state: s.copyWith(cleanStreak: p.cleanToAdvance, missStreak: 0),
       event: LadderEvent.atTarget,

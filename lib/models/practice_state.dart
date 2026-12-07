@@ -17,7 +17,6 @@ class ChunkProgress {
         'rate': ladder.rate,
         'cleanStreak': ladder.cleanStreak,
         'missStreak': ladder.missStreak,
-        'mastered': ladder.mastered,
         'totalReps': totalReps,
         'totalMisses': totalMisses,
       };
@@ -38,7 +37,6 @@ class ChunkProgress {
         rate: rate.toDouble(),
         cleanStreak: map['cleanStreak'] as int? ?? 0,
         missStreak: map['missStreak'] as int? ?? 0,
-        mastered: map['mastered'] as bool? ?? false,
       ),
       totalReps: map['totalReps'] as int? ?? 0,
       totalMisses: map['totalMisses'] as int? ?? 0,

@@ -26,7 +26,6 @@ void main() {
     final s = LadderState.initial(p);
     expect(s.stage, PracticeStage.withModel);
     expect(s.rate, 0.6);
-    expect(s.mastered, isFalse);
   });
 
   test('連続 3 回成功で速度を 1 段上げる。段階は変えない', () {
@@ -49,30 +48,21 @@ void main() {
   test('何段上げても誤差がたまらず、目標速度で止まる', () {
     final r = run(LadderState.soloAt(0.6), List.filled(3 * 8, false));
     expect(r.state.rate, 1.0);
-    expect(r.state.mastered, isFalse);
   });
 
-  test('見本なしで、目標速度のまま連続 3 回成功すると習得', () {
-    final r = run(LadderState.soloAt(1.0), clean3);
-    expect(r.state.mastered, isTrue);
-    expect(r.events.last, LadderEvent.mastered);
-  });
-
-  test('見本が残っている段階では、目標速度で成功を重ねても習得にしない（段階も変えない）', () {
-    for (final stage in [PracticeStage.withModel, PracticeStage.audioOnly]) {
+  test('目標速度で成功を重ねても、どの段階でも「習得」にはせず、段階も変えない', () {
+    for (final stage in PracticeStage.values) {
       final r = run(LadderState(stage: stage, rate: 1.0), [...clean3, false]);
       expect(r.state.stage, stage);
-      expect(r.state.mastered, isFalse);
+      expect(r.state.rate, 1.0);
       expect(r.state.cleanStreak, 3);
       expect(r.events.sublist(2), [LadderEvent.atTarget, LadderEvent.atTarget]);
     }
   });
 
-  test('習得したあとは何も変わらない', () {
-    final mastered = run(LadderState.soloAt(1.0), clean3).state;
-    final r = run(mastered, [true, true, false]);
-    expect(r.state, mastered);
-    expect(r.events, everyElement(LadderEvent.none));
+  test('目標速度に着いたあともミスが続けば速度を下げる', () {
+    final r = run(LadderState.soloAt(1.0), [...clean3, true, true]);
+    expect(r.state.rate, 0.95);
   });
 
   test('連続 2 回ミスで速度を 1 段下げる。段階は変えない', () {
@@ -100,9 +90,9 @@ void main() {
     expect(r.state.missStreak, 1);
   });
 
-  test('段階を選び直すと、速度はそのままで連続回数と習得を数え直す', () {
-    final mastered = run(LadderState.soloAt(1.0), clean3).state;
-    final back = mastered.withStage(PracticeStage.audioOnly);
+  test('段階を選び直すと、速度はそのままで連続回数を数え直す', () {
+    final at = run(LadderState.soloAt(1.0), clean3).state;
+    final back = at.withStage(PracticeStage.audioOnly);
     expect(back, const LadderState(stage: PracticeStage.audioOnly, rate: 1.0));
   });
 

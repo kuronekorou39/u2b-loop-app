@@ -32,7 +32,7 @@ class PracticeOverlay extends ConsumerWidget {
   static String _stageHint(PracticeStage stage) => switch (stage) {
         PracticeStage.withModel => '映像も音も出す',
         PracticeStage.audioOnly => '映像を隠して、音だけ聞く',
-        PracticeStage.solo => '映像も音も消す。ここで習得になる',
+        PracticeStage.solo => '映像も音も消す',
       };
 
   @override
@@ -98,10 +98,8 @@ class PracticeOverlay extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    ladder.mastered
-                        ? '✓ 習得'
-                        : '${'①②③'[ladder.stage.index]} '
-                            '${PracticeController.stageLabel(ladder.stage)}',
+                    '${'①②③'[ladder.stage.index]} '
+                    '${PracticeController.stageLabel(ladder.stage)}',
                     style: text.labelMedium?.copyWith(
                         color: AppTheme.accentGreen,
                         fontWeight: FontWeight.w700),
@@ -119,11 +117,11 @@ class PracticeOverlay extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: 3),
                       child: Icon(
-                        i < ladder.cleanStreak || ladder.mastered
+                        i < ladder.cleanStreak
                             ? Icons.circle
                             : Icons.circle_outlined,
                         size: 10,
-                        color: i < ladder.cleanStreak || ladder.mastered
+                        color: i < ladder.cleanStreak
                             ? AppTheme.accentGreen
                             : dim,
                       ),
