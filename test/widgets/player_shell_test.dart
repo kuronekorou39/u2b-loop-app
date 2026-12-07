@@ -31,6 +31,7 @@ void main() {
     bool wide = false,
     Widget? topBar,
     Widget? wideChip,
+    Widget? side,
   }) async {
     tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
@@ -51,6 +52,7 @@ void main() {
             wide: wide,
             topBar: topBar,
             wideChip: wideChip,
+            side: side,
             video: const ColoredBox(color: Colors.black, key: Key('video')),
             header: const SizedBox(height: 40, key: Key('header')),
             panel: panel,
@@ -252,5 +254,59 @@ void main() {
     ctrl = tester.getRect(find.byKey(const Key('ctrl')));
     expect(ctrl.height, closeTo(320, 0.5));
     expect(panel.bottom, closeTo(ctrl.top, 0.5));
+  });
+
+  group('高さに余裕のある横画面（side あり）', () {
+    testWidgets('isRoomyWide: 横向きで高さ 700 以上だけ', (tester) async {
+      expect(PlayerShell.isRoomyWide(const Size(1194, 834)), isTrue);
+      expect(PlayerShell.isRoomyWide(const Size(1024, 768)), isTrue);
+      expect(PlayerShell.isRoomyWide(const Size(900, 400)), isFalse);
+      expect(PlayerShell.isRoomyWide(const Size(834, 1194)), isFalse);
+    });
+
+    testWidgets('左に topBar・動画・曲名行・コントローラー、右に一覧', (tester) async {
+      await pump(tester,
+          width: 1194,
+          height: 834,
+          controllerHeight: 300,
+          wide: true,
+          topBar: const SizedBox(height: 40, key: Key('topBar')),
+          side: const SizedBox.expand(key: Key('side')));
+      expect(tester.takeException(), isNull);
+      final split = 1194 * PlayerShell.wideLeftRatio;
+      final video = tester.getRect(find.byKey(const Key('video')));
+      final header = tester.getRect(find.byKey(const Key('header')));
+      final ctrl = tester.getRect(find.byKey(const Key('ctrl')));
+      final side = tester.getRect(find.byKey(const Key('side')));
+      expect(video.width / video.height, closeTo(16 / 9, 0.01));
+      expect(video.right, lessThanOrEqualTo(split));
+      expect(header.top, greaterThanOrEqualTo(video.bottom - 0.5));
+      // コントローラーは左の列の下端（動画の下）
+      expect(ctrl.right, closeTo(split, 0.5));
+      expect(ctrl.top, greaterThanOrEqualTo(header.bottom - 0.5));
+      expect(ctrl.bottom, closeTo(834, 0.5));
+      // 一覧は右の列いっぱい
+      expect(side.left, closeTo(split, 0.5));
+      expect(side.right, closeTo(1194, 0.5));
+      expect(side.height, greaterThan(700));
+    });
+
+    testWidgets('パネル（AB 編集の板）は右の列に出て、動画にはかからない。一覧は隠れる',
+        (tester) async {
+      await pump(tester,
+          width: 1024,
+          height: 768,
+          controllerHeight: 300,
+          wide: true,
+          side: const SizedBox.expand(key: Key('side')),
+          panel: const SizedBox.expand(key: Key('panel')));
+      expect(tester.takeException(), isNull);
+      final split = 1024 * PlayerShell.wideLeftRatio;
+      final panel = tester.getRect(find.byKey(const Key('panel')));
+      final video = tester.getRect(find.byKey(const Key('video')));
+      expect(panel.left, closeTo(split, 0.5));
+      expect(video.right, lessThanOrEqualTo(panel.left));
+      expect(find.byKey(const Key('side')), findsNothing);
+    });
   });
 }

@@ -2011,7 +2011,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     // 違うのは曲名行のチップ・中段のパネル・コントローラーの中身だけ。
     // 横画面では AB 編集ブロックをコントローラーに入れず（高さが足りない）、
     // パネルと同じ場所（動画の上）に板で出す
-    final panelOpen = _panelOpen;
+    // 高さに余裕のある横画面（タブレット）は、一覧を右の列に出したままにする
+    final roomy = wide && PlayerShell.isRoomyWide(MediaQuery.sizeOf(context));
+    final panelOpen = roomy || _panelOpen;
     if (_isPlaylist) {
       final plState = ref.watch(playlistPlayerProvider);
       final nextIdx = _transport.upcomingIndex;
@@ -2065,8 +2067,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           subtitle: subParts.join('  ·  '),
           chip: wide ? null : nextChip,
         ),
-        wideChip: wide ? nextChip : null,
-        panel: panelOpen
+        wideChip: wide && !roomy ? nextChip : null,
+        side: roomy ? _buildTrackListPanel() : null,
+        panel: panelOpen && !roomy
             ? _buildTrackListPanel()
             : wide && _editMode
                 ? _buildWideEditPanel(plEditBlock,
@@ -2196,8 +2199,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         subtitle: subParts.join('  ·  '),
         chip: wide ? null : regionChip,
       ),
-      wideChip: wide ? regionChip : null,
-      panel: panelOpen
+      wideChip: wide && !roomy ? regionChip : null,
+      side: roomy ? _buildRegionPanel(regions) : null,
+      panel: panelOpen && !roomy
           ? _buildRegionPanel(regions)
           : wide && _editMode
               ? _buildWideEditPanel(editBlock, subtitle: activeRegion?.name)

@@ -39,7 +39,20 @@ class PlayerShell extends ConsumerStatefulWidget {
     this.wide = false,
     this.topBar,
     this.wideChip,
+    this.side,
   });
+
+  /// 高さに余裕のある横画面（タブレット。[isRoomyWide]）で、右の列に出したままにする一覧
+  /// （トラック・AB 区間）。渡すと左の列に動画・曲名行・字幕・[controller] を縦に積み、
+  /// 右の列はこの一覧に使う。[panel]（AB 編集の板）とデッキの板は右の列で一覧と入れ替わり、
+  /// 動画は隠れない。電話の横向きは高さが足りないので渡さない
+  final Widget? side;
+
+  /// これ以上の高さがある横画面は、一覧を右に出したままにする
+  static const roomyWideMinHeight = 700.0;
+
+  static bool isRoomyWide(Size size) =>
+      size.width > size.height && size.height >= roomyWideMinHeight;
 
   /// 背景の色味に使う（サムネ）
   final LoopItem item;
@@ -85,7 +98,12 @@ class _PlayerShellState extends ConsumerState<PlayerShell> {
     return Stack(
       children: [
         Positioned.fill(child: _ToneBackground(item: widget.item)),
-        if (widget.wide) _buildWide() else _buildTall(),
+        if (widget.wide && widget.side != null)
+          _buildRoomy()
+        else if (widget.wide)
+          _buildWide()
+        else
+          _buildTall(),
       ],
     );
   }
@@ -253,6 +271,98 @@ class _PlayerShellState extends ConsumerState<PlayerShell> {
                 ],
               );
             },
+          );
+        }),
+      );
+    });
+  }
+
+  /// 高さに余裕のある横画面: 左の列に [PlayerShell.topBar]・動画・曲名行・字幕・コントローラー、
+  /// 右の列に一覧（[PlayerShell.side]）。デッキの板と [PlayerShell.panel] は右の列に出す
+  Widget _buildRoomy() {
+    final mq = MediaQuery.of(context);
+    final sides = EdgeInsets.only(left: mq.padding.left, right: mq.padding.right);
+    final video = widget.video == null
+        ? null
+        : ClipRRect(borderRadius: AppRadius.borderXl, child: widget.video!);
+    return DeckAnchorScope(builder: (context, anchor) {
+      // AB 編集の板を出している間はデッキの板を出さない（同じ場所）
+      anchor.suppressed = widget.panel != null;
+      return Padding(
+        padding: EdgeInsets.only(top: mq.padding.top).add(sides),
+        child: LayoutBuilder(builder: (context, c) {
+          final leftWidth = c.maxWidth * PlayerShell.wideLeftRatio;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: leftWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ?widget.topBar,
+                    // 動画は上に寄せ、曲名行と字幕はそのすぐ下。余りはコントローラーとの間
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (video != null)
+                            Flexible(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                    PlayerShell.margin,
+                                    AppSpacing.sm,
+                                    PlayerShell.margin,
+                                    AppSpacing.sm),
+                                child: Align(
+                                  alignment: Alignment.topCenter,
+                                  heightFactor: 1,
+                                  child: AspectRatio(
+                                      aspectRatio: 16 / 9, child: video),
+                                ),
+                              ),
+                            ),
+                          widget.header,
+                          const KaraokeSubtitle(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    PlayerDensity(dense: true, child: widget.controller),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: LayoutBuilder(builder: (context, rc) {
+                    anchor.size = Size(
+                        math.max(0.0, rc.maxWidth - PlayerShell.margin * 2),
+                        math.max(0.0, rc.maxHeight - AppSpacing.lg));
+                    return ValueListenableBuilder<bool>(
+                      valueListenable: anchor.open,
+                      builder: (context, deckOpen, _) => Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // 板を出している間、一覧は描かない（状態は保つ）
+                          Visibility(
+                            visible: !deckOpen && widget.panel == null,
+                            maintainState: true,
+                            child: widget.side!,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(PlayerShell.margin,
+                                0, PlayerShell.margin, AppSpacing.lg),
+                            child: DeckAnchorTarget(anchor: anchor),
+                          ),
+                          _panelSwitcher(),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
           );
         }),
       );
