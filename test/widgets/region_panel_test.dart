@@ -7,6 +7,7 @@ import 'package:hive/hive.dart';
 import 'package:u2b_loop_app/core/storage/app_boxes.dart';
 import 'package:u2b_loop_app/models/loop_region.dart';
 import 'package:u2b_loop_app/widgets/loop/region_panel.dart';
+import 'package:u2b_loop_app/widgets/loop/region_range_strip.dart';
 
 /// AB 区間の一覧パネル: 行の表示、選択、メニュー、追加の上限、「全体」の有無
 void main() {
@@ -28,6 +29,8 @@ void main() {
     required bool showAll,
     bool canAdd = true,
     int selectedIndex = 0,
+    int? durationMs,
+    List<double>? waveform,
   }) async {
     final selected = <int>[], menus = <int>[];
     final adds = <void>[], closes = <void>[], alls = <void>[];
@@ -43,12 +46,37 @@ void main() {
             onMenu: (i, _) => menus.add(i),
             onAdd: canAdd ? () => adds.add(null) : null,
             onClose: () => closes.add(null),
+            durationMs: durationMs,
+            waveform: waveform,
           ),
         ),
       ),
     ));
     return (selected: selected, menus: menus, adds: adds, closes: closes, alls: alls);
   }
+
+  testWidgets('曲の長さが分かれば、A と B のある区間だけ場所を出す（波形が無くても）', (tester) async {
+    await pump(tester, showAll: true);
+    expect(find.byType(RegionRangeStrip), findsNothing);
+
+    await pump(tester, showAll: true, durationMs: 200000);
+    expect(find.byType(RegionRangeStrip), findsOneWidget);
+    final strip = tester.widget<RegionRangeStrip>(find.byType(RegionRangeStrip));
+    expect(strip.fraction, (start: 0.31, end: 0.47));
+    expect(strip.highlighted, isTrue);
+
+    await pump(tester,
+        showAll: true,
+        selectedIndex: 1,
+        durationMs: 200000,
+        waveform: [for (var i = 0; i < 2000; i++) (i % 10) / 10]);
+    expect(
+        tester
+            .widget<RegionRangeStrip>(find.byType(RegionRangeStrip))
+            .highlighted,
+        isFalse);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('行に名前と A–B(長さ)、未設定の表示', (tester) async {
     await pump(tester, showAll: false);

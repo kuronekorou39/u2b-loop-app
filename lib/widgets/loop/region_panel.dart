@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../core/loop/region_range.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
 import '../../models/loop_region.dart';
 import '../glass_panel.dart';
 import '../player/player_shell.dart';
+import 'region_range_strip.dart';
 
 /// 開閉できる AB 区間の一覧（動画の上に重ねるガラス板）。再生画面（単体）と AB 編集画面で共用。
 ///
@@ -24,7 +26,15 @@ class RegionPanel extends StatelessWidget {
     this.chainOn = false,
     this.onToggleChain,
     this.onAddMenu,
+    this.durationMs,
+    this.waveform,
   });
+
+  /// 曲の長さ。分かれば、各行に区間が曲のどこにあるかを出す
+  final int? durationMs;
+
+  /// 曲全体の波形（0〜1）。あれば行の場所の表示を波形にする（無ければ線）
+  final List<double>? waveform;
 
   /// 追加のしかたが複数あるとき（チャプターの取り込み）。渡すと「追加」は [onAdd] の代わりに
   /// これを呼ぶ。[anchor] はピルの context（メニューをピルの脇に出す）
@@ -168,6 +178,11 @@ class RegionPanel extends StatelessWidget {
                     time: timeText(regions[i]),
                     isCurrent: i == selectedIndex,
                     icon: Icons.repeat,
+                    range: RegionRange.fraction(
+                        aMs: regions[i].pointAMs,
+                        bMs: regions[i].pointBMs,
+                        durationMs: durationMs),
+                    waveform: waveform,
                     onTap: () => onSelect(i),
                     onMenu: () => onMenu(i, row),
                   ),
@@ -189,7 +204,13 @@ class _RegionRow extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.onMenu,
+    this.range,
+    this.waveform,
   });
+
+  /// 曲の中での区間の範囲（割合）。null なら出さない
+  final ({double start, double end})? range;
+  final List<double>? waveform;
 
   final String name;
   final String time;
@@ -222,21 +243,44 @@ class _RegionRow extends StatelessWidget {
                 color: isCurrent ? AppTheme.accentGreen : dim),
             const SizedBox(width: AppSpacing.lg),
             Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium!.copyWith(
-                  fontSize: 14,
-                  fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                  color: isCurrent ? AppTheme.accentGreen : null,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodyMedium!.copyWith(
+                            fontSize: 14,
+                            fontWeight:
+                                isCurrent ? FontWeight.bold : FontWeight.w500,
+                            color: isCurrent ? AppTheme.accentGreen : null,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        time,
+                        style: textTheme.labelSmall!.copyWith(
+                            fontFeatures: const [FontFeature('tnum')]),
+                      ),
+                    ],
+                  ),
+                  // 曲全体の中で、この区間がどこからどこまでか
+                  if (range != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: RegionRangeStrip(
+                        fraction: range!,
+                        waveform: waveform,
+                        highlighted: isCurrent,
+                      ),
+                    ),
+                ],
               ),
-            ),
-            Text(
-              time,
-              style: textTheme.labelSmall!
-                  .copyWith(fontFeatures: const [FontFeature('tnum')]),
             ),
             if (onMenu != null)
               IconButton(

@@ -2292,6 +2292,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       onMenu: _showRegionMenu,
       onAdd: regions.length < _maxRegions ? _addRegion : null,
       onAddMenu: _showAddRegionMenu,
+      durationMs: ref.watch(durationProvider).valueOrNull?.inMilliseconds,
+      waveform: ref.watch(waveformDataProvider),
       chainOn: ref.watch(loopProvider).chainRegions,
       onToggleChain: ref.watch(videoSourceProvider) != null &&
               RegionSequence.canJoin(regions)
