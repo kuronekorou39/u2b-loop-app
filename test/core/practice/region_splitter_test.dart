@@ -7,6 +7,63 @@ void main() {
   LoopRegion region(String name, int? a, int? b) =>
       LoopRegion(id: name, name: name, pointAMs: a, pointBMs: b);
 
+  group('RegionSplitter.bars', () {
+    // BPM 120 = 1 拍 500ms。3 拍子の 1 小節は 1500ms
+    List<(String, int?, int?)> split(int a, int b,
+            {double? offset, int meter = 3, int bars = 2}) =>
+        RegionSplitter.bars(region('x', a, b),
+                periodMs: 500,
+                beatOffsetMs: offset,
+                beatsPerBar: meter,
+                barsPerChunk: bars)
+            .map((p) => (p.name, p.pointAMs, p.pointBMs))
+            .toList();
+
+    test('A から数えて小節ごとに割り、B は次の区間の 1 拍目まで含める', () {
+      expect(split(1000, 10000), [
+        ('1-2小節', 1000, 4500),
+        ('3-4小節', 4000, 7500),
+        ('5-6小節', 7000, 10000),
+      ]);
+    });
+
+    test('4 拍子・1 小節ずつ', () {
+      expect(split(0, 6000, meter: 4, bars: 1), [
+        ('1小節', 0, 2500),
+        ('2小節', 2000, 4500),
+        ('3小節', 4000, 6000),
+      ]);
+    });
+
+    test('終わりの余りが 1 小節に満たなければ前の区間に含める', () {
+      // 3000 ごとに切ると 7000 の後ろは 1000（1 小節 1500 に満たない）
+      expect(split(1000, 8000), [
+        ('1-2小節', 1000, 4500),
+        ('3-5小節', 4000, 8000),
+      ]);
+    });
+
+    test('拍の格子があれば、切れ目を A に一番近い拍から数える（最初の A は動かさない）', () {
+      // 拍は 100, 600, 1100, …。A = 1000 に近い拍は 1100
+      expect(split(1000, 8200, offset: 100), [
+        ('1-2小節', 1000, 4600),
+        ('3-5小節', 4100, 8200),
+      ]);
+    });
+
+    test('1 つにしかならない区間・A・B がそろっていない区間は割らない', () {
+      expect(split(0, 4000), isEmpty);
+      expect(
+          RegionSplitter.bars(region('x', 0, null),
+              periodMs: 500, beatsPerBar: 3, barsPerChunk: 2),
+          isEmpty);
+      expect(
+          RegionSplitter.bars(region('x', 0, 10000),
+              periodMs: 0, beatsPerBar: 3, barsPerChunk: 2),
+          isEmpty);
+    });
+  });
+
   group('RegionSplitter.equal', () {
     test('同じ長さに割り、隙間も重なりも無い', () {
       final parts = RegionSplitter.equal(region('Part 2', 25000, 49000), 4);

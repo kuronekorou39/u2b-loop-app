@@ -1113,18 +1113,54 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   }
 
   /// 区間を同じ長さに割って置き換える
-  void _splitRegion(int index, int count) {
+  void _splitRegion(int index, int count) => _replaceWithParts(
+      index, (region) => RegionSplitter.equal(region, count),
+      emptyMessage: 'この区間は短すぎて分けられません');
+
+  /// [index] の区間の頭で効くテンポ（1 拍の長さと、拍の格子の最初の拍）。分からなければ null。
+  /// 格子が信用できない曲は拍の位置を使わず、長さだけ使う
+  ({double periodMs, double? offsetMs, double bpm})? _tempoForRegion(
+      LoopRegion region) {
+    final a = region.pointAMs?.toDouble();
+    final grid = _currentItem.beatGridAt(a);
+    final bpm = grid?.bpm ?? _currentItem.bpmAt(a);
+    if (bpm == null || bpm <= 0) return null;
+    return (
+      periodMs: 60000 / bpm,
+      offsetMs: grid != null && grid.reliable ? grid.offsetMs : null,
+      bpm: bpm,
+    );
+  }
+
+  /// 区間を小節ごとに割って置き換える（[beatsPerBar] 拍子、[bars] 小節ずつ）
+  void _splitRegionByBars(int index, int beatsPerBar, int bars) =>
+      _replaceWithParts(index, (region) {
+        final tempo = _tempoForRegion(region);
+        if (tempo == null) return const [];
+        return RegionSplitter.bars(region,
+            periodMs: tempo.periodMs,
+            beatOffsetMs: tempo.offsetMs,
+            beatsPerBar: beatsPerBar,
+            barsPerChunk: bars);
+      }, emptyMessage: 'この区間は短くて、これ以上分けられません');
+
+  void _replaceWithParts(
+    int index,
+    List<LoopRegion> Function(LoopRegion region) split, {
+    required String emptyMessage,
+  }) {
     if (index == _activeRegionIdx) _syncRegionFromLoop();
     final editor = _regionEditor;
     if (index < 0 || index >= editor.regions.length) return;
-    final parts = RegionSplitter.equal(editor.regions[index], count);
+    final parts = split(editor.regions[index]);
     if (parts.isEmpty) {
-      AppToast.instance.show(AppSnackBar.info('この区間は短すぎて分けられません'));
+      AppToast.instance.show(AppSnackBar.info(emptyMessage));
       return;
     }
     _stopPractice();
     if (!editor.replace(index, parts)) {
-      AppToast.instance.show(AppSnackBar.info('区間は上限です'));
+      AppToast.instance.show(AppSnackBar.info(
+          '区間が ${parts.length} 個になり、上限を超えます。小節数を増やしてください'));
       return;
     }
     _awaitingNewRegionB = false;
@@ -1132,6 +1168,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     // 選んでいた区間を割ったら、最初の 1 つをループする
     if (index == editor.selected) _loadRegion(parts.first);
     _saveRegions();
+    AppToast.instance
+        .show(AppSnackBar.success('${parts.length} 個の区間に分けました'));
+  }
+
+  /// 「小節で分ける」の選択肢（拍子 × 小節数）。テンポが分からない曲は理由を出す
+  void _showBarSplitMenu(int index, BuildContext anchor) {
+    final regions = _currentItem.effectiveRegions;
+    if (index < 0 || index >= regions.length) return;
+    final tempo = _tempoForRegion(regions[index]);
+    if (tempo == null) {
+      AppToast.instance.show(
+          AppSnackBar.info('テンポが分からないので小節では分けられません。「等分」を使ってください'));
+      return;
+    }
+    AppSheets.actions(
+      context,
+      anchor: anchor,
+      title: '小節で分ける（BPM ${tempo.bpm.round()}）',
+      actions: [
+        for (final meter in RegionSplitter.meters)
+          for (final bars in RegionSplitter.barCounts)
+            SheetAction(
+              label: '$meter 拍子 · $bars 小節ずつ',
+              onTap: () => _splitRegionByBars(index, meter, bars),
+            ),
+      ],
+    );
   }
 
   void _renameRegion(int index) async {
@@ -1204,6 +1267,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                   ),
               ],
             ),
+          ),
+        if (RegionSequence.isPlayable(regions[index]))
+          SheetAction(
+            icon: Icons.view_week_outlined,
+            label: '小節で分ける',
+            onTap: () => _showBarSplitMenu(index, anchor),
           ),
         SheetAction(
           icon: Icons.clear,
