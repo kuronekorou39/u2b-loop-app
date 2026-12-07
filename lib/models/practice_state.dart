@@ -14,7 +14,6 @@ class ChunkProgress {
 
   Map<String, dynamic> toMap() => {
         'stage': ladder.stage.number,
-        'phase': ladder.phase.name,
         'rate': ladder.rate,
         'cleanStreak': ladder.cleanStreak,
         'missStreak': ladder.missStreak,
@@ -36,9 +35,6 @@ class ChunkProgress {
     return ChunkProgress(
       ladder: LadderState(
         stage: PracticeStage.values[stage - 1],
-        phase: map['phase'] == PracticePhase.speed.name
-            ? PracticePhase.speed
-            : PracticePhase.learn,
         rate: rate.toDouble(),
         cleanStreak: map['cleanStreak'] as int? ?? 0,
         missStreak: map['missStreak'] as int? ?? 0,

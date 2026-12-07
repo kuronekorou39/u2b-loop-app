@@ -29,6 +29,12 @@ class PracticeOverlay extends ConsumerWidget {
 
   static String _percent(double rate) => '${(rate * 100).round()}%';
 
+  static String _stageHint(PracticeStage stage) => switch (stage) {
+        PracticeStage.withModel => '映像も音も出す',
+        PracticeStage.audioOnly => '映像を隠して、音だけ聞く',
+        PracticeStage.solo => '映像も音も消す。ここで習得になる',
+      };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final inGap = ref.watch(loopProvider.select((l) => l.isInGap));
@@ -67,8 +73,27 @@ class PracticeOverlay extends ConsumerWidget {
         Positioned(
           left: AppSpacing.md,
           top: AppSpacing.md,
-          child: IgnorePointer(
-            child: _Tag(
+          child: Builder(
+            builder: (tag) => GestureDetector(
+              key: const ValueKey('practiceStageTag'),
+              behavior: HitTestBehavior.opaque,
+              // 札を押すと段階を選べる（段階は勝手に変えない）
+              onTap: () => AppSheets.actions(
+                context,
+                anchor: tag,
+                title: '段階',
+                actions: [
+                  for (final stage in PracticeStage.values)
+                    SheetAction(
+                      label: '${'①②③'[stage.index]} '
+                          '${PracticeController.stageLabel(stage)}',
+                      subtitle: _stageHint(stage),
+                      selected: stage == ladder.stage,
+                      onTap: () => controller.setStage(stage),
+                    ),
+                ],
+              ),
+              child: _Tag(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -103,7 +128,10 @@ class PracticeOverlay extends ConsumerWidget {
                             : dim,
                       ),
                     ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(Icons.expand_more, size: AppIconSizes.s, color: dim),
                 ],
+              ),
               ),
             ),
           ),

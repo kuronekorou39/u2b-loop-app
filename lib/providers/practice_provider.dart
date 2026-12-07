@@ -250,6 +250,19 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     _enter(s.itemId, regions, index, seek: false);
   }
 
+  /// いまの区間の段階を選び直す（速度はそのまま、連続回数は数え直し）
+  void setStage(PracticeStage stage) {
+    final s = state;
+    if (s == null || s.ladder.stage == stage) return;
+    _item.chunks[s.regionId] = ChunkProgress(
+      ladder: s.ladder.withStage(stage),
+      totalReps: s.progress.totalReps,
+      totalMisses: s.progress.totalMisses,
+    );
+    _save(s.itemId);
+    _reenter(s);
+  }
+
   /// カウントインの拍数を変える（0 = なし）
   void setCountIn(int beats) {
     final s = state;
@@ -455,13 +468,11 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     final left = _item.params.cleanToAdvance - after.cleanStreak;
     return switch (event) {
       LadderEvent.none => miss ? 'ミス' : '成功 あと $left 回',
-      LadderEvent.stageUp => '成功 → ${stageLabel(after.stage)}へ',
-      LadderEvent.enterSpeedPhase => '覚えた！ ここから速度を上げます',
       LadderEvent.rateUp =>
         '速度アップ ${_percent(before.rate)} → ${_percent(after.rate)}',
       LadderEvent.rateDown =>
         'ミスが続いたので ${_percent(before.rate)} → ${_percent(after.rate)}',
-      LadderEvent.stageDown => 'ミスが続いたので ${stageLabel(after.stage)}に戻します',
+      LadderEvent.atTarget => '目標の速度で弾けています',
       LadderEvent.mastered => '習得！',
     };
   }

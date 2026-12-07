@@ -187,13 +187,24 @@ void main() {
 
   testWidgets('映像なしの段階は動画を覆う（動画は外さない）', (tester) async {
     final c = await pumpOverlay(tester);
-    for (var i = 0; i < 3; i++) {
-      loop.onRepEnd!();
-    }
+    c.read(practiceProvider.notifier).setStage(PracticeStage.audioOnly);
     await tester.pump();
     expect(c.read(practiceProvider)!.ladder.stage, PracticeStage.audioOnly);
     expect(find.text('② 映像なし'), findsOneWidget);
     expect(find.text('音だけを聞いて弾く'), findsOneWidget);
     expect(find.byType(Placeholder), findsOneWidget);
+  });
+
+  testWidgets('左上の札を押すと段階を選べる（ミスにはならない）', (tester) async {
+    final c = await pumpOverlay(tester);
+    await tester.tap(find.byKey(const ValueKey('practiceStageTag')));
+    await tester.pumpAndSettle();
+    expect(c.read(practiceProvider)!.missFlagged, isFalse);
+
+    await tester.tap(find.text('③ 見本なし'));
+    await tester.pumpAndSettle();
+    expect(c.read(practiceProvider)!.ladder.stage, PracticeStage.solo);
+    expect(c.read(practiceProvider)!.mutes, isTrue);
+    expect(find.text('何も見ず、聞かずに弾く'), findsOneWidget);
   });
 }

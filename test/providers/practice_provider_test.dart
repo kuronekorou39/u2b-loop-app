@@ -163,19 +163,49 @@ void main() {
     expect(loop.state.pointA, const Duration(seconds: 10));
   });
 
-  test('ミスなしで 3 周すると映像なしへ進み、進み具合が保存される', () {
+  test('ミスなしで 3 周すると速度が上がり、段階は変わらない。進み具合が保存される', () {
     controller().start(itemId);
     rep();
     expect(session().note, '成功 あと 2 回');
     rep();
     rep();
-    expect(session().ladder.stage, PracticeStage.audioOnly);
-    expect(session().hidesVideo, isTrue);
-    expect(session().mutes, isFalse);
+    expect(session().ladder.stage, PracticeStage.withModel);
+    expect(session().ladder.rate, 0.65);
+    expect(session().note, '速度アップ 60% → 65%');
+    expect(player.state.rate, 0.65);
     final saved =
         PracticeItemState.fromMap(AppBoxes.practice.get(itemId) as Map);
-    expect(saved.chunks['1']!.ladder.stage, PracticeStage.audioOnly);
+    expect(saved.chunks['1']!.ladder.rate, 0.65);
     expect(saved.chunks['1']!.totalReps, 3);
+  });
+
+  test('段階は自分で選ぶ。速度はそのままで、連続回数は数え直し。保存される', () {
+    controller().start(itemId);
+    rep();
+    controller().setStage(PracticeStage.audioOnly);
+    expect(session().hidesVideo, isTrue);
+    expect(session().mutes, isFalse);
+    expect(session().ladder.cleanStreak, 0);
+    expect(session().progress.totalReps, 1);
+
+    controller().setStage(PracticeStage.solo);
+    expect(session().mutes, isTrue);
+    expect(session().ladder.rate, 0.6);
+    final saved =
+        PracticeItemState.fromMap(AppBoxes.practice.get(itemId) as Map);
+    expect(saved.chunks['1']!.ladder.stage, PracticeStage.solo);
+  });
+
+  test('見本が残っている段階では、目標の速度で成功を重ねても習得にせず、区間も移らない', () async {
+    await AppBoxes.practice
+        .put(itemId, PracticeItemState(startRate: 1, targetRate: 1).toMap());
+    controller().start(itemId);
+    for (var i = 0; i < 4; i++) {
+      rep();
+    }
+    expect(session().regionId, '1');
+    expect(session().ladder.mastered, isFalse);
+    expect(session().note, '目標の速度で弾けています');
   });
 
   test('周の途中で叩くとその周はミス。次の周には持ち越さない', () {
@@ -215,9 +245,10 @@ void main() {
     setUp(() => AppBoxes.practice
         .put(itemId, PracticeItemState(startRate: 1, targetRate: 1).toMap()));
 
-    /// 開始速度 = 目標速度なら、覚える 9 周 + 目標で 3 周
+    /// 開始速度 = 目標速度なら、見本なしの段階で 3 周
     void master() {
-      for (var i = 0; i < 12; i++) {
+      controller().setStage(PracticeStage.solo);
+      for (var i = 0; i < 3; i++) {
         rep();
       }
     }
@@ -311,12 +342,10 @@ void main() {
   });
 
   group('カウントインとクリック', () {
-    /// 見本なしの段階まで進める（3 周で映像なし、もう 3 周で見本なし）
+    /// 見本なしの段階を選んで 1 周する
     void toSolo() {
-      for (var i = 0; i < 6; i++) {
-        rep();
-      }
-      expect(session().ladder.stage, PracticeStage.solo);
+      controller().setStage(PracticeStage.solo);
+      rep();
     }
 
     Future<void> putItemWithBpm(double bpm) => AppBoxes.loopItems.put(
@@ -357,25 +386,14 @@ void main() {
       expect(loop.state.gapSeconds, PracticeController.minGapSeconds);
     });
 
-    test('周の間にミスへ付け直して段階が戻ったら、予約を取り消す', () async {
-      await AppBoxes.practice.put(
-          itemId,
-          (PracticeItemState()
-                ..chunks['1'] = const ChunkProgress(
-                    ladder: LadderState(
-                        stage: PracticeStage.solo,
-                        phase: PracticePhase.learn,
-                        rate: 0.6,
-                        missStreak: 3)))
-              .toMap());
+    test('見本なしの段階をやめたら、予約を取り消す', () {
       controller().start(itemId);
-      rep();
+      toSolo();
       expect(click.calls, hasLength(1));
       final cancels = click.cancels;
-      loop.setInGap(true);
-      controller().markMiss();
-      expect(session().ladder.stage, PracticeStage.audioOnly);
+      controller().setStage(PracticeStage.audioOnly);
       expect(click.cancels, cancels + 1);
+      rep();
       expect(click.calls, hasLength(1));
     });
 
@@ -411,7 +429,6 @@ void main() {
         ..chunks['a'] = const ChunkProgress(
           ladder: LadderState(
               stage: PracticeStage.solo,
-              phase: PracticePhase.speed,
               rate: 0.75,
               cleanStreak: 2,
               missStreak: 1),
