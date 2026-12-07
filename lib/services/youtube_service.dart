@@ -56,6 +56,15 @@ class YouTubeService {
     }
   }
 
+  /// 動画の説明文（チャプターの取り込みに使う）。取れなければ null
+  Future<String?> getDescription(String videoId) async {
+    try {
+      return (await yt.videos.get(videoId).timeout(_networkTimeout)).description;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<VideoSource> getVideoSource(String videoId) async {
     final video = await yt.videos.get(videoId).timeout(_networkTimeout);
     final manifest = await getManifestWithFallback(videoId);

@@ -23,7 +23,12 @@ class RegionPanel extends StatelessWidget {
     this.onSelectAll,
     this.chainOn = false,
     this.onToggleChain,
+    this.onAddMenu,
   });
+
+  /// 追加のしかたが複数あるとき（チャプターの取り込み）。渡すと「追加」は [onAdd] の代わりに
+  /// これを呼ぶ。[anchor] はピルの context（メニューをピルの脇に出す）
+  final void Function(BuildContext anchor)? onAddMenu;
 
   final List<LoopRegion> regions;
 
@@ -110,22 +115,26 @@ class RegionPanel extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                GlassPill(
-                  onTap: onAdd,
-                  tooltip: onAdd != null ? '区間を追加' : '区間は上限です',
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md + 2, vertical: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.add,
-                          size: AppIconSizes.s,
-                          color: onAdd != null ? AppTheme.accentGreen : dim),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(onAdd != null ? '追加' : '上限',
-                          style: textTheme.labelMedium?.copyWith(
-                              color: onAdd != null ? null : dim)),
-                    ],
+                Builder(
+                  builder: (pill) => GlassPill(
+                    onTap: onAdd != null && onAddMenu != null
+                        ? () => onAddMenu!(pill)
+                        : onAdd,
+                    tooltip: onAdd != null ? '区間を追加' : '区間は上限です',
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md + 2, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.add,
+                            size: AppIconSizes.s,
+                            color: onAdd != null ? AppTheme.accentGreen : dim),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(onAdd != null ? '追加' : '上限',
+                            style: textTheme.labelMedium?.copyWith(
+                                color: onAdd != null ? null : dim)),
+                      ],
+                    ),
                   ),
                 ),
                 if (onClose != null)

@@ -50,6 +50,32 @@ class RegionEditController {
     return region;
   }
 
+  /// 区間をまとめて末尾に足す（チャプターの取り込み）。A・B が同じ区間がもうあれば足さない。
+  /// 上限を超える分も足さない。戻り値は足した数。選択は変えない
+  int addAll(List<LoopRegion> added) {
+    var count = 0;
+    for (final r in added) {
+      if (!canAdd) break;
+      if (regions.any(
+          (e) => e.pointAMs == r.pointAMs && e.pointBMs == r.pointBMs)) {
+        continue;
+      }
+      regions.add(r);
+      count++;
+    }
+    return count;
+  }
+
+  /// [index] の区間を [parts] に置き換える（等分）。上限を超えるなら何もしない。
+  /// 選択中を置き換えたら最初の 1 つを選び、後ろを選んでいたら増えた分だけずらす
+  bool replace(int index, List<LoopRegion> parts) {
+    if (index < 0 || index >= regions.length || parts.isEmpty) return false;
+    if (regions.length - 1 + parts.length > maxRegions) return false;
+    regions.replaceRange(index, index + 1, parts);
+    if (selected > index) selected += parts.length - 1;
+    return true;
+  }
+
   bool rename(int index, String name) {
     if (index < 0 || index >= regions.length) return false;
     regions[index] = regions[index].copyWith(name: name);

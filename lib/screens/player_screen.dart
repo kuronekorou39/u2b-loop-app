@@ -68,6 +68,9 @@ import '../widgets/player/transition_stage.dart';
 import '../widgets/player/video_player_widget.dart';
 import '../widgets/practice/practice_overlay.dart';
 import '../providers/practice_provider.dart';
+import '../core/practice/chapter_parser.dart';
+import '../core/practice/region_splitter.dart';
+import '../services/youtube_service.dart';
 import '../core/ui/app_snack_bar.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/utils/id_generator.dart';
@@ -1047,6 +1050,90 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     _saveRegions();
   }
 
+  /// 「追加」のメニュー（YouTube の曲だけ。ほかは押すとすぐ今の位置から追加）
+  void _showAddRegionMenu(BuildContext anchor) {
+    AppSheets.actions(
+      context,
+      anchor: anchor,
+      actions: [
+        SheetAction(
+          icon: Icons.add,
+          label: '今の位置から追加',
+          onTap: _addRegion,
+        ),
+        SheetAction(
+          icon: Icons.format_list_numbered,
+          label: 'チャプターを取り込む',
+          onTap: _importChapters,
+        ),
+      ],
+    );
+  }
+
+  /// 動画の説明文のチャプターを区間として足す（同じ A・B の区間がもうあれば足さない）
+  Future<void> _importChapters() async {
+    final item = _currentItem;
+    final videoId = item.videoId;
+    if (_isPlaylist || videoId == null) return;
+    AppToast.instance.show(AppSnackBar.progress('チャプターを調べています'));
+    final description = await YouTubeService().getDescription(videoId);
+    if (!mounted || _currentItem.id != item.id) {
+      AppToast.instance.hide();
+      return;
+    }
+    if (description == null) {
+      AppToast.instance.show(AppSnackBar.error('動画の情報を取れませんでした'));
+      return;
+    }
+    final chapters = ChapterParser.parse(description,
+        durationMs: ref.read(playerProvider).state.duration.inMilliseconds);
+    if (chapters.isEmpty) {
+      AppToast.instance.show(AppSnackBar.info('この動画にはチャプターがありません'));
+      return;
+    }
+    _stopPractice();
+    _syncRegionFromLoop();
+    final editor = _regionEditor;
+    final added = editor.addAll([
+      for (final c in chapters)
+        LoopRegion(
+          id: IdGenerator.next(),
+          name: c.name,
+          pointAMs: c.startMs,
+          pointBMs: c.endMs,
+        ),
+    ]);
+    setState(() {});
+    await _saveRegions();
+    AppToast.instance.show(added == 0
+        ? AppSnackBar.info('チャプターはもう取り込んであります')
+        : AppSnackBar.success(editor.canAdd
+            ? '$added 件の区間を追加しました'
+            : '$added 件の区間を追加しました（上限です）'));
+  }
+
+  /// 区間を同じ長さに割って置き換える
+  void _splitRegion(int index, int count) {
+    if (index == _activeRegionIdx) _syncRegionFromLoop();
+    final editor = _regionEditor;
+    if (index < 0 || index >= editor.regions.length) return;
+    final parts = RegionSplitter.equal(editor.regions[index], count);
+    if (parts.isEmpty) {
+      AppToast.instance.show(AppSnackBar.info('この区間は短すぎて分けられません'));
+      return;
+    }
+    _stopPractice();
+    if (!editor.replace(index, parts)) {
+      AppToast.instance.show(AppSnackBar.info('区間は上限です'));
+      return;
+    }
+    _awaitingNewRegionB = false;
+    setState(() => _activeRegionIdx = editor.selected);
+    // 選んでいた区間を割ったら、最初の 1 つをループする
+    if (index == editor.selected) _loadRegion(parts.first);
+    _saveRegions();
+  }
+
   void _renameRegion(int index) async {
     final regions = _currentItem.effectiveRegions;
     if (index < 0 || index >= regions.length) return;
@@ -1101,6 +1188,23 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           label: '名前を変更',
           onTap: () => _renameRegion(index),
         ),
+        if (RegionSequence.isPlayable(regions[index]))
+          SheetAction(
+            icon: Icons.splitscreen_outlined,
+            label: '等分',
+            onTap: () => AppSheets.actions(
+              context,
+              anchor: anchor,
+              title: '「${regions[index].name}」を等分',
+              actions: [
+                for (final n in RegionSplitter.counts)
+                  SheetAction(
+                    label: '$n つに分ける',
+                    onTap: () => _splitRegion(index, n),
+                  ),
+              ],
+            ),
+          ),
         SheetAction(
           icon: Icons.clear,
           label: 'A・B をクリア',
@@ -2030,6 +2134,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       onSelect: _selectRegion,
       onMenu: _showRegionMenu,
       onAdd: regions.length < _maxRegions ? _addRegion : null,
+      onAddMenu: _currentItem.isYouTube && _currentItem.videoId != null
+          ? _showAddRegionMenu
+          : null,
       chainOn: ref.watch(loopProvider).chainRegions,
       onToggleChain: ref.watch(videoSourceProvider) != null &&
               RegionSequence.canJoin(regions)
