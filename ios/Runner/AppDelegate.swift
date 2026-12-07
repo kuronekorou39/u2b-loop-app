@@ -110,6 +110,11 @@ import IOSurface
         PiPFrameSource.activeTextureId = (args["textureId"] as? NSNumber)?.int64Value
         result(true)
         return
+      case "setPiPVideoHidden":
+        PiPFrameSource.videoHidden = args["hidden"] as? Bool ?? false
+        self?.pipManager?.applyVideoHidden()
+        result(true)
+        return
       case "setPiPSourceRect":
         PiPFrameSource.sourceRect = CGRect(
           x: (args["x"] as? NSNumber)?.doubleValue ?? 0,
@@ -931,6 +936,17 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
     layer.enqueue(buffer)
   }
 
+  /// 「動画」のオンオフが変わった。オフなら黒いコマに差し替える。
+  /// オンに戻したら、次のコマをすぐ積む（映像が流れていなければサムネに戻す）
+  func applyVideoHidden() {
+    lastFrame = nil
+    if PiPFrameSource.videoHidden {
+      enqueueBlackFrame(width: 300, height: 169)
+    } else if frameTimer == nil, let image = lastPoster {
+      enqueuePosterFrame(image)
+    }
+  }
+
   /// 再生画面の動画の位置に合わせる（まだ届いていなければ今のまま）
   func applySourceRect() {
     guard let rect = PiPFrameSource.sourceRect, rect.width > 1, rect.height > 1,
@@ -994,6 +1010,7 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
       stopFramePump()
       return
     }
+    if PiPFrameSource.videoHidden { return }
     guard let layer = displayLayer,
           let frame = PiPFrameSource.currentFrame() else { return }
     // mpv は同じバッファに描き直すので、バッファが同じでも中身（IOSurface の seed）が
@@ -1071,6 +1088,7 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
 
   private func enqueuePosterFrame(_ image: UIImage) {
     lastPoster = image
+    if PiPFrameSource.videoHidden { return }
     guard let layer = displayLayer,
           let pixelBuffer = pixelBufferFromImage(image) else { return }
 
@@ -1263,6 +1281,8 @@ extension AVAudioSession {
 enum PiPFrameSource {
   /// 鳴っているプレイヤーの映像のテクスチャ番号（Dart から届く）
   static var activeTextureId: Int64?
+  /// 再生画面で「動画」をオフにしている（小窓には映像もサムネも流さず、黒いままにする）
+  static var videoHidden = false
   /// 再生画面の動画の位置と大きさ（Dart から届く、論理座標）
   static var sourceRect: CGRect?
 

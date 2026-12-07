@@ -74,6 +74,10 @@ class PipBridge {
   static Future<void> setVideoTexture(int textureId) =>
       _send('setPiPVideoTexture', {'textureId': textureId});
 
+  /// iOS: 「動画」をオフにしている間は、PiP の小窓に映像もサムネも流さない（黒いまま）
+  static Future<void> setVideoHidden(bool hidden) =>
+      _send('setPiPVideoHidden', {'hidden': hidden});
+
   /// iOS: 再生画面の動画の位置と大きさ（論理座標）。PiP に入るとき・戻るとき、ここから縮む・ここへ戻る
   static Future<void> setSourceRect(Rect rect) => _send('setPiPSourceRect', {
         'x': rect.left,

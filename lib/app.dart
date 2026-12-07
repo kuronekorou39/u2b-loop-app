@@ -62,7 +62,8 @@ class App extends ConsumerWidget {
           return Stack(
             children: [
               Offstage(offstage: true, child: child!),
-              const PiPVideoView(hideVideo: false, loading: false),
+              PiPVideoView(
+                  hideVideo: ref.watch(videoHiddenProvider), loading: false),
             ],
           );
         }

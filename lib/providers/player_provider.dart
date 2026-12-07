@@ -238,6 +238,10 @@ final videoSourceProvider = StateProvider<VideoSource?>((ref) => null);
 /// その画面がそのままPiPに映ってしまう。
 final pipModeProvider = StateProvider<bool>((ref) => false);
 
+/// 再生画面で「動画」をオフにしているか。PiP の小窓もこれに従う（オフなら真っ黒で、動画を出さない）。
+/// 持ち主は再生画面（閉じるとオンに戻す）
+final videoHiddenProvider = StateProvider<bool>((ref) => false);
+
 // 再生状態の配信。曲が替わると playerProvider が裏のプレイヤーに切り替わるが、
 // media_kit のストリームは値が変わったときしか流れないので、切り替え直後は
 // 前のプレイヤーの値（曲末でフェードアウトした音量 0 など）が残って見えていた。

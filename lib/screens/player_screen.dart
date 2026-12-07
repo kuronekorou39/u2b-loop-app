@@ -357,8 +357,26 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     }
   }
 
+  /// 「動画」のオンオフ。PiP の小窓も同じにする（オフなら真っ黒）
+  void _setHideVideo(bool hide) {
+    setState(() => _hideVideo = hide);
+    _publishHideVideo(hide);
+  }
+
+  void _publishHideVideo(bool hide) {
+    ref.read(videoHiddenProvider.notifier).state = hide;
+    if (Platform.isIOS) PipBridge.setVideoHidden(hide);
+  }
+
   @override
   void dispose() {
+    // 「動画」のオフはこの画面の間だけ（ミニプレイヤーや PiP に残さない）
+    // 後始末の最中は provider を書き換えられないので、次の番に回す
+    if (_hideVideo) {
+      final hidden = ref.read(videoHiddenProvider.notifier);
+      Future.microtask(() => hidden.state = false);
+      if (Platform.isIOS) PipBridge.setVideoHidden(false);
+    }
     // 練習モードは画面と一緒に終える（速度と消していた音を戻す。ミニプレイヤーへ続くときのため）
     try {
       if (ref.read(practiceProvider) != null) {
@@ -2224,7 +2242,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                 fullTrack: !ref.read(loopProvider).hasBothPoints)
             : null,
         hideVideo: _hideVideo,
-        onHideVideoChanged: (v) => setState(() => _hideVideo = v),
+        onHideVideoChanged: _setHideVideo,
         practicing: ref.read(practiceProvider) != null,
         onTogglePractice: RegionSequence.playableIndexes(
                     _currentItem.effectiveRegions)
@@ -2313,7 +2331,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         onDjMix: () => DjMixSheet.show(context),
         onSave: SaveFlow.canSave(_currentItem) ? _showExportDialog : null,
         hideVideo: _hideVideo,
-        onHideVideoChanged: (v) => setState(() => _hideVideo = v),
+        onHideVideoChanged: _setHideVideo,
       ),
     );
   }
