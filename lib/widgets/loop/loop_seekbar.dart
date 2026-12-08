@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/audio/beat_map.dart';
+import '../../core/audio/loudness.dart';
 import '../../core/audio/wave_bands.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/loop_item.dart';
@@ -93,6 +94,25 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
   static const _maxRetries = 3;
   String? _lastSourceUri; // トラック切替検知用（リトライ回数のリセット）
 
+  // 音量正規化の補正（dB、0 以下。0 = 補正なし）と、補正をかけた波形（作り直しを省く）
+  double _normGainDb = 0;
+  List<double>? _scaledSource;
+  double _scaledGain = 1;
+  List<double>? _scaled;
+
+  /// これより小さい補正は波形にも札にも出さない（見分けがつかない）
+  static const _minShownCutDb = 0.5;
+
+  List<double>? _scaledWaveform(List<double>? source, double gain) {
+    if (source == null || _normGainDb > -_minShownCutDb) return source;
+    if (!identical(source, _scaledSource) || gain != _scaledGain) {
+      _scaledSource = source;
+      _scaledGain = gain;
+      _scaled = [for (final v in source) v * gain];
+    }
+    return _scaled;
+  }
+
   // Zoom / pan（倍率は外で持つこともある: [LoopSeekbar.zoomLevel]）
   double _ownZoom = 1.0;
   double get _zoomLevel => widget.zoomLevel ?? _ownZoom;
@@ -177,7 +197,14 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
     final loop = ref.watch(loopProvider);
     final source = ref.watch(videoSourceProvider);
     final hasSource = source != null;
-    final waveform = ref.watch(waveformDataProvider);
+    // 音量正規化で下げている曲は、下げた割合だけ波形を低く描く（波形は曲ごとのピークに
+    // 合わせてあるので、そのままだと大きい曲も小さい曲も同じ高さに見える）
+    final normItem = widget.beatItem;
+    _normGainDb = normItem != null && ref.watch(volumeNormProvider)
+        ? Loudness.gainDb(normItem.loudnessDb)
+        : 0;
+    final waveform = _scaledWaveform(
+        ref.watch(waveformDataProvider), Loudness.gain(normItem?.loudnessDb));
     final waveformLoading = ref.watch(waveformLoadingProvider);
     final waveformError = ref.watch(waveformErrorProvider);
 
@@ -544,6 +571,17 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
     const textStyle = TextStyle(fontSize: 11, color: Colors.white70);
 
     return [
+      // 音量正規化で下げている量（波形の右上）
+      if (waveform != null && _normGainDb <= -_minShownCutDb)
+        Positioned(
+          right: 2,
+          top: 2,
+          child: IgnorePointer(
+            child: badge([
+              Text('音量 −${(-_normGainDb).round()}dB', style: textStyle),
+            ]),
+          ),
+        ),
       if (waveformLoading && waveform == null)
         Positioned(
           left: 0,

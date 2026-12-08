@@ -141,6 +141,17 @@ class AudioAnalysisService {
     }
   }
 
+  /// 再生していない曲の音声を取りに行くときの入力（端末内にあればそのファイル）
+  static VideoSource sourceFor(LoopItem item) {
+    final useLocal = item.isLocal || item.isCached;
+    return VideoSource(
+      type: useLocal ? VideoSourceType.local : VideoSourceType.youtube,
+      uri: useLocal ? (item.cachedVideoPath ?? item.uri) : item.uri,
+      title: item.title,
+      videoId: item.videoId,
+    );
+  }
+
   /// 音声の取得から解析・保存までを単独で行う（再生していないときの手動解析用）。
   /// PCM が取れない形式（MP4 フォールバック経路）や取得失敗、長すぎる曲は null
   /// （長すぎるかは呼び出し側が [isTooLong] で見分けられる）
@@ -153,13 +164,7 @@ class AudioAnalysisService {
     await ensureDuration(items, ytService, item);
     if (isTooLong(item)) return null;
     final completer = Completer<AudioAnalysisResult?>();
-    final useLocal = item.isLocal || item.isCached;
-    final source = VideoSource(
-      type: useLocal ? VideoSourceType.local : VideoSourceType.youtube,
-      uri: useLocal ? (item.cachedVideoPath ?? item.uri) : item.uri,
-      title: item.title,
-      videoId: item.videoId,
-    );
+    final source = sourceFor(item);
     try {
       // 波形も保存する。渡し忘れていて、まとめて解析した曲でも再生時に
       // 音声を取り直して「波形を読込中」になっていた
@@ -169,6 +174,8 @@ class AudioAnalysisService {
         onPcm: (pcm, sampleRate) {
           completer.complete(run(items, item.id, pcm, sampleRate));
         },
+        // せっかくデコードするので、曲の大きさ（音量正規化用）も残す
+        onLoudness: (db) => items.saveLoudness(item.id, db),
         cacheKey: item.id,
         // 手動・まとめての解析は、この起動中に試した曲でもデコードし直す
         force: true,

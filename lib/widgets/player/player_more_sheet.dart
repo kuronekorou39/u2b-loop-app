@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../core/utils/rate_label.dart';
+import '../../providers/data_provider.dart';
+import '../../providers/loudness_scan_provider.dart';
 import '../../providers/player_provider.dart';
+import '../../providers/playlist_player_provider.dart';
 import 'dj_mix_controls.dart';
 import 'more_tile.dart';
 import 'player_controls.dart';
@@ -63,6 +66,10 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
     final volumeNorm = ref.watch(volumeNormProvider);
     final rate = ref.watch(rateProvider).valueOrNull ?? 1.0;
     final crossfade = ref.watch(crossfadeProvider);
+    // 曲の大きさが保存されるたびに数え直す
+    ref.watch(loopItemsProvider);
+    final coverage = LoudnessScanNotifier.coverage(
+        ref.watch(playlistPlayerProvider).tracks.map((t) => t.item));
 
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
@@ -113,6 +120,10 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
                 icon: Icons.equalizer,
                 label: '音量正規化',
                 active: volumeNorm,
+                // 測っていない曲が残っている間は、測ってある曲数を出す（裏で測っている）
+                value: volumeNorm && coverage.measured < coverage.total
+                    ? '${coverage.measured} / ${coverage.total} 曲'
+                    : null,
                 onTap: widget.onToggleVolumeNorm,
               ),
               MoreTile(

@@ -27,6 +27,7 @@ import '../models/playlist_track.dart';
 import '../models/video_source.dart';
 import '../providers/data_provider.dart';
 import '../providers/loop_provider.dart';
+import '../providers/loudness_scan_provider.dart';
 import '../providers/mini_player_provider.dart';
 import '../providers/player_provider.dart';
 import '../services/playback/playlist_engine.dart';
@@ -251,6 +252,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     ));
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scanPlaylistLoudness();
       // ミニプレイヤーからの復帰判定
       final miniState = ref.read(miniPlayerProvider);
       final isSameContext = miniState.item != null
@@ -1632,6 +1634,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     ref.listen(userVolumeProvider, (_, _) => _applyVolumeNorm(_currentItem));
     ref.listen(practiceProvider.select((s) => s?.mutes ?? false),
         (_, _) => _applyVolumeNorm(_currentItem));
+    // 鳴っている曲の大きさが裏で測れたら、すぐ合わせる
+    ref.listen(
+        loopItemsProvider.select((l) =>
+            l.where((i) => i.id == _currentItem.id).firstOrNull?.loudnessDb),
+        (_, _) => _applyVolumeNorm(_currentItem));
+    // プレイリストの曲が決まったら（開いたとき・曲が増えたとき）、残りを測る
+    ref.listen(playlistPlayerProvider.select((s) => s.tracks.length),
+        (_, _) => _scanPlaylistLoudness());
 
     // PiP中は映像をアプリのルートが描くので、ここでは何も描かない。
     // Videoウィジェットを2つ積むと media_kit のコントローラを取り合うため。
@@ -2372,9 +2382,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     }
   }
 
+  /// 音量正規化がオンなら、プレイリストのまだ測っていない曲の大きさを裏で測る
+  void _scanPlaylistLoudness() {
+    if (!_isPlaylist || !ref.read(volumeNormProvider)) return;
+    ref.read(loudnessScanProvider.notifier).start(
+        ref.read(playlistPlayerProvider).tracks.map((t) => t.item));
+  }
+
   void _toggleVolumeNorm() {
     final current = ref.read(volumeNormProvider);
     ref.read(volumeNormProvider.notifier).value = !current;
+    if (current) {
+      ref.read(loudnessScanProvider.notifier).stop();
+    } else {
+      _scanPlaylistLoudness();
+    }
     final item = _isPlaylist
         ? ref.read(playlistPlayerProvider).currentTrack?.item
         : _currentItem;
