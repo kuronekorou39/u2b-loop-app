@@ -224,16 +224,18 @@ class LoopNotifier extends StateNotifier<LoopState> {
   void _jumpTo(Duration a) {
     final player = _ref.read(playerProvider);
     if (state.gapSeconds > 0) {
-      state = state.copyWith(isInGap: true);
+      final wait = Duration(milliseconds: (state.gapSeconds * 1000).round());
+      state = state.copyWith(
+          isInGap: true, gapEndsAt: () => DateTime.now().add(wait));
       player.pause();
       Future.delayed(
-        Duration(milliseconds: (state.gapSeconds * 1000).round()),
+        wait,
         () {
           if (!mounted) return;
           // 練習モードは待っている間に戻り先を変えることがある（ミスの付け直しで前の区間へ）
           player.seek(onRepEnd != null ? state.pointA ?? a : a);
           player.play();
-          state = state.copyWith(isInGap: false);
+          state = state.copyWith(isInGap: false, gapEndsAt: () => null);
         },
       );
     } else {

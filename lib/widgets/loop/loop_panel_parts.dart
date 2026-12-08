@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
+import 'region_range_strip.dart';
 
 /// AB区間リストの1行。名前と「A - B (長さ)」を表示し、選択中は強調する。
 class RegionTile extends StatelessWidget {
@@ -14,7 +15,15 @@ class RegionTile extends StatelessWidget {
     this.pointBMs,
     this.onLongPress,
     this.onMenu,
+    this.range,
+    this.waveform,
   });
+
+  /// 曲全体の中での区間の場所（0〜1）。null なら出さない
+  final ({double start, double end})? range;
+
+  /// 曲全体の波形（[range] の下敷き。無ければ線だけ）
+  final List<double>? waveform;
 
   final String name;
   final bool isActive;
@@ -86,6 +95,15 @@ class RegionTile extends StatelessWidget {
                           : theme.colorScheme.onSurface.withValues(alpha: 0.4),
                     ),
                   ),
+                  if (range != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: RegionRangeStrip(
+                        fraction: range!,
+                        waveform: waveform,
+                        highlighted: isActive,
+                      ),
+                    ),
                 ],
               ),
             ),

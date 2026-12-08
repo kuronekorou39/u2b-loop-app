@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/loop/region_range.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/loop_region.dart';
 import '../../models/loop_state.dart';
@@ -14,6 +15,7 @@ import '../../providers/subtitle_provider.dart';
 import '../glass_panel.dart';
 import '../karaoke_subtitle.dart';
 import '../loop/loop_panel_parts.dart';
+import '../loop/gap_countdown.dart';
 import '../loop/loop_seekbar.dart';
 import '../lyrics_overlay.dart';
 import 'deck_anchor.dart';
@@ -132,7 +134,15 @@ class FullscreenPlayerView extends StatelessWidget {
             _PanelHeight(builder: (panelKey, panelH) => Stack(
       children: [
         Positioned.fill(
-          child: video ?? const VideoPlayerWidget(useAspectRatio: false),
+          // 動画の上に、ループの間で止まっている間のカウントダウンを重ねる
+          child: video ??
+              const Stack(
+                fit: StackFit.expand,
+                children: [
+                  VideoPlayerWidget(useAspectRatio: false),
+                  GapCountdown(),
+                ],
+              ),
         ),
         // リリクスオーバーレイ（動画上に重ねる）
         // 歌詞（スクロール）の空いた所をタップしてもコントロールを出す（下のタップ検知は
@@ -569,7 +579,13 @@ class FullscreenRegionDrawer extends StatelessWidget {
     required this.onSelect,
     required this.onMenu,
     this.onAdd,
+    this.durationMs,
+    this.waveform,
   });
+
+  /// 曲の長さと波形（行に、曲の中での区間の場所を出す。無ければ出さない）
+  final int? durationMs;
+  final List<double>? waveform;
 
   final List<LoopRegion> regions;
 
@@ -694,6 +710,11 @@ class FullscreenRegionDrawer extends StatelessWidget {
                       isActive: i == activeIndex,
                       pointAMs: regions[i].pointAMs,
                       pointBMs: regions[i].pointBMs,
+                      range: RegionRange.fraction(
+                          aMs: regions[i].pointAMs,
+                          bMs: regions[i].pointBMs,
+                          durationMs: durationMs),
+                      waveform: waveform,
                       onTap: () => onSelect(i),
                       onLongPress: () => onMenu(i, row),
                       onMenu: () => onMenu(i, row),

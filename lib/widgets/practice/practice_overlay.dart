@@ -9,6 +9,7 @@ import '../../providers/loop_provider.dart';
 import '../../providers/player_provider.dart';
 import '../../providers/practice_provider.dart';
 import '../glass_panel.dart';
+import '../loop/gap_countdown.dart';
 
 /// 練習モード中の動画枠。動画の上に、練習の状況（左上の小さな札）と、周の間だけ直前の周の
 /// 結果（下の 1 行）を重ねる。見本の動画は手元も譜面も見えないと困るので、重ねるものは小さく。
@@ -48,7 +49,12 @@ class PracticeOverlay extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         video ?? const ColoredBox(color: Colors.black),
-        if (session.hidesVideo || video == null) _Cover(stage: ladder.stage),
+        // 周の間は覆いの文字を消す（真ん中にカウントダウンを出すので）
+        if (session.hidesVideo || video == null)
+          _Cover(stage: ladder.stage, showLabel: !inGap),
+        // 周の間: 始まるまでのカウントダウン（見本なしの段階はカウントインの拍）
+        GapCountdown(
+            beatMs: session.countInBeatMs, beats: session.countInBeats),
         // ミスの印: 枠を赤く縁取る（叩いたのが伝わるように）
         if (miss)
           IgnorePointer(
@@ -273,15 +279,18 @@ class _Tag extends StatelessWidget {
 
 /// 映像を隠している間の覆い。いまの段階を大きく出す
 class _Cover extends StatelessWidget {
-  const _Cover({required this.stage});
+  const _Cover({required this.stage, required this.showLabel});
 
   final PracticeStage stage;
+  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
       color: AppTheme.darkBackground,
-      child: Center(
+      child: !showLabel
+          ? null
+          : Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

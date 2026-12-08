@@ -45,6 +45,10 @@ class PracticeSession {
   final int countInBeats;
   final bool clickOn;
 
+  /// カウントインの 1 拍の長さ（ミリ秒、いまの速度で）。カウントインを鳴らさない
+  /// （見本なしの段階でない・テンポが分からない・拍数 0）なら null
+  final double? countInBeatMs;
+
   const PracticeSession({
     required this.itemId,
     required this.regionId,
@@ -56,6 +60,7 @@ class PracticeSession {
     this.note,
     this.countInBeats = PracticeItemState.defaultCountInBeats,
     this.clickOn = true,
+    this.countInBeatMs,
   });
 
   LadderState get ladder => progress.ladder;
@@ -296,12 +301,22 @@ class PracticeController extends StateNotifier<PracticeSession?> {
     _scheduleClick();
   }
 
-  /// A 地点で効くテンポ（BPM）。分からなければ null
-  double? _bpm(String itemId) {
+  /// A 地点（省けばいまのループの A）で効くテンポ（BPM）。分からなければ null
+  double? _bpm(String itemId, {int? aMs}) {
     final item = AppBoxes.loopItems.get(itemId);
-    final a = _ref.read(loopProvider).pointA?.inMilliseconds.toDouble();
+    final a = aMs?.toDouble() ??
+        _ref.read(loopProvider).pointA?.inMilliseconds.toDouble();
     final bpm = item?.bpmAt(a);
     return bpm != null && bpm > 0 ? bpm : null;
+  }
+
+  /// 画面に出すカウントインの 1 拍の長さ（[PracticeSession.countInBeatMs]）
+  double? _countInBeatMs(String itemId, int? aMs, LadderState ladder) {
+    if (ladder.stage != PracticeStage.solo || _item.countInBeats == 0) {
+      return null;
+    }
+    final bpm = _bpm(itemId, aMs: aMs);
+    return bpm == null ? null : 60000 / (bpm * ladder.rate);
   }
 
   /// 周の間の長さを段階に合わせる: 見本なしの段階はカウントインが収まる長さに延ばす
@@ -396,6 +411,7 @@ class PracticeController extends StateNotifier<PracticeSession?> {
       note: note,
       countInBeats: _item.countInBeats,
       clickOn: _item.clickOn,
+      countInBeatMs: _countInBeatMs(itemId, region.pointAMs, progress.ladder),
     );
     if (_ref.read(activeRegionIndexProvider) != index) {
       _ref.read(activeRegionIndexProvider.notifier).state = index;
@@ -430,6 +446,7 @@ class PracticeController extends StateNotifier<PracticeSession?> {
         note: s.note,
         countInBeats: _item.countInBeats,
         clickOn: _item.clickOn,
+        countInBeatMs: _countInBeatMs(s.itemId, null, s.ladder),
       );
 
   void _save(String itemId) => AppBoxes.practice.put(itemId, _item.toMap());

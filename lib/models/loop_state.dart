@@ -4,6 +4,9 @@ class LoopState {
   final bool enabled;
   final double gapSeconds;
   final bool isInGap;
+
+  /// 周の間（[isInGap]）が終わって再生が始まる時刻。周の間でなければ null
+  final DateTime? gapEndsAt;
   final double adjustStep;
 
   /// B に着いたら同じ区間に戻らず、次の区間へ進む（単体再生の連続再生）
@@ -15,6 +18,7 @@ class LoopState {
     this.enabled = false,
     this.gapSeconds = 0,
     this.isInGap = false,
+    this.gapEndsAt,
     this.adjustStep = 0.1,
     this.chainRegions = false,
   });
@@ -30,6 +34,7 @@ class LoopState {
     bool? enabled,
     double? gapSeconds,
     bool? isInGap,
+    DateTime? Function()? gapEndsAt,
     double? adjustStep,
     bool? chainRegions,
   }) {
@@ -39,6 +44,7 @@ class LoopState {
       enabled: enabled ?? this.enabled,
       gapSeconds: gapSeconds ?? this.gapSeconds,
       isInGap: isInGap ?? this.isInGap,
+      gapEndsAt: gapEndsAt != null ? gapEndsAt() : this.gapEndsAt,
       adjustStep: adjustStep ?? this.adjustStep,
       chainRegions: chainRegions ?? this.chainRegions,
     );

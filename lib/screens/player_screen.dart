@@ -48,6 +48,7 @@ import '../widgets/lyrics_overlay.dart';
 import '../widgets/item_tag_sheet.dart';
 import '../widgets/loop/ab_edit_controls.dart';
 import '../widgets/loop/ab_edit_panel.dart';
+import '../widgets/loop/gap_countdown.dart';
 import '../widgets/loop/loop_seekbar.dart';
 import '../widgets/loop/region_panel.dart';
 import '../widgets/player/dj_mix_sheet.dart';
@@ -1860,6 +1861,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       regions: regions,
       activeIndex: _activeRegionIdx,
       loop: ref.watch(loopProvider),
+      durationMs: ref.watch(durationProvider).valueOrNull?.inMilliseconds,
+      waveform: ref.watch(waveformDataProvider),
       bottomInset: bottomInset,
       onToggleLoop:
           hasSource ? ref.read(loopProvider.notifier).toggleEnabled : null,
@@ -2190,6 +2193,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                         onFullscreen: _enterFullscreen,
                       ),
                       const LyricsOverlay(),
+                      // 練習中は練習の表示の側が出す（映像を隠す覆いの上に）
+                      if (practice == null) const GapCountdown(),
                     ],
                   ),
           ),

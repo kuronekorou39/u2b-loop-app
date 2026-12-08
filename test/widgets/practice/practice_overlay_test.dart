@@ -50,7 +50,10 @@ class _FakeLoop extends StateNotifier<LoopState> implements LoopNotifier {
   @override
   void toggleEnabled() => state = state.copyWith(enabled: !state.enabled);
 
-  void setInGap(bool inGap) => state = state.copyWith(isInGap: inGap);
+  void setInGap(bool inGap) => state = state.copyWith(
+      isInGap: inGap,
+      gapEndsAt: () =>
+          inGap ? DateTime.now().add(const Duration(seconds: 3)) : null);
 
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
@@ -183,6 +186,19 @@ void main() {
     expect(find.text('成功 あと 2 回'), findsNothing);
     expect(c.read(practiceProvider)!.ladder.cleanStreak, 0);
     expect(undo.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('周の間は、始まるまでの秒数を出す', (tester) async {
+    await pumpOverlay(tester);
+    expect(find.text('3'), findsNothing);
+    loop.onRepEnd!();
+    loop.setInGap(true);
+    await tester.pump();
+    expect(find.text('3'), findsOneWidget);
+
+    loop.setInGap(false);
+    await tester.pump();
+    expect(find.text('3'), findsNothing);
   });
 
   testWidgets('映像なしの段階は動画を覆う（動画は外さない）', (tester) async {

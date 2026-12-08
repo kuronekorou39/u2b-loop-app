@@ -5,6 +5,7 @@ import 'package:u2b_loop_app/models/loop_item.dart';
 import 'package:u2b_loop_app/models/loop_region.dart';
 import 'package:u2b_loop_app/models/loop_state.dart';
 import 'package:u2b_loop_app/providers/playlist_player_provider.dart';
+import 'package:u2b_loop_app/widgets/loop/region_range_strip.dart';
 import 'package:u2b_loop_app/widgets/player/fullscreen_player_view.dart';
 
 /// 全画面ドロワーの中身。プレイリスト: 上の 1 行（前後・シャッフル・リピート・その他）、
@@ -71,7 +72,10 @@ void main() {
     ];
 
     Future<List<String>> pump(WidgetTester tester,
-        {int active = 0, bool canAdd = true, bool hasSource = true}) async {
+        {int active = 0,
+        bool canAdd = true,
+        bool hasSource = true,
+        int? durationMs}) async {
       final events = <String>[];
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
@@ -88,11 +92,21 @@ void main() {
             onSelect: (i) => events.add('select:$i'),
             onMenu: (i, _) => events.add('menu:$i'),
             onAdd: canAdd ? () => events.add('add') : null,
+            durationMs: durationMs,
           ),
         ),
       ));
       return events;
     }
+
+    testWidgets('曲の長さが分かれば、区間の行に曲の中での場所を出す', (tester) async {
+      await pump(tester);
+      expect(find.byType(RegionRangeStrip), findsNothing);
+      await pump(tester, durationMs: 10000);
+      // 区間の 2 行だけ（「全体」には出さない）
+      expect(find.byType(RegionRangeStrip), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('全体 + 各区間の行。タップで選択、⋮ でメニュー', (tester) async {
       final events = await pump(tester);
