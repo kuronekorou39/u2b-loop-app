@@ -300,9 +300,17 @@ void main() {
 
   testWidgets('クロスフェードの長さはつまみで変える', (tester) async {
     await pumpPage(tester, const DjMixSettingsScreen());
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 1,
+        reason: '既定はオン（長さは自動）');
+    expect(Theme.of(tester.element(find.text('ガチ'))).colorScheme.onSurface,
+        isNot(tester.widget<Text>(find.text('ガチ')).style?.color),
+        reason: '既定はガチ');
+    // レベルの「オフ」でミックスを切れる。オフの間は他は触れない
+    await tester.tap(find.text('オフ'));
+    await tester.pumpAndSettle();
     final slider = tester.widget<Slider>(find.byType(Slider));
-    expect(slider.value, 0, reason: '既定はオフ');
-    // オフの間は他は触れない
+    expect(slider.value, 0);
+    expect(AppBoxes.settings.get(SettingsKeys.crossfadeBeats), 0);
     expect(enabledOf(tester, 'テンポ'), isFalse);
     expect(enabledOf(tester, 'ドロップ'), isFalse);
     slider.onChanged!(1);
@@ -338,10 +346,10 @@ void main() {
           reason: l);
     }
 
-    // 既定はおまかせ（普通）。手動の項目もおまかせ中に触れ、変えるとおまかせが切れてカスタムに
+    // 既定はおまかせ（ガチ）。手動の項目もおまかせ中に触れ、変えるとおまかせが切れてカスタムに
     expect(AppBoxes.settings.get(SettingsKeys.autoMix, defaultValue: true), true);
     Color? colorOf(String l) => tester.widget<Text>(find.text(l)).style?.color;
-    expect(colorOf('普通'), AppTheme.accentGreen);
+    expect(colorOf('ガチ'), AppTheme.accentGreen);
     expect(enabledOf(tester, 'テンポ'), isTrue);
     await tester.tap(find.text('テンポ'));
     await tester.pumpAndSettle();

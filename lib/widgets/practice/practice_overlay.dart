@@ -18,7 +18,23 @@ import '../loop/gap_countdown.dart';
 /// （タップでの表示切り替え・全画面）は、練習中はここが引き取る。
 /// 映像を隠す段階では動画を外さず、上から覆う（付け外しで再生が乱れないように）
 class PracticeOverlay extends ConsumerWidget {
-  const PracticeOverlay({super.key, required this.session, this.video});
+  const PracticeOverlay({
+    super.key,
+    required this.session,
+    this.video,
+    this.fullscreen = false,
+    this.onToggleFullscreen,
+    this.inset = EdgeInsets.zero,
+  });
+
+  /// 全画面で出している（ふだんのコントローラーが無いので、再生・一時停止もここに出す）
+  final bool fullscreen;
+
+  /// 全画面に入る・解除する（右上のボタン。動画のふだんのボタンは練習中は押せない）
+  final VoidCallback? onToggleFullscreen;
+
+  /// 札やボタンを内側へ寄せる量（全画面のノッチ・ジェスチャー領域）
+  final EdgeInsets inset;
 
   final PracticeSession session;
 
@@ -77,8 +93,8 @@ class PracticeOverlay extends ConsumerWidget {
         ),
         // 左上: 段階・速度・連続成功の点
         Positioned(
-          left: AppSpacing.md,
-          top: AppSpacing.md,
+          left: AppSpacing.md + inset.left,
+          top: AppSpacing.md + inset.top,
           child: Builder(
             builder: (tag) => GestureDetector(
               key: const ValueKey('practiceStageTag'),
@@ -142,9 +158,34 @@ class PracticeOverlay extends ConsumerWidget {
         ),
         // 右上: 練習のメニュー
         Positioned(
-          right: AppSpacing.xs,
-          top: AppSpacing.xs,
-          child: Builder(
+          right: AppSpacing.xs + inset.right,
+          top: AppSpacing.xs + inset.top,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (fullscreen)
+              Consumer(builder: (context, ref, _) {
+                final playing = ref.watch(playingProvider).valueOrNull ?? false;
+                return IconButton(
+                  tooltip: playing ? '一時停止' : '再生',
+                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(backgroundColor: _scrim),
+                  icon: Icon(playing ? Icons.pause : Icons.play_arrow,
+                      size: AppIconSizes.md, color: Colors.white),
+                  onPressed: () => ref.read(playerProvider).playOrPause(),
+                );
+              }),
+            if (onToggleFullscreen != null)
+              IconButton(
+                key: const ValueKey('practiceFullscreen'),
+                tooltip: fullscreen ? '全画面を解除' : '全画面',
+                visualDensity: VisualDensity.compact,
+                style: IconButton.styleFrom(backgroundColor: _scrim),
+                icon: Icon(
+                    fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                    size: AppIconSizes.md,
+                    color: Colors.white),
+                onPressed: onToggleFullscreen,
+              ),
+            Builder(
             builder: (button) => IconButton(
               tooltip: '練習のメニュー',
               visualDensity: VisualDensity.compact,
@@ -203,12 +244,13 @@ class PracticeOverlay extends ConsumerWidget {
               ),
             ),
           ),
+          ]),
         ),
         // 下: ミスの取り消し（ミスの間）か、直前の周の結果（周の間だけ。再生中は譜面を隠さない）
         Positioned(
-          left: AppSpacing.md,
-          right: AppSpacing.md,
-          bottom: AppSpacing.md + 3,
+          left: AppSpacing.md + inset.left,
+          right: AppSpacing.md + inset.right,
+          bottom: AppSpacing.md + 3 + inset.bottom,
           child: Center(
             child: miss
                 ? Material(

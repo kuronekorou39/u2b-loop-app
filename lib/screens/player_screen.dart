@@ -138,6 +138,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   // 全画面（ボタンで入る。横画面のレイアウトとは別）
   bool _isFullscreen = false;
+
+  /// 高さに余裕のある横画面（タブレット）で、右の列の一覧を隠している
+  bool _sideHidden = false;
   bool _showFullscreenOverlay = true;
 
   /// 全画面のシークバーを細いバーにしておくか（普段の画面の [_compactSeekbar] とは別）
@@ -1781,7 +1784,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   /// 全画面に入る（動画の全画面ボタンから）。横に固定して没入表示にする。
   /// 端末を横に回しただけでは入らない（横画面は [PlayerShell] の横レイアウト）
   void _enterFullscreen() {
-    _stopPractice(); // 練習の表示は全画面には無い
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -1891,6 +1893,23 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   /// 全画面（FullscreenPlayerView）。コントロールの表示とドロワーの開閉はこの State が持つ
   Widget _buildFullscreenView(double bottomInset) {
+    // 練習中の全画面: 画面いっぱいの動画に練習の表示だけを重ねる（叩くとミス。
+    // ふだんのコントロールは出さず、再生・全画面の解除は右上のボタン）
+    final practice = _isPlaylist ? null : ref.watch(practiceProvider);
+    if (practice != null) {
+      return ColoredBox(
+        color: Colors.black,
+        child: PracticeOverlay(
+          session: practice,
+          fullscreen: true,
+          inset: MediaQuery.viewPaddingOf(context),
+          onToggleFullscreen: _exitFullscreen,
+          video: _hideVideo
+              ? null
+              : const VideoPlayerWidget(useAspectRatio: false),
+        ),
+      );
+    }
     final plState = _isPlaylist ? ref.watch(playlistPlayerProvider) : null;
     final idx = plState?.currentTrackIndex;
     final subParts = <String>[
@@ -2026,7 +2045,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     // パネルと同じ場所（動画の上）に板で出す
     // 高さに余裕のある横画面（タブレット）は、一覧を右の列に出したままにする
     final roomy = wide && PlayerShell.isRoomyWide(MediaQuery.sizeOf(context));
-    final panelOpen = roomy || _panelOpen;
+    // 右の列の一覧は、一覧のボタンで隠せる（動画とコントローラーが画面の幅いっぱいに広がる）
+    final panelOpen = roomy ? !_sideHidden : _panelOpen;
+    void toggleList() => roomy
+        ? setState(() => _sideHidden = !_sideHidden)
+        : _setPanelOpen(!panelOpen);
+    void openList() =>
+        roomy ? setState(() => _sideHidden = false) : _setPanelOpen(true);
     if (_isPlaylist) {
       final plState = ref.watch(playlistPlayerProvider);
       final nextIdx = _transport.upcomingIndex;
@@ -2060,7 +2085,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       final nextChip = nextIdx != null
           ? NextTrackChip(
               track: plState.tracks[nextIdx],
-              onTap: () => _setPanelOpen(true),
+              onTap: openList,
             )
           : null;
       return PlayerShell(
@@ -2082,7 +2107,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         ),
         wideChip: wide && !roomy ? nextChip : null,
         side: roomy ? _buildTrackListPanel() : null,
-        panel: panelOpen && !roomy
+        sideHidden: _sideHidden,
+        panel: _panelOpen && !roomy
             ? _buildTrackListPanel()
             : wide && _editMode
                 ? _buildWideEditPanel(plEditBlock,
@@ -2102,7 +2128,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
               ? _transport.manualNext
               : null,
           onMore: _showMoreSheet,
-          onToggleList: () => _setPanelOpen(!panelOpen),
+          onToggleList: toggleList,
           firstVerse: plState.firstVerseMode,
           onToggleFirstVerse: _toggleFirstVerseMode,
           onEditFirstVerse: _editFirstVerse,
@@ -2167,7 +2193,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       ),
       label: loop.chainRegions ? '連続' : '区間',
       text: regionText,
-      onTap: () => _setPanelOpen(true),
+      onTap: openList,
     );
 
     final editBlock = AbEditControls(
@@ -2216,7 +2242,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       ),
       wideChip: wide && !roomy ? regionChip : null,
       side: roomy ? _buildRegionPanel(regions) : null,
-      panel: panelOpen && !roomy
+      sideHidden: _sideHidden,
+      panel: _panelOpen && !roomy
           ? _buildRegionPanel(regions)
           : wide && _editMode
               ? _buildWideEditPanel(editBlock, subtitle: activeRegion?.name)
@@ -2230,7 +2257,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         canEdit: activeRegion != null,
         practicing: practice != null,
         onStopPractice: _stopPractice,
-        onToggleRegions: () => _setPanelOpen(!panelOpen),
+        onToggleRegions: toggleList,
         onEdit: _beginSingleEdit,
         onFinishEdit: _finishEdit,
         // 編集を始めたときから A/B を動かしていれば「元に戻す」
@@ -2277,7 +2304,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   /// 練習中は動画枠を練習の表示で包む（枠全体がミスのタップ領域）。
   /// 動画を非表示にしていても、叩く場所が要るので枠は出す
   Widget? _practiceStage(PracticeSession? practice, Widget? video) =>
-      practice == null ? video : PracticeOverlay(session: practice, video: video);
+      practice == null
+          ? video
+          : PracticeOverlay(
+              session: practice,
+              video: video,
+              onToggleFullscreen: _enterFullscreen,
+            );
 
   void _stopPractice() => ref.read(practiceProvider.notifier).stop();
 
@@ -2293,7 +2326,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     await _saveRegions();
     if (!mounted) return;
     if (_editMode) setState(() => _editMode = false);
-    _exitFullscreen();
     if (!practice.start(_currentItem.id)) {
       AppToast.instance.show(AppSnackBar.info('A・B のそろった区間がありません'));
     }

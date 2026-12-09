@@ -888,38 +888,55 @@ class DjLevelChips extends ConsumerWidget {
     final theme = Theme.of(context);
     final onSurface = theme.colorScheme.onSurface;
     final level = ref.watch(djLevelProvider);
+    // ミックスを切っている（クロスフェードなし）間は、どの段階も選ばれていない
+    final off = ref.watch(crossfadeProvider) == 0;
     final radius = BorderRadius.circular(AppRadius.lg);
-    return Row(
-      children: [
-        // null = カスタム
-        for (final (i, l) in <DjLevel?>[...DjLevel.values, null].indexed) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Material(
-              color: onSurface.withValues(alpha: 0.08),
-              shape: RoundedRectangleBorder(
-                borderRadius: radius,
-                side: l == level
-                    ? const BorderSide(color: AppTheme.accentGreen, width: 1.5)
-                    : BorderSide.none,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () =>
-                    l == null ? applyDjCustom(ref) : applyDjLevel(ref, l),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+    Widget chip(String label, {required bool selected, required VoidCallback onTap}) =>
+        Expanded(
+          child: Material(
+            color: onSurface.withValues(alpha: 0.08),
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: selected
+                  ? const BorderSide(color: AppTheme.accentGreen, width: 1.5)
+                  : BorderSide.none,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.md, horizontal: AppSpacing.xs),
+                // 5 つ並ぶので、狭い画面では少し縮めて 1 行に収める
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
-                    DjMixControls.levelLabel(l),
-                    textAlign: TextAlign.center,
+                    label,
+                    maxLines: 1,
                     style: theme.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: l == level ? AppTheme.accentGreen : onSurface,
+                      color: selected ? AppTheme.accentGreen : onSurface,
                     ),
                   ),
                 ),
               ),
             ),
+          ),
+        );
+    const gap = SizedBox(width: AppSpacing.xs);
+    return Row(
+      children: [
+        // ミックスなし: 曲を重ねず、終わったら次の曲を頭から
+        chip('オフ',
+            selected: off,
+            onTap: () => ref.read(crossfadeProvider.notifier).value = 0),
+        // null = カスタム
+        for (final l in <DjLevel?>[...DjLevel.values, null]) ...[
+          gap,
+          chip(
+            DjMixControls.levelLabel(l),
+            selected: !off && l == level,
+            onTap: () => l == null ? applyDjCustom(ref) : applyDjLevel(ref, l),
           ),
         ],
       ],

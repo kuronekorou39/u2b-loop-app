@@ -40,7 +40,11 @@ class PlayerShell extends ConsumerStatefulWidget {
     this.topBar,
     this.wideChip,
     this.side,
+    this.sideHidden = false,
   });
+
+  /// [side] を隠している（一覧のボタン）。左の列が画面の幅いっぱいに広がる
+  final bool sideHidden;
 
   /// 高さに余裕のある横画面（タブレット。[isRoomyWide]）で、右の列に出したままにする一覧
   /// （トラック・AB 区間）。渡すと左の列に動画・曲名行・字幕・[controller] を縦に積み、
@@ -292,12 +296,17 @@ class _PlayerShellState extends ConsumerState<PlayerShell> {
         padding: EdgeInsets.only(top: mq.padding.top).add(sides),
         child: LayoutBuilder(builder: (context, c) {
           final leftWidth = c.maxWidth * PlayerShell.wideLeftRatio;
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: leftWidth,
-                child: Column(
+          // 一覧を隠している間は左の列を幅いっぱいに。デッキの板・AB 編集の板を出す間は
+          // 右の列を戻す（置き場所が要る）。板の大きさは右の列が出たときのもの
+          anchor.size = Size(
+              math.max(0.0, c.maxWidth - leftWidth - PlayerShell.margin * 2),
+              math.max(0.0, c.maxHeight - AppSpacing.sm - AppSpacing.lg));
+          return ValueListenableBuilder<bool>(
+              valueListenable: anchor.open,
+              builder: (context, deckOpenNow, _) {
+            final showRight =
+                !widget.sideHidden || widget.panel != null || deckOpenNow;
+            final left = Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ?widget.topBar,
@@ -330,15 +339,22 @@ class _PlayerShellState extends ConsumerState<PlayerShell> {
                     const SizedBox(height: AppSpacing.sm),
                     PlayerDensity(dense: true, child: widget.controller),
                   ],
-                ),
-              ),
+                );
+            return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showRight)
+                SizedBox(width: leftWidth, child: left)
+              else
+                Expanded(child: left),
+              if (!showRight)
+                // 置き場所は木に残す（板を出すと右の列が戻る）
+                SizedBox(width: 0, child: DeckAnchorTarget(anchor: anchor))
+              else
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: LayoutBuilder(builder: (context, rc) {
-                    anchor.size = Size(
-                        math.max(0.0, rc.maxWidth - PlayerShell.margin * 2),
-                        math.max(0.0, rc.maxHeight - AppSpacing.lg));
+                  child: Builder(builder: (context) {
                     return ValueListenableBuilder<bool>(
                       valueListenable: anchor.open,
                       builder: (context, deckOpen, _) => Stack(
@@ -364,6 +380,7 @@ class _PlayerShellState extends ConsumerState<PlayerShell> {
               ),
             ],
           );
+          });
         }),
       );
     });

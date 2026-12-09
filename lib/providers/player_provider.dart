@@ -300,13 +300,9 @@ class CrossfadeNotifier extends PersistedSetting<int> {
   /// v1.94 までの秒数設定からの移行先（オンだった人は 8 拍 = 2 小節）
   static const migratedBeats = 8;
 
-  CrossfadeNotifier() : super(SettingsKeys.crossfadeBeats, 0) {
-    if (!isSaved) {
-      final seconds = AppBoxes.settings
-          .get(SettingsKeys.crossfadeSeconds, defaultValue: 0) as int;
-      state = seconds > 0 ? migratedBeats : 0;
-    }
-  }
+  /// 既定はオン（おまかせでは長さを自動で決める）。一度も触っていない人は、
+  /// v1.158 までの「オフ」からこれに変わる
+  CrossfadeNotifier() : super(SettingsKeys.crossfadeBeats, migratedBeats);
 }
 
 /// DJ なしのプレイリストで、曲の後の完全な無音を飛ばして次へ進むか（既定オフ）。
@@ -521,9 +517,9 @@ class UserVolumeNotifier extends PersistedSetting<double> {
 /// 現在のオーディオ出力デバイス（speaker/headphones/bluetooth）
 final audioDeviceProvider = StateProvider<String>((ref) => 'speaker');
 
-/// ガチ（おまかせに派手な演出・フレーズ単位の長いつなぎ・歌のぶつかり回避を足す）。既定オフ
+/// ガチ（おまかせに派手な演出・フレーズ単位の長いつなぎ・歌のぶつかり回避を足す）。既定オン
 final djProProvider = StateNotifierProvider<PersistedBool, bool>(
-    (ref) => PersistedBool(SettingsKeys.djPro, false));
+    (ref) => PersistedBool(SettingsKeys.djPro, true));
 
 /// 今の DJ のつなぎ方の段階（個々の設定から決まる。どれとも一致しなければ null = カスタム）
 final djLevelProvider = Provider<DjLevel?>((ref) => DjLevel.of(DjSettings(

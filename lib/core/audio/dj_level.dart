@@ -17,7 +17,7 @@ enum DjLevel {
   const DjLevel(this.label);
   final String label;
 
-  static const defaultLevel = normal;
+  static const defaultLevel = pro;
 
   /// 控えめのクロスフェードの長さ（拍）
   static const gentleBeats = 8;

@@ -32,6 +32,7 @@ void main() {
     Widget? topBar,
     Widget? wideChip,
     Widget? side,
+    bool sideHidden = false,
   }) async {
     tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
@@ -53,6 +54,7 @@ void main() {
             topBar: topBar,
             wideChip: wideChip,
             side: side,
+            sideHidden: sideHidden,
             video: const ColoredBox(color: Colors.black, key: Key('video')),
             header: const SizedBox(height: 40, key: Key('header')),
             panel: panel,
@@ -289,6 +291,37 @@ void main() {
       expect(side.left, closeTo(split, 0.5));
       expect(side.right, closeTo(1194, 0.5));
       expect(side.height, greaterThan(700));
+    });
+
+    testWidgets('一覧を隠すと、動画とコントローラーが幅いっぱいに広がる。板を出す間は右の列が戻る',
+        (tester) async {
+      await pump(tester,
+          width: 1194,
+          height: 834,
+          controllerHeight: 300,
+          wide: true,
+          sideHidden: true,
+          side: const SizedBox.expand(key: Key('side')));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('side')), findsNothing);
+      final ctrl = tester.getRect(find.byKey(const Key('ctrl')));
+      final video = tester.getRect(find.byKey(const Key('video')));
+      expect(ctrl.width, closeTo(1194, 0.5));
+      expect(video.width / video.height, closeTo(16 / 9, 0.01));
+      expect(video.width, greaterThan(1194 * PlayerShell.wideLeftRatio));
+      expect(video.bottom, lessThanOrEqualTo(ctrl.top));
+
+      await pump(tester,
+          width: 1194,
+          height: 834,
+          controllerHeight: 300,
+          wide: true,
+          sideHidden: true,
+          side: const SizedBox.expand(key: Key('side')),
+          panel: const SizedBox.expand(key: Key('panel')));
+      expect(tester.takeException(), isNull);
+      expect(tester.getRect(find.byKey(const Key('panel'))).left,
+          closeTo(1194 * PlayerShell.wideLeftRatio, 0.5));
     });
 
     testWidgets('パネル（AB 編集の板）は右の列に出て、動画にはかからない。一覧は隠れる',

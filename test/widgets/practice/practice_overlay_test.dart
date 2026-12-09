@@ -114,12 +114,14 @@ void main() {
   });
 
   /// 練習を始めた状態の動画枠（縦画面の 16:9）
-  Future<ProviderContainer> pumpOverlay(WidgetTester tester) async {
+  Future<ProviderContainer> pumpOverlay(WidgetTester tester,
+      {bool fullscreen = false, VoidCallback? onToggleFullscreen}) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         playerProvider.overrideWithValue(_FakePlayer()),
         loopProvider.overrideWith((ref) => loop),
         practiceClickProvider.overrideWithValue(_FakeClick()),
+        playingProvider.overrideWith((ref) => Stream.value(true)),
         positionProvider
             .overrideWith((ref) => Stream.value(const Duration(seconds: 4))),
       ],
@@ -135,7 +137,11 @@ void main() {
                 return session == null
                     ? const SizedBox()
                     : PracticeOverlay(
-                        session: session, video: const Placeholder());
+                        session: session,
+                        video: const Placeholder(),
+                        fullscreen: fullscreen,
+                        onToggleFullscreen: onToggleFullscreen,
+                      );
               }),
             ),
           ),
@@ -199,6 +205,23 @@ void main() {
     loop.setInGap(false);
     await tester.pump();
     expect(find.text('3'), findsNothing);
+  });
+
+  testWidgets('右上のボタンで全画面に入る（ミスにはならない）', (tester) async {
+    var toggled = 0;
+    final c = await pumpOverlay(tester, onToggleFullscreen: () => toggled++);
+    expect(find.byTooltip('一時停止'), findsNothing);
+    await tester.tap(find.byTooltip('全画面'));
+    expect(toggled, 1);
+    expect(c.read(practiceProvider)!.missFlagged, isFalse);
+  });
+
+  testWidgets('全画面では、解除と再生・一時停止のボタンも出る', (tester) async {
+    await pumpOverlay(tester, fullscreen: true, onToggleFullscreen: () {});
+    await tester.pump();
+    expect(find.byTooltip('全画面を解除'), findsOneWidget);
+    expect(find.byTooltip('一時停止'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('映像なしの段階は動画を覆う（動画は外さない）', (tester) async {

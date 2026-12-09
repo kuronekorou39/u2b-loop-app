@@ -51,10 +51,10 @@ void main() {
         CrossfadeCurve.defaultCurve);
   });
 
-  test('クロスフェード: 拍の設定が無ければ v1.94 までの秒数設定から移す', () {
-    expect(CrossfadeNotifier().state, 0, reason: 'どちらも無ければオフ');
-    AppBoxes.settings.put(SettingsKeys.crossfadeSeconds, 4);
+  test('クロスフェード: 既定はオン。保存した値があればそれ（オフも）', () {
     expect(CrossfadeNotifier().state, CrossfadeNotifier.migratedBeats);
+    AppBoxes.settings.put(SettingsKeys.crossfadeBeats, 0);
+    expect(CrossfadeNotifier().state, 0, reason: '自分で切った人は切ったまま');
     AppBoxes.settings.put(SettingsKeys.crossfadeBeats, 16);
     expect(CrossfadeNotifier().state, 16, reason: '拍の設定があればそれ');
   });

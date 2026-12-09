@@ -80,8 +80,13 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(DjMixControls), findsOneWidget);
 
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 0, reason: '既定はオフ');
-    expect(find.text('オフ'), findsOneWidget, reason: '長さの値だけ');
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 1,
+        reason: '既定はオン（長さは自動）');
+    // レベルの「オフ」でミックスを切る
+    await tester.tap(find.text('オフ'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
+    expect(find.text('オフ'), findsNWidgets(2), reason: 'レベルの「オフ」と長さの値');
     for (final label in ['つなぎ方', 'ドロップ', 'テンポ', '入れ替え', '演出', '効果音']) {
       expect(enabledOf(tester, label), isFalse, reason: label);
     }
