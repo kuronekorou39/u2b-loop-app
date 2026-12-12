@@ -2232,6 +2232,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waveform => 'Waveforms';
 
   @override
+  String get audioFormatsTitle =>
+      'Audio available for this song (peak bitrate)';
+
+  @override
+  String get audioFormatsLoading => 'Checking…';
+
+  @override
+  String get audioFormatsFailed => 'Could not check';
+
+  @override
+  String get audioFormats256Found => '256 kbps: available';
+
+  @override
+  String get audioFormats256Hidden =>
+      '256 kbps: not visible (it may exist for Premium members only)';
+
+  @override
   String get hqLogEmpty => 'Nothing yet. Play a YouTube song first';
 
   @override

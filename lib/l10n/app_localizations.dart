@@ -3842,6 +3842,36 @@ abstract class AppLocalizations {
   /// **'波形'**
   String get waveform;
 
+  /// No description provided for @audioFormatsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'この曲にある音声（数字は最大値）'**
+  String get audioFormatsTitle;
+
+  /// No description provided for @audioFormatsLoading.
+  ///
+  /// In ja, this message translates to:
+  /// **'調べています…'**
+  String get audioFormatsLoading;
+
+  /// No description provided for @audioFormatsFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'調べられませんでした'**
+  String get audioFormatsFailed;
+
+  /// No description provided for @audioFormats256Found.
+  ///
+  /// In ja, this message translates to:
+  /// **'256kbps: あり'**
+  String get audioFormats256Found;
+
+  /// No description provided for @audioFormats256Hidden.
+  ///
+  /// In ja, this message translates to:
+  /// **'256kbps: 見えない（会員限定で隠れているだけの場合もあり）'**
+  String get audioFormats256Hidden;
+
   /// No description provided for @hqLogEmpty.
   ///
   /// In ja, this message translates to:

@@ -2125,6 +2125,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get waveform => '波形';
 
   @override
+  String get audioFormatsTitle => 'この曲にある音声（数字は最大値）';
+
+  @override
+  String get audioFormatsLoading => '調べています…';
+
+  @override
+  String get audioFormatsFailed => '調べられませんでした';
+
+  @override
+  String get audioFormats256Found => '256kbps: あり';
+
+  @override
+  String get audioFormats256Hidden => '256kbps: 見えない（会員限定で隠れているだけの場合もあり）';
+
+  @override
   String get hqLogEmpty => 'まだ記録がありません。YouTube の曲を再生してから見てください';
 
   @override

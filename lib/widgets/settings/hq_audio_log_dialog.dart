@@ -5,6 +5,7 @@ import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_snack_bar.dart';
 import '../../services/playback/hq_audio.dart';
+import 'audio_formats_section.dart';
 
 /// 高音質の音声（HqAudio）の取得・取り付けの記録を見せる。
 /// 端末では logcat を読めないので、落とせない原因をこれで確かめる。コピーもできる
@@ -24,18 +25,25 @@ class HqAudioLogDialog extends StatelessWidget {
       title: Text(context.l10n.hqLog),
       content: SizedBox(
         width: double.maxFinite,
-        child: ValueListenableBuilder<int>(
-          valueListenable: HqAudio.logVersion,
-          builder: (context, _, _) {
-            final lines = HqAudio.recentLog;
-            if (lines.isEmpty) {
-              return Text(context.l10n.hqLogEmpty,
-                  style: TextStyle(color: AppTheme.muted(context)));
-            }
-            return SingleChildScrollView(
-              child: SelectableText(lines.join('\n'), style: style),
-            );
-          },
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AudioFormatsSection(),
+              ValueListenableBuilder<int>(
+                valueListenable: HqAudio.logVersion,
+                builder: (context, _, _) {
+                  final lines = HqAudio.recentLog;
+                  if (lines.isEmpty) {
+                    return Text(context.l10n.hqLogEmpty,
+                        style: TextStyle(color: AppTheme.muted(context)));
+                  }
+                  return SelectableText(lines.join('\n'), style: style);
+                },
+              ),
+            ],
+          ),
         ),
       ),
       actions: [

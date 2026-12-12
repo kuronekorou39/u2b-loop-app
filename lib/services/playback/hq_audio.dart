@@ -13,6 +13,15 @@ import '../youtube_client_info.dart';
 import '../youtube_http.dart';
 import 'media_cache.dart';
 
+/// YouTube が用意している音声の形式 1 つ
+typedef AudioFormat = ({int tag, String label, int kbps});
+
+extension AudioFormatInfo on AudioFormat {
+  /// Premium 会員向けの 256kbps か（AAC = 141、Opus = 774）。
+  /// [kbps] は瞬間の最大値で、ふつうの Opus でも高めに出るので数字では見分けない
+  bool get isPremiumClass => tag == 141 || tag == 774;
+}
+
 /// YouTube の音声を高音質（音声専用ストリーム）で鳴らすための取得と取り付け。
 ///
 /// YouTube が「映像+音声一体」で配るのは 360p（音声 AAC 約 96kbps）だけで、
@@ -227,6 +236,47 @@ class HqAudio {
       _log('$videoId: 取得失敗 $e');
       return null;
     }
+  }
+
+  /// [videoId] の音声の形式を、ビットレートの高い順に並べて返す（音声は落とさない）。
+  /// ログインしていない状態で見えるものだけ。取れなければ例外
+  static Future<List<AudioFormat>> listFormats(String videoId) async {
+    final yt = newYoutubeExplode();
+    try {
+      Object? lastError;
+      for (final client in [
+        YouTubeClientInfo.visionOs,
+        YoutubeApiClient.androidVr,
+      ]) {
+        try {
+          final m = await yt.videos.streamsClient
+              .getManifest(videoId, ytClients: [client])
+              .timeout(const Duration(seconds: 30));
+          final list = sortFormats([
+            for (final s in m.audioOnly)
+              (
+                tag: s.tag,
+                label: labelOf(s),
+                kbps: s.bitrate.kiloBitsPerSecond.round(),
+              ),
+          ]);
+          if (list.isNotEmpty) return list;
+        } catch (e) {
+          lastError = e;
+        }
+      }
+      throw lastError ?? StateError('no audio formats');
+    } finally {
+      yt.close();
+    }
+  }
+
+  /// 高い順に並べ、同じ形式（吹き替えの音声など）は 1 つにまとめる
+  static List<AudioFormat> sortFormats(Iterable<AudioFormat> formats) {
+    final seen = <int>{};
+    return (formats.toList()..sort((a, b) => b.kbps.compareTo(a.kbps)))
+        .where((f) => seen.add(f.tag))
+        .toList();
   }
 
   static Future<AudioOnlyStreamInfo?> _pickFromClient(
