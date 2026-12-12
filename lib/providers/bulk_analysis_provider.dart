@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/ui/app_snack_bar.dart';
 import '../models/loop_item.dart';
@@ -139,13 +140,16 @@ class BulkAnalysisNotifier extends StateNotifier<BulkAnalysisState?> {
         (done: done, skipped: skipped, failed: failed, cancelled: cancelled);
     state = null;
     final notes = <String>[
-      if (cancelled) '中止',
+      if (cancelled) L10n.current.stopped,
       if (skipped > 0)
-        '$skipped 曲は ${AudioAnalysisService.maxAnalyzableMinutes} 分以上なので省略',
-      if (!cancelled && failed > 0) '$failed 曲は取得できず',
+        L10n.current.analysisSkipped(skipped, AudioAnalysisService.maxAnalyzableMinutes),
+      if (!cancelled && failed > 0) L10n.current.analysisFailed(failed),
     ];
     AppToast.instance.show(AppSnackBar.success(
-      '$done 曲を解析しました${notes.isEmpty ? '' : '（${notes.join('、')}）'}',
+      notes.isEmpty
+          ? L10n.current.analysisDone(done)
+          : L10n.current.withNote(L10n.current.analysisDone(done),
+              notes.join(L10n.current.listSeparator)),
     ));
   }
 }

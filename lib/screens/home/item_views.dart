@@ -375,7 +375,7 @@ class ItemCollectionView extends StatelessWidget {
     if (first == null || !first.hasPoints) return null;
 
     final parts = <String>[];
-    if (first.name != '区間 1' && regions.length > 1) parts.add(first.name);
+    if (!first.isDefaultFirstName && regions.length > 1) parts.add(first.name);
     parts.add(
         'A ${TimeUtils.formatShortMs(first.pointAMs)} - B ${TimeUtils.formatShortMs(first.pointBMs)}');
     if (regions.length > 1) parts.add('他${regions.length - 1}件');

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../core/utils/rate_label.dart';
@@ -86,7 +87,7 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
             MoreTileGrid(tiles: [
               MoreTile(
                 icon: Icons.tune,
-                label: 'AB区間',
+                label: context.l10n.abRegions,
                 onTap: () {
                   Navigator.pop(context);
                   widget.onEditAb();
@@ -94,7 +95,7 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
               ),
               MoreTile(
                 icon: Icons.multitrack_audio,
-                label: 'ミックス',
+                label: context.l10n.settingsMix,
                 value: DjMixControls.crossfadeLabel(crossfade,
                     auto: ref.watch(autoMixProvider)),
                 onTap: () {
@@ -105,7 +106,7 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
               if (widget.onSave != null)
                 MoreTile(
                   icon: Icons.download_outlined,
-                  label: '保存',
+                  label: context.l10n.save,
                   onTap: () {
                     Navigator.pop(context);
                     widget.onSave!();
@@ -118,11 +119,11 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
               ),
               MoreTile(
                 icon: Icons.equalizer,
-                label: '音量正規化',
+                label: context.l10n.volumeNormShort,
                 active: volumeNorm,
                 // 測っていない曲が残っている間は、測ってある曲数を出す（裏で測っている）
                 value: volumeNorm && coverage.measured < coverage.total
-                    ? '${coverage.measured} / ${coverage.total} 曲'
+                    ? context.l10n.songsProgress(coverage.measured, coverage.total)
                     : null,
                 onTap: widget.onToggleVolumeNorm,
               ),
@@ -130,7 +131,7 @@ class _PlayerMoreSheetState extends ConsumerState<PlayerMoreSheet> {
                 icon: _hideVideo
                     ? Icons.videocam_off_outlined
                     : Icons.videocam_outlined,
-                label: '動画',
+                label: context.l10n.video,
                 active: !_hideVideo,
                 onTap: () {
                   setState(() => _hideVideo = !_hideVideo);
@@ -161,7 +162,7 @@ class SpeedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PickerTile<double>(
         icon: Icons.speed,
-        label: '速度',
+        label: context.l10n.speed,
         values: PlayerMoreSheet.speeds,
         selected: PlayerMoreSheet.speeds
                 .where((s) => sameRate(s, rate))
@@ -197,7 +198,7 @@ class _VolumeSliderRowState extends ConsumerState<VolumeSliderRow> {
         children: [
           IconButton(
             icon: Icon(volume > 0 ? Icons.volume_up : Icons.volume_off),
-            tooltip: volume > 0 ? 'ミュート' : 'ミュート解除',
+            tooltip: volume > 0 ? context.l10n.mute : context.l10n.unmute,
             onPressed: hasSource
                 ? () {
                     double next;

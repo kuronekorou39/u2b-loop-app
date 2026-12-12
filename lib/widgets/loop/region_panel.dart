@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/loop/region_range.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
@@ -66,7 +67,7 @@ class RegionPanel extends StatelessWidget {
   final VoidCallback? onToggleChain;
 
   static String timeText(LoopRegion r) {
-    if (r.pointAMs == null && r.pointBMs == null) return '未設定';
+    if (r.pointAMs == null && r.pointBMs == null) return L10n.current.notSet;
     final a = TimeUtils.formatShortMs(r.pointAMs);
     final b = TimeUtils.formatShortMs(r.pointBMs);
     if (r.pointAMs == null || r.pointBMs == null) return '$a - $b';
@@ -93,14 +94,14 @@ class RegionPanel extends StatelessWidget {
                 onClose != null ? AppSpacing.sm : AppSpacing.lg, AppSpacing.sm),
             child: Row(
               children: [
-                Text('AB 区間', style: textTheme.titleSmall),
+                Text(context.l10n.abRegionsTitle, style: textTheme.titleSmall),
                 const SizedBox(width: AppSpacing.md),
-                Text('${regions.length} 件', style: textTheme.labelSmall),
+                Text(context.l10n.itemsCount(regions.length), style: textTheme.labelSmall),
                 const Spacer(),
                 GlassPill(
                   onTap: onToggleChain,
                   active: chainOn,
-                  tooltip: '区間を順に連続再生',
+                  tooltip: context.l10n.chainRegions,
                   padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md + 2, vertical: 6),
                   child: Row(
@@ -114,7 +115,7 @@ class RegionPanel extends StatelessWidget {
                                   ? AppTheme.accentGreen
                                   : null),
                       const SizedBox(width: AppSpacing.xs),
-                      Text('連続',
+                      Text(context.l10n.chainShort,
                           style: textTheme.labelMedium?.copyWith(
                               color: onToggleChain == null
                                   ? dim
@@ -130,7 +131,7 @@ class RegionPanel extends StatelessWidget {
                     onTap: onAdd != null && onAddMenu != null
                         ? () => onAddMenu!(pill)
                         : onAdd,
-                    tooltip: onAdd != null ? '区間を追加' : '区間は上限です',
+                    tooltip: onAdd != null ? context.l10n.regionAdd : context.l10n.regionLimit,
                     padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md + 2, vertical: 6),
                     child: Row(
@@ -140,7 +141,7 @@ class RegionPanel extends StatelessWidget {
                             size: AppIconSizes.s,
                             color: onAdd != null ? AppTheme.accentGreen : dim),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(onAdd != null ? '追加' : '上限',
+                        Text(onAdd != null ? context.l10n.add : context.l10n.limit,
                             style: textTheme.labelMedium?.copyWith(
                                 color: onAdd != null ? null : dim)),
                       ],
@@ -151,7 +152,7 @@ class RegionPanel extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.keyboard_arrow_down),
                     onPressed: onClose,
-                    tooltip: '一覧を閉じる',
+                    tooltip: context.l10n.listClose,
                   ),
               ],
             ),
@@ -164,7 +165,7 @@ class RegionPanel extends StatelessWidget {
               itemBuilder: (_, index) {
                 if (showAll && index == 0) {
                   return _RegionRow(
-                    name: '全体',
+                    name: context.l10n.wholeSong,
                     time: '',
                     isCurrent: selectedIndex == -1,
                     icon: Icons.all_inclusive,
@@ -286,7 +287,7 @@ class _RegionRow extends StatelessWidget {
               IconButton(
                 icon: Icon(Icons.more_vert, size: AppIconSizes.sm, color: dim),
                 onPressed: onMenu,
-                tooltip: 'リネーム・削除',
+                tooltip: context.l10n.renameDelete,
                 visualDensity: VisualDensity.compact,
               )
             else

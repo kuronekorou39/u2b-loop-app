@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/loop_item.dart';
 import '../item_thumbnail.dart';
@@ -104,7 +105,7 @@ class PlayerErrorView extends StatelessWidget {
               const Icon(Icons.error_outline,
                   size: AppIconSizes.xl, color: Colors.orange),
               const SizedBox(height: AppSpacing.md),
-              Text('読み込み失敗',
+              Text(context.l10n.loadFailed,
                   style: textTheme.titleMedium!.copyWith(color: Colors.white)),
               const SizedBox(height: AppSpacing.sm),
               Text(
@@ -118,7 +119,7 @@ class PlayerErrorView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(
-                    '連続でエラーが発生したため停止しました',
+                    context.l10n.stoppedByErrors,
                     style: textTheme.bodySmall!.copyWith(color: Colors.white70),
                     textAlign: TextAlign.center,
                   ),
@@ -132,13 +133,13 @@ class PlayerErrorView extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh, size: AppIconSizes.sm),
-                    label: const Text('再試行'),
+                    label: Text(context.l10n.retry),
                   ),
                   if (onSkip != null)
                     OutlinedButton.icon(
                       onPressed: onSkip,
                       icon: const Icon(Icons.skip_next, size: AppIconSizes.sm),
-                      label: const Text('次の曲へスキップ'),
+                      label: Text(context.l10n.skipToNext),
                     ),
                 ],
               ),

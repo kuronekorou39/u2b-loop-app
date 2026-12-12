@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../providers/loop_provider.dart';
@@ -109,7 +110,7 @@ class PlayerControls extends ConsumerWidget {
           IconButton(
             // 前の曲（skip_previous）と見分けられるように、単体再生の「先頭へ」と同じ形
             icon: const Icon(Icons.first_page_rounded),
-            tooltip: 'A / 先頭へ',
+            tooltip: context.l10n.toAOrStart,
             iconSize: 22,
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints(),

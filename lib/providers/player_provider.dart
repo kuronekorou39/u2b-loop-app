@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import '../core/l10n.dart';
 import '../core/audio/loudness.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -392,12 +393,13 @@ class VerseRangeNotifier extends StateNotifier<VerseRange> {
   }
 
   /// 表示用（「50秒〜3分」）
-  static String label(VerseRange r) => '${secLabel(r.startSec)}〜${secLabel(r.endSec)}';
+  static String label(VerseRange r) => 
+      L10n.current.range(secLabel(r.startSec), secLabel(r.endSec));
 
   static String secLabel(int sec) {
     final m = sec ~/ 60, s = sec % 60;
-    if (m == 0) return '$s秒';
-    return s == 0 ? '$m分' : '$m分$s秒';
+    if (m == 0) return L10n.current.secShort(s);
+    return s == 0 ? L10n.current.minShort(m) : L10n.current.minSecShort(m, s);
   }
 }
 
@@ -440,9 +442,9 @@ class SfxLevelNotifier extends PersistedSetting<int> {
   static const defaultDb = -6;
 
   static String label(int db) => switch (db) {
-        <= -12 => '控えめ',
-        < 0 => 'ふつう',
-        _ => '大きめ',
+        <= -12 => L10n.current.sfxLow,
+        < 0 => L10n.current.sfxNormal,
+        _ => L10n.current.sfxHigh,
       };
 
   /// 「曲より 6dB 小さい」のような説明

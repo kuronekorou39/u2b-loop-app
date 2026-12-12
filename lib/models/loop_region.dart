@@ -11,6 +11,9 @@ class LoopRegion {
     this.pointBMs,
   });
 
+  /// 付けたままの「区間 1」か。曲名の横などに出さない。保存は作ったときの言語なので両方見る
+  bool get isDefaultFirstName => name == '区間 1' || name == 'Section 1';
+
   bool get hasA => pointAMs != null;
   bool get hasB => pointBMs != null;
   bool get hasPoints => hasA || hasB;

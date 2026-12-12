@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../core/l10n.dart';
 import '../core/app_navigation.dart';
 import '../core/audio/energy_profile.dart';
 import '../core/audio/loudness.dart';
@@ -1090,18 +1091,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       actions: [
         SheetAction(
           icon: Icons.add,
-          label: '今の位置から追加',
+          label: context.l10n.regionAddHere,
           onTap: _addRegion,
         ),
         if (_currentItem.isYouTube && _currentItem.videoId != null)
           SheetAction(
             icon: Icons.format_list_numbered,
-            label: 'チャプターを取り込む',
+            label: context.l10n.chaptersImport,
             onTap: _importChapters,
           ),
         SheetAction(
           icon: Icons.view_week_outlined,
-          label: '曲全体を小節で分ける',
+          label: context.l10n.splitWholeByBars,
           onTap: _showSongBarSplitMenu,
         ),
       ],
@@ -1116,7 +1117,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final b = duration - (item.trailingSilenceMs ?? 0);
     if (duration <= 0 || b <= a) return null;
     return LoopRegion(
-        id: IdGenerator.next(), name: '全体', pointAMs: a, pointBMs: b);
+        id: IdGenerator.next(), name: context.l10n.wholeSong, pointAMs: a, pointBMs: b);
   }
 
   /// 曲全体を小節で分けて区間に足す、の選択肢（拍子 × 小節数）。
@@ -1126,18 +1127,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final tempo = whole == null ? null : _tempoForRegion(whole);
     if (whole == null || tempo == null) {
       AppToast.instance.show(AppSnackBar.info(title == null
-          ? 'テンポが分からないので小節では分けられません'
-          : '$title。テンポも分からないので、区間は手で作ってください'));
+          ? context.l10n.splitNoTempo
+          : context.l10n.splitNoTempoManual(title)));
       return;
     }
     AppSheets.actions(
       context,
-      title: '${title ?? '曲全体'}。小節で分ける（BPM ${tempo.bpm.round()}）',
+      title: context.l10n.splitByBarsTitled(title ?? context.l10n.wholeSong, tempo.bpm.round()),
       actions: [
         for (final meter in RegionSplitter.meters)
           for (final bars in RegionSplitter.barCounts)
             SheetAction(
-              label: '$meter 拍子 · $bars 小節ずつ',
+              label: context.l10n.splitMeterBars(meter, bars),
               onTap: () => _addSongBars(whole, meter, bars),
             ),
       ],
@@ -1154,7 +1155,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         beatsPerBar: beatsPerBar,
         barsPerChunk: bars);
     if (parts.isEmpty) {
-      AppToast.instance.show(AppSnackBar.info('曲が短くて分けられません'));
+      AppToast.instance.show(AppSnackBar.info(context.l10n.splitSongTooShort));
       return;
     }
     _stopPractice();
@@ -1164,10 +1165,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     setState(() {});
     await _saveRegions();
     AppToast.instance.show(added == 0
-        ? AppSnackBar.info('同じ区間がもうあります')
+        ? AppSnackBar.info(L10n.current.regionsAlreadyExist)
         : AppSnackBar.success(added < parts.length
-            ? '$added 個の区間を追加しました（上限です。小節数を増やすと全部入ります）'
-            : '$added 個の区間を追加しました'));
+            ? L10n.current.regionsAddedLimitBars(added)
+            : L10n.current.regionsAdded(added)));
   }
 
   /// 動画の説明文のチャプターを区間として足す（同じ A・B の区間がもうあれば足さない）
@@ -1175,14 +1176,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final item = _currentItem;
     final videoId = item.videoId;
     if (_isPlaylist || videoId == null) return;
-    AppToast.instance.show(AppSnackBar.progress('チャプターを調べています'));
+    AppToast.instance.show(AppSnackBar.progress(context.l10n.chaptersChecking));
     final description = await YouTubeService().getDescription(videoId);
     if (!mounted || _currentItem.id != item.id) {
       AppToast.instance.hide();
       return;
     }
     if (description == null) {
-      AppToast.instance.show(AppSnackBar.error('動画の情報を取れませんでした'));
+      AppToast.instance.show(AppSnackBar.error(context.l10n.videoInfoFailed));
       return;
     }
     final chapters = ChapterParser.parse(description,
@@ -1190,7 +1191,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (chapters.isEmpty) {
       // チャプターが無い動画: 代わりに小節で分ける選択肢を出す
       AppToast.instance.hide();
-      _showSongBarSplitMenu(title: 'チャプターがありません');
+      _showSongBarSplitMenu(title: context.l10n.chaptersNone);
       return;
     }
     _stopPractice();
@@ -1208,16 +1209,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     setState(() {});
     await _saveRegions();
     AppToast.instance.show(added == 0
-        ? AppSnackBar.info('チャプターはもう取り込んであります')
+        ? AppSnackBar.info(L10n.current.chaptersAlready)
         : AppSnackBar.success(editor.canAdd
-            ? '$added 件の区間を追加しました'
-            : '$added 件の区間を追加しました（上限です）'));
+            ? L10n.current.chapterRegionsAdded(added)
+            : L10n.current.chapterRegionsAddedLimit(added)));
   }
 
   /// 区間を同じ長さに割って置き換える
   void _splitRegion(int index, int count) => _replaceWithParts(
       index, (region) => RegionSplitter.equal(region, count),
-      emptyMessage: 'この区間は短すぎて分けられません');
+      emptyMessage: context.l10n.regionTooShort);
 
   /// [index] の区間の頭で効くテンポ（1 拍の長さと、拍の格子の最初の拍）。分からなければ null。
   /// 格子が信用できない曲は拍の位置を使わず、長さだけ使う
@@ -1244,7 +1245,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             beatOffsetMs: tempo.offsetMs,
             beatsPerBar: beatsPerBar,
             barsPerChunk: bars);
-      }, emptyMessage: 'この区間は短くて、これ以上分けられません');
+      }, emptyMessage: context.l10n.regionTooShortMore);
 
   void _replaceWithParts(
     int index,
@@ -1262,7 +1263,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     _stopPractice();
     if (!editor.replace(index, parts)) {
       AppToast.instance.show(AppSnackBar.info(
-          '区間が ${parts.length} 個になり、上限を超えます。小節数を増やしてください'));
+          context.l10n.splitOverLimit(parts.length)));
       return;
     }
     _awaitingNewRegionB = false;
@@ -1271,7 +1272,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (index == editor.selected) _loadRegion(parts.first);
     _saveRegions();
     AppToast.instance
-        .show(AppSnackBar.success('${parts.length} 個の区間に分けました'));
+        .show(AppSnackBar.success(context.l10n.splitDone(parts.length)));
   }
 
   /// 「小節で分ける」の選択肢（拍子 × 小節数）。テンポが分からない曲は理由を出す
@@ -1281,18 +1282,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final tempo = _tempoForRegion(regions[index]);
     if (tempo == null) {
       AppToast.instance.show(
-          AppSnackBar.info('テンポが分からないので小節では分けられません。「等分」を使ってください'));
+          AppSnackBar.info(context.l10n.splitNoTempoUseEqual));
       return;
     }
     AppSheets.actions(
       context,
       anchor: anchor,
-      title: '小節で分ける（BPM ${tempo.bpm.round()}）',
+      title: context.l10n.splitByBarsBpm(tempo.bpm.round()),
       actions: [
         for (final meter in RegionSplitter.meters)
           for (final bars in RegionSplitter.barCounts)
             SheetAction(
-              label: '$meter 拍子 · $bars 小節ずつ',
+              label: context.l10n.splitMeterBars(meter, bars),
               onTap: () => _splitRegionByBars(index, meter, bars),
             ),
       ],
@@ -1313,7 +1314,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final regions = _currentItem.effectiveRegions;
     if (index < 0 || index >= regions.length) return;
     final ok = await AppDialogs.confirmDelete(context,
-        message: '区間「${regions[index].name}」を削除しますか？');
+        message: context.l10n.regionDeleteConfirm(regions[index].name));
     if (!ok || !mounted) return;
     _stopPractice();
     final editor = _regionEditor;
@@ -1334,9 +1335,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   Future<String?> _showRegionNameDialog(String initial) =>
       AppDialogs.prompt(context,
-          title: '区間名',
+          title: context.l10n.regionName,
           initialValue: initial,
-          hintText: '区間名を入力',
+          hintText: context.l10n.regionNameHint,
           maxLength: AppLimits.regionNameMaxLength);
 
   /// 区間の行の ⋮・長押しから。行の脇（[anchor]）に出す
@@ -1350,21 +1351,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       actions: [
         SheetAction(
           icon: Icons.edit,
-          label: '名前を変更',
+          label: context.l10n.rename,
           onTap: () => _renameRegion(index),
         ),
         if (RegionSequence.isPlayable(regions[index]))
           SheetAction(
             icon: Icons.splitscreen_outlined,
-            label: '等分',
+            label: context.l10n.splitEqually,
             onTap: () => AppSheets.actions(
               context,
               anchor: anchor,
-              title: '「${regions[index].name}」を等分',
+              title: context.l10n.splitEquallyOf(regions[index].name),
               actions: [
                 for (final n in RegionSplitter.counts)
                   SheetAction(
-                    label: '$n つに分ける',
+                    label: context.l10n.splitIntoN(n),
                     onTap: () => _splitRegion(index, n),
                   ),
               ],
@@ -1373,17 +1374,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         if (RegionSequence.isPlayable(regions[index]))
           SheetAction(
             icon: Icons.view_week_outlined,
-            label: '小節で分ける',
+            label: context.l10n.splitByBars,
             onTap: () => _showBarSplitMenu(index, anchor),
           ),
         SheetAction(
           icon: Icons.clear,
-          label: 'A・B をクリア',
+          label: context.l10n.clearAb,
           onTap: () => _clearRegionPoints(index),
         ),
         SheetAction(
           icon: Icons.delete_outline,
-          label: '削除',
+          label: context.l10n.delete,
           destructive: true,
           onTap: () => _deleteRegion(index),
         ),
@@ -1396,9 +1397,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final regions = _currentItem.effectiveRegions;
     if (index < 0 || index >= regions.length) return;
     final ok = await AppDialogs.confirm(context,
-        title: 'A・B をクリア',
-        message: '「${regions[index].name}」の A・B を未設定に戻しますか？',
-        confirmLabel: 'クリア',
+        title: context.l10n.clearAb,
+        message: context.l10n.clearAbConfirm(regions[index].name),
+        confirmLabel: context.l10n.clear,
         destructive: true);
     if (!ok || !mounted) return;
     _stopPractice();
@@ -1434,7 +1435,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     }
     if (mounted) {
       AppToast.instance.show(
-        AppSnackBar.info('PiPに入れませんでした'),
+        AppSnackBar.info(context.l10n.pipFailed),
       );
     }
   }
@@ -1463,8 +1464,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (!_isPlaylist) _syncRegionFromLoop();
     final regions = _isPlaylist ? const <LoopRegion>[] : item.effectiveRegions;
     final joinedText = RegionSequence.canJoin(regions)
-        ? '${RegionSequence.ranges(regions).length} 区間をつなぐ'
-            '（${TimeUtils.formatShort(Duration(milliseconds: RegionSequence.totalMs(regions)))}）'
+        ? '${context.l10n.joinRegions(RegionSequence.ranges(regions).length)}'
+            ' (${TimeUtils.formatShort(Duration(milliseconds: RegionSequence.totalMs(regions)))})'
         : null;
     final choice = await SaveFlow.showSheet(context,
         title: item.title,
@@ -1559,18 +1560,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         if (!isCurrent)
           SheetAction(
             icon: Icons.play_arrow,
-            label: 'この曲にスキップ',
+            label: context.l10n.skipToSong,
             onTap: () => _transport.selectTrack(trackIndex),
           ),
         SheetAction(
           icon: Icons.label_outline,
-          label: 'タグを編集',
+          label: context.l10n.editTags,
           onTap: () => ItemTagSheet.show(context, ref, track.item),
         ),
         if (widget.playlistId != null)
           SheetAction(
             icon: Icons.playlist_remove,
-            label: 'プレイリストから削除',
+            label: context.l10n.removeFromPlaylist,
             destructive: true,
             onTap: () => _removeTrackFromPlaylist(trackIndex, track),
           ),
@@ -1581,7 +1582,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   void _removeTrackFromPlaylist(int trackIndex, PlaylistTrack track) async {
     // プレイリスト詳細のスワイプ削除と同じく確認してから
     final ok = await AppDialogs.confirmDelete(context,
-        message: '「${track.item.title}」をプレイリストから削除しますか？');
+        message: context.l10n.removeFromPlaylistConfirm(track.item.title));
     if (!ok || !mounted) return;
     final isCurrent =
         ref.read(playlistPlayerProvider).currentTrackIndex == trackIndex;
@@ -1611,7 +1612,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
     if (mounted) {
       AppToast.instance.show(
-        AppSnackBar.success('「${track.item.title}」を削除しました'),
+        AppSnackBar.success(context.l10n.removedTitle(track.item.title)),
       );
     }
   }
@@ -1966,7 +1967,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             icon: const Icon(Icons.picture_in_picture_alt,
                 size: AppIconSizes.ml),
             onPressed: _enterPiP,
-            tooltip: 'ピクチャーインピクチャー',
+            tooltip: context.l10n.pip,
           ),
       ];
 
@@ -1980,7 +1981,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   Widget _buildWideEditPanel(Widget controls, {String? subtitle}) {
     return AbEditPanel(
       key: const ValueKey('abEditPanel'),
-      title: 'AB 区間を編集',
+      title: context.l10n.editAb,
       subtitle: subtitle,
       child: controls,
     );
@@ -2177,9 +2178,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     ];
     final String regionText;
     if (activeRegion == null) {
-      regionText = '全体';
+      regionText = context.l10n.wholeSong;
     } else if (_editMode) {
-      regionText = '${activeRegion.name}（編集中）';
+      regionText = context.l10n.regionEditing(activeRegion.name);
     } else {
       final playable = RegionSequence.playableIndexes(regions);
       final order = loop.chainRegions
@@ -2199,7 +2200,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         size: AppIconSizes.s,
         color: AppTheme.accentGreen,
       ),
-      label: loop.chainRegions ? '連続' : '区間',
+      label: loop.chainRegions ? context.l10n.chainShort : context.l10n.regionShort,
       text: regionText,
       onTap: openList,
     );
@@ -2335,7 +2336,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (!mounted) return;
     if (_editMode) setState(() => _editMode = false);
     if (!practice.start(_currentItem.id)) {
-      AppToast.instance.show(AppSnackBar.info('A・B のそろった区間がありません'));
+      AppToast.instance.show(AppSnackBar.info(context.l10n.noPlayableRegion));
     }
   }
 
@@ -2506,8 +2507,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         ref.read(playlistPlayerProvider).currentTrack?.item.id == id;
     if (stillCurrent) _transport.startFadeOutMonitor(b);
     AppToast.instance.show(AppSnackBar.action(
-      'この曲の1番として覚えました',
-      label: '取り消し',
+      context.l10n.verseSaved,
+      label: context.l10n.undo,
       onPressed: () async {
         await items.saveFirstVerse(id, aMs: prevA, bMs: prevB);
         if (!mounted) return;
@@ -2524,7 +2525,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (track == null) return;
     if (track.hasRegion) {
       AppToast.instance.show(
-          AppSnackBar.info('区間を選んだ曲は、その区間を流します（1番は使いません）'));
+          AppSnackBar.info(context.l10n.verseNotUsedWithRegion));
       return;
     }
     final player = ref.read(playerProvider);
@@ -2559,7 +2560,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           _toggleFirstVerseMode();
         }
         AppToast.instance
-            .show(AppSnackBar.success('この曲の1番として覚えました'));
+            .show(AppSnackBar.success(context.l10n.verseSaved));
       case FirstVerseReset():
         await _resetFirstVerse();
       case null:
@@ -2578,7 +2579,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     await ref.read(loopItemsProvider.notifier).saveVerseEnding(item.id, ending);
     if (ending.effect == null || await TailRenderer.sourceFor(item) != null) return;
     AppToast.instance.show(
-        AppSnackBar.info('この曲は音声が端末に無いので、今は重ねてつなぎます'));
+        AppSnackBar.info(L10n.current.verseNoLocalAudio));
   }
 
   /// この曲の 1 番を自動（波形から探す）に戻す
@@ -2595,7 +2596,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     }
     _applyFirstVerseCut(track);
     AppToast.instance
-        .show(AppSnackBar.success('1番を自動に戻しました'));
+        .show(AppSnackBar.success(context.l10n.verseAutoRestored));
   }
 
   /// 現在のAB区間をLoopItemのリージョンとして保存
@@ -2604,7 +2605,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (track == null) return;
 
     final item = track.item;
-    final name = await _showRegionNameDialog('1番');
+    final name = await _showRegionNameDialog(context.l10n.firstVerse);
     if (name == null) return;
 
     final region = LoopRegion(
@@ -2622,16 +2623,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final replace = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('区間を登録しました'),
-        content: Text('「$name」を登録しました。\nこのプレイリストの現在のトラックを、登録した区間に切り替えますか？'),
+        title: Text(context.l10n.regionSaved),
+        content: Text(context.l10n.regionSavedSwitch(name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('登録のみ'),
+            child: Text(context.l10n.saveOnly),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('切り替える'),
+            child: Text(context.l10n.switchTo),
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/ui/app_snack_bar.dart';
 import '../models/loop_item.dart';
@@ -148,7 +149,10 @@ class LoudnessScanNotifier extends StateNotifier<LoudnessScanState?> {
     state = null;
     if (stopped || measured + failed == 0) return;
     AppToast.instance.show(AppSnackBar.success(
-      '$measured 曲の音量を測りました${failed > 0 ? '（$failed 曲は測れず）' : ''}',
+      failed > 0
+          ? L10n.current.withNote(L10n.current.loudnessDone(measured),
+              L10n.current.loudnessFailed(failed))
+          : L10n.current.loudnessDone(measured),
     ));
   }
 }

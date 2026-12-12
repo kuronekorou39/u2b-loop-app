@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../providers/loop_provider.dart';
@@ -50,8 +51,8 @@ class _SingleMoreSheetState extends ConsumerState<SingleMoreSheet> {
     final device = ref.watch(audioDeviceProvider);
     final (deviceIcon, deviceLabel) = switch (device) {
       'bluetooth' => (Icons.bluetooth_audio, 'Bluetooth'),
-      'headphones' => (Icons.headphones, 'ヘッドホン'),
-      _ => (Icons.speaker, 'スピーカー'),
+      'headphones' => (Icons.headphones, context.l10n.headphones),
+      _ => (Icons.speaker, context.l10n.speaker),
     };
     final gapColor = loop.enabled ? null : AppTheme.muted(context);
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
@@ -75,7 +76,7 @@ class _SingleMoreSheetState extends ConsumerState<SingleMoreSheet> {
                         size: AppIconSizes.lg, color: gapColor),
                   ),
                   const SizedBox(width: AppSpacing.md),
-                  Text('ループの間',
+                  Text(context.l10n.loopGap,
                       style: textTheme.bodyMedium?.copyWith(color: gapColor)),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -94,7 +95,7 @@ class _SingleMoreSheetState extends ConsumerState<SingleMoreSheet> {
               if (widget.onExport case final export?)
                 MoreTile(
                   icon: Icons.file_download_outlined,
-                  label: loop.hasBothPoints ? '区間を書き出し' : '全体を書き出し',
+                  label: loop.hasBothPoints ? context.l10n.exportRegion : context.l10n.exportWhole,
                   enabled: hasSource,
                   onTap: () {
                     Navigator.pop(context);
@@ -105,7 +106,7 @@ class _SingleMoreSheetState extends ConsumerState<SingleMoreSheet> {
                 icon: _hideVideo
                     ? Icons.videocam_off_outlined
                     : Icons.videocam_outlined,
-                label: '動画',
+                label: context.l10n.video,
                 active: !_hideVideo,
                 onTap: () {
                   setState(() => _hideVideo = !_hideVideo);
@@ -114,7 +115,7 @@ class _SingleMoreSheetState extends ConsumerState<SingleMoreSheet> {
               ),
               MoreTile(
                 icon: Icons.school_outlined,
-                label: '練習',
+                label: context.l10n.practice,
                 active: widget.practicing,
                 enabled: widget.onTogglePractice != null,
                 onTap: () {
@@ -122,7 +123,7 @@ class _SingleMoreSheetState extends ConsumerState<SingleMoreSheet> {
                   widget.onTogglePractice?.call();
                 },
               ),
-              MoreTile(icon: deviceIcon, label: '出力', value: deviceLabel),
+              MoreTile(icon: deviceIcon, label: context.l10n.audioOutput, value: deviceLabel),
             ]),
           ],
         ),

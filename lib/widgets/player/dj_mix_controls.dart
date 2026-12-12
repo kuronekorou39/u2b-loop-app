@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/audio/band_swap.dart';
 import '../../core/audio/crossfade_curve.dart';
 import '../../core/audio/dj_level.dart';
@@ -53,12 +54,12 @@ class DjMixControls extends StatelessWidget {
   /// 長いもの（32 拍から）は小節で数える（8 小節・16 小節・32 小節）
   /// [auto] はおまかせ中。32 拍以下の長さは曲の組ごとに自動で決まるので「自動」と出す
   static String crossfadeLabel(int beats, {bool auto = false}) => beats == 0
-      ? 'オフ'
+      ? L10n.current.off
       : auto && beats <= TransitionPlanner.stretchBaseBeats
-      ? '自動'
+      ? L10n.current.auto
       : beats >= 32
-      ? '${beats ~/ 4}小節'
-      : '$beats拍';
+      ? L10n.current.barsCount(beats ~/ 4)
+      : L10n.current.beatsCount(beats);
 
   /// つまみの段。おまかせ中は オフ / 自動 / 16小節 / 32小節（伸ばす長さだけ選べる）
   static List<int> crossfadeSteps({required bool auto}) => auto
@@ -93,7 +94,7 @@ class DjMixControls extends StatelessWidget {
   }
 
   /// 段階の表示（どれとも一致しなければ「カスタム」）
-  static String levelLabel(DjLevel? level) => level?.label ?? 'カスタム';
+  static String levelLabel(DjLevel? level) => level?.label ?? L10n.current.custom;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +160,7 @@ class _MainControls extends ConsumerWidget {
     // 2 曲の解析結果（テンポ・ビートの安定・ドロップ・音量の流れ）からレシピを選ぶ
     final autoToggle = _WideToggle(
       icon: Icons.auto_mode,
-      label: 'おまかせ',
+      label: context.l10n.autoMix,
       value: auto,
       enabled: on,
       onChanged: (v) => ref.read(autoMixProvider.notifier).value = v,
@@ -167,9 +168,9 @@ class _MainControls extends ConsumerWidget {
     // 1番モードで「1 番の終わり」を自動で探す範囲。曲ごとの手直しは再生画面の「1番」の長押し
     final verseButton = _WideButton(
       icon: Icons.looks_one_outlined,
-      label: '1番',
+      label: context.l10n.firstVerse,
       value: VerseRangeNotifier.label(ref.watch(verseSearchRangeProvider)),
-      tooltip: '1番を探す範囲',
+      tooltip: context.l10n.verseSearchRange,
       inline: wide,
       onTap: () => VerseRangeDialog.show(context),
     );
@@ -181,7 +182,7 @@ class _MainControls extends ConsumerWidget {
         Row(
           children: [
             Tooltip(
-              message: 'クロスフェード',
+              message: context.l10n.crossfade,
               child: Icon(
                 Icons.multitrack_audio,
                 size: AppIconSizes.lg,
@@ -214,10 +215,10 @@ class _MainControls extends ConsumerWidget {
         ),
         if (wide) ..._flexGap() else const SizedBox(height: AppSpacing.md),
         // 控えめ・普通・ガチ。選ぶと下の個々の設定がまとめて変わる（変えるとどれも選ばれない）
-        const Row(
+        Row(
           children: [
             Tooltip(
-              message: 'つなぎ方のレベル',
+              message: context.l10n.mixLevel,
               child: Icon(Icons.tune, size: AppIconSizes.lg),
             ),
             SizedBox(width: AppSpacing.lg),
@@ -475,13 +476,13 @@ class _IconGroups extends ConsumerWidget {
 
     final groups = <(String, List<_Cell>)>[
       (
-        'つなぎ',
+        context.l10n.mixGroupTransition,
         [
           // 対称な等パワーだけだと中間がぼやけるので、DJ らしい非対称やカットも選べる
           picker<CrossfadeCurve>(
             Icons.show_chart,
-            'つなぎ方',
-            'つなぎ方',
+            context.l10n.mixCurve,
+            context.l10n.mixCurve,
             values: CrossfadeCurve.values,
             selected: curve,
             labelOf: (c) => c.label,
@@ -494,8 +495,8 @@ class _IconGroups extends ConsumerWidget {
           // 波形から求めたドロップが切り替わりに来るよう次曲の開始位置をずらす
           toggle(
             Icons.trending_up,
-            'ドロップ',
-            'ドロップに合わせる',
+            context.l10n.mixDrop,
+            context.l10n.mixDropAlign,
             mixPointAlignProvider,
             enabled: on,
             set: (v) => ref.read(mixPointAlignProvider.notifier).value = v,
@@ -503,8 +504,8 @@ class _IconGroups extends ConsumerWidget {
           // 次曲の静かなイントロを飛ばす・前曲の静かで長いアウトロを待たない
           toggle(
             Icons.login,
-            '出入り口',
-            '出入り口を選ぶ',
+            context.l10n.mixEntry,
+            context.l10n.mixEntryPick,
             smartEntryProvider,
             enabled: on,
             set: (v) => ref.read(smartEntryProvider.notifier).value = v,
@@ -512,8 +513,8 @@ class _IconGroups extends ConsumerWidget {
           // 次曲の速度を ±8% まで寄せ、交差後に元へ戻す
           toggle(
             Icons.speed,
-            'テンポ',
-            'テンポ合わせ',
+            context.l10n.tempo,
+            context.l10n.tempoMatch,
             tempoMatchProvider,
             enabled: on,
             set: (v) {
@@ -524,8 +525,8 @@ class _IconGroups extends ConsumerWidget {
           // 重ね始めの拍の頭を揃え、交差中は速度を微調整して合わせ続ける
           toggle(
             Icons.align_horizontal_center,
-            '拍合わせ',
-            '拍合わせ',
+            context.l10n.beatMatchShort,
+            context.l10n.beatMatch,
             beatMatchProvider,
             enabled: on,
             set: (v) {
@@ -536,8 +537,8 @@ class _IconGroups extends ConsumerWidget {
           // 低音の衝突（混ざる部分がぼやける主因）を避ける。3 帯域は高音 → 中音 → 低音の順
           picker<BandSwap>(
             Icons.graphic_eq,
-            '入れ替え',
-            '帯域の入れ替え',
+            context.l10n.mixSwap,
+            context.l10n.mixBandSwap,
             values: BandSwap.values,
             selected: ref.watch(bandSwapProvider),
             labelOf: (b) => b.label,
@@ -550,12 +551,12 @@ class _IconGroups extends ConsumerWidget {
         ],
       ),
       (
-        '演出・効果音',
+        context.l10n.mixGroupEffects,
         [
           picker<TransitionEffect>(
             Icons.auto_awesome,
-            '演出',
-            '切り替えの演出',
+            context.l10n.mixEffect,
+            context.l10n.mixEffectFull,
             values: TransitionEffect.values,
             selected: effect,
             labelOf: (e) => e.label,
@@ -568,8 +569,8 @@ class _IconGroups extends ConsumerWidget {
           ),
           picker<int>(
             Icons.campaign,
-            '効果音',
-            '効果音の音量',
+            context.l10n.sfx,
+            context.l10n.sfxVolume,
             values: SfxLevelNotifier.options,
             selected: ref.watch(sfxLevelProvider),
             labelOf: SfxLevelNotifier.label,
@@ -579,8 +580,8 @@ class _IconGroups extends ConsumerWidget {
           // 効果音が拍より遅れて / 早く聞こえるときに 10ms 刻みで詰める（ボタンの下に −/+）
           _Cell(
             icon: Icons.timer_outlined,
-            label: 'タイミング',
-            tooltip: '効果音のタイミング',
+            label: context.l10n.timing,
+            tooltip: context.l10n.sfxTiming,
             value: SfxOffsetNotifier.label(ref.watch(sfxOffsetMsProvider)),
             enabled: on,
             onTap: (ctx) => showMenu<void>(
@@ -592,13 +593,13 @@ class _IconGroups extends ConsumerWidget {
         ],
       ),
       (
-        '表示',
+        context.l10n.settingsGroupDisplay,
         [
           // 重ね表示に拍の線（1 拍目は濃く）と拍のずれ
           toggle(
             Icons.view_week_outlined,
-            '拍の線',
-            '拍の線を表示',
+            context.l10n.beatLines,
+            context.l10n.beatLinesShow,
             showBeatLinesProvider,
             enabled: true,
             set: (v) => ref.read(showBeatLinesProvider.notifier).value = v,
@@ -606,8 +607,8 @@ class _IconGroups extends ConsumerWidget {
           // プレイリストの波形（拡大できない）にも小節頭・4 小節ごとの線と変わり目の印
           toggle(
             Icons.view_column_outlined,
-            '一覧の線',
-            'プレイリストの波形に拍の線',
+            context.l10n.listBeatLines,
+            context.l10n.listBeatLinesFull,
             playlistBeatLinesProvider,
             enabled: true,
             set: (v) => ref.read(playlistBeatLinesProvider.notifier).value = v,
@@ -615,8 +616,8 @@ class _IconGroups extends ConsumerWidget {
           // 音量曲線（つなぎ方の 2 本の線）。デッキの板からも切り替えられる
           toggle(
             Icons.ssid_chart,
-            '音量の線',
-            '音量の線を表示',
+            context.l10n.volumeLines,
+            context.l10n.volumeLinesShow,
             showMixCurvesProvider,
             enabled: true,
             set: (v) => ref.read(showMixCurvesProvider.notifier).value = v,
@@ -778,19 +779,12 @@ class _Cell extends StatelessWidget {
                   ),
                 const SizedBox(height: AppSpacing.xs),
                 // 狭い画面（ボタンの幅 56 未満）では「…」で切らずに少し縮めて全部出す
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label, maxLines: 1, style: labelStyle),
-                ),
+                _ShrinkText(label, style: labelStyle),
                 if (value != null)
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      value!,
-                      maxLines: 1,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: muted.withValues(alpha: 0.9),
-                      ),
+                  _ShrinkText(
+                    value!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: muted.withValues(alpha: 0.9),
                     ),
                   ),
               ],
@@ -908,15 +902,11 @@ class DjLevelChips extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(
                     vertical: AppSpacing.md, horizontal: AppSpacing.xs),
                 // 5 つ並ぶので、狭い画面では少し縮めて 1 行に収める
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: selected ? AppTheme.accentGreen : onSurface,
-                    ),
+                child: _ShrinkText(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: selected ? AppTheme.accentGreen : onSurface,
                   ),
                 ),
               ),
@@ -927,7 +917,7 @@ class DjLevelChips extends ConsumerWidget {
     return Row(
       children: [
         // ミックスなし: 曲を重ねず、終わったら次の曲を頭から
-        chip('オフ',
+        chip(context.l10n.off,
             selected: off,
             onTap: () => ref.read(crossfadeProvider.notifier).value = 0),
         // null = カスタム
@@ -942,4 +932,25 @@ class DjLevelChips extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// 幅に入らなければ縮める 1 行の文字。縮んでも高さは変えない
+/// （英語で縮んだボタンだけ上下にずれ、並びが揃わなかった）
+class _ShrinkText extends StatelessWidget {
+  const _ShrinkText(this.text, {this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        alignment: Alignment.center,
+        children: [
+          Text('', style: style),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(text, maxLines: 1, style: style),
+          ),
+        ],
+      );
 }

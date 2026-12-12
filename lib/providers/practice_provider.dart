@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/loop/region_sequence.dart';
 import '../core/practice/practice_ladder.dart';
 import '../core/storage/app_boxes.dart';
@@ -461,19 +462,19 @@ class PracticeController extends StateNotifier<PracticeSession?> {
   }) {
     final left = _item.params.cleanToAdvance - after.cleanStreak;
     return switch (event) {
-      LadderEvent.none => miss ? 'ミス' : '成功 あと $left 回',
+      LadderEvent.none => miss ? L10n.current.miss : L10n.current.practiceLeft(left),
       LadderEvent.rateUp =>
-        '速度アップ ${_percent(before.rate)} → ${_percent(after.rate)}',
+        L10n.current.practiceRateUp(_percent(before.rate), _percent(after.rate)),
       LadderEvent.rateDown =>
-        'ミスが続いたので ${_percent(before.rate)} → ${_percent(after.rate)}',
-      LadderEvent.atTarget => '目標の速度で弾けています',
+        L10n.current.practiceRateDown(_percent(before.rate), _percent(after.rate)),
+      LadderEvent.atTarget => L10n.current.practiceAtTarget,
     };
   }
 
   /// 段階の名前（画面のバッジと共通）
   static String stageLabel(PracticeStage stage) => switch (stage) {
-        PracticeStage.withModel => '見本あり',
-        PracticeStage.audioOnly => '映像なし',
-        PracticeStage.solo => '見本なし',
+        PracticeStage.withModel => L10n.current.stageWithModel,
+        PracticeStage.audioOnly => L10n.current.stageAudioOnly,
+        PracticeStage.solo => L10n.current.stageSolo,
       };
 }

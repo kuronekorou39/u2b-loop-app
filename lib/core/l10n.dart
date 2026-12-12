@@ -19,9 +19,22 @@ class L10n {
   /// 表示中の言語の文字。App が [use] で合わせる（それまでは日本語）
   static AppLocalizations get current => _current;
 
-  static void use(Locale locale) {
-    if (_current.localeName == locale.languageCode) return;
+  /// 変わったら true
+  static bool use(Locale locale) {
+    if (_current.localeName == locale.languageCode) return false;
     _current = lookupAppLocalizations(resolve([locale]));
+    return true;
+  }
+
+  /// 開いている画面を全部描き直す。[current] の文字（enum のラベルなど）は言語を変えても
+  /// 自分では描き直されないため
+  static void rebuildAll(BuildContext context) {
+    void visit(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
   }
 
   /// 端末の言語の並びから表示する言語を決める。いちばん上が日本語なら日本語、ほかは英語

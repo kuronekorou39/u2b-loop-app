@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
 import '../../models/loop_state.dart';
@@ -79,7 +80,7 @@ class AbEditControls extends StatelessWidget {
               onPressed: onSwap,
               icon: Icon(Icons.swap_vert,
                   size: AppIconSizes.s, color: Colors.amber.shade300),
-              label: Text(compact ? 'A⇔B' : 'A と B を入れ替え',
+              label: Text(compact ? 'A⇔B' : context.l10n.swapAb,
                   style: textTheme.labelMedium!
                       .copyWith(color: Colors.amber.shade300)),
               style: TextButton.styleFrom(
@@ -136,7 +137,7 @@ class _PointRow extends StatelessWidget {
     return Row(
       children: [
         Tooltip(
-          message: '今の位置を $label にする',
+          message: context.l10n.setPointHere(label),
           child: Material(
             color: color.withValues(alpha: onSet == null ? 0.1 : 0.2),
             borderRadius: BorderRadius.circular(compact ? 9 : 12),
@@ -183,14 +184,14 @@ class _PointRow extends StatelessWidget {
         IconButton(
           icon: Icon(Icons.remove_rounded, size: compact ? AppIconSizes.md : AppIconSizes.lg),
           onPressed: onMinus,
-          tooltip: '$label を戻す',
+          tooltip: context.l10n.pointBack(label),
           visualDensity: compact ? VisualDensity.compact : null,
         ),
         SizedBox(width: compact ? 0 : AppSpacing.xs),
         IconButton(
           icon: Icon(Icons.add_rounded, size: compact ? AppIconSizes.md : AppIconSizes.lg),
           onPressed: onPlus,
-          tooltip: '$label を進める',
+          tooltip: context.l10n.pointForward(label),
           visualDensity: compact ? VisualDensity.compact : null,
         ),
       ],
@@ -231,7 +232,7 @@ class _StepSelector extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsets.only(right: compact ? AppSpacing.xs : AppSpacing.sm),
-          child: Text('ステップ', style: Theme.of(context).textTheme.labelSmall),
+          child: Text(context.l10n.step, style: Theme.of(context).textTheme.labelSmall),
         ),
         Expanded(
           child: GestureDetector(

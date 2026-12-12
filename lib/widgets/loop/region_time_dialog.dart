@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_dialogs.dart';
 import '../../core/utils/time_utils.dart';
@@ -51,7 +52,7 @@ class _RegionTimeDialogState extends State<_RegionTimeDialog> {
     final t = text.trim();
     if (t.isEmpty) return (value: null, error: null);
     final d = TimeUtils.parseFlexible(t);
-    if (d == null) return (value: null, error: '「1:23.5」か秒数で入力してください');
+    if (d == null) return (value: null, error: context.l10n.timeInputError);
     return (value: d, error: null);
   }
 
@@ -61,7 +62,7 @@ class _RegionTimeDialogState extends State<_RegionTimeDialog> {
     final b = _read(_b.text);
     String? orderError;
     if (a.value != null && b.value != null && a.value! >= b.value!) {
-      orderError = 'B は A より後にしてください';
+      orderError = context.l10n.timeOrderError;
     }
     final canSave = a.error == null && b.error == null && orderError == null;
 
@@ -70,7 +71,7 @@ class _RegionTimeDialogState extends State<_RegionTimeDialog> {
       autofocus: true,
       decoration: InputDecoration(
         labelText: 'A',
-        hintText: '例: 0:10.5',
+        hintText: context.l10n.timeHintA,
         errorText: a.error,
         isDense: true,
         border: const OutlineInputBorder(),
@@ -82,7 +83,7 @@ class _RegionTimeDialogState extends State<_RegionTimeDialog> {
       controller: _b,
       decoration: InputDecoration(
         labelText: 'B',
-        hintText: '例: 0:45',
+        hintText: context.l10n.timeHintB,
         errorText: b.error ?? orderError,
         isDense: true,
         border: const OutlineInputBorder(),
@@ -114,14 +115,14 @@ class _RegionTimeDialogState extends State<_RegionTimeDialog> {
             fieldB,
           ],
           const SizedBox(height: AppSpacing.sm),
-          Text('空欄にすると未設定になります',
+          Text(context.l10n.timeEmptyHint,
               style: Theme.of(context).textTheme.labelSmall),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('キャンセル'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: canSave
@@ -130,7 +131,7 @@ class _RegionTimeDialogState extends State<_RegionTimeDialog> {
                     bMs: b.value?.inMilliseconds,
                   ))
               : null,
-          child: const Text('保存'),
+          child: Text(context.l10n.save),
         ),
       ],
     );

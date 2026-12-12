@@ -31,5 +31,819 @@
   "settingsTagThumbs": "タグのサムネ",
   "settingsHqAudio": "YouTube を高音質で再生",
   "settingsVolumeNorm": "音量の正規化",
-  "settingsSkipSilence": "曲の後の無音を飛ばす"
+  "settingsSkipSilence": "曲の後の無音を飛ばす",
+  "splitByBarsTitled": "{title}。小節で分ける（BPM {bpm}）",
+  "joinRegions": "{count} 区間をつなぐ",
+  "beatOffset": "拍ずれ {ms}ms",
+  "@splitByBarsTitled": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "@joinRegions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@beatOffset": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "regionSavedSwitch": "「{name}」を登録しました。\nこのプレイリストの現在のトラックを、登録した区間に切り替えますか？",
+  "@regionSavedSwitch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitOverLimit": "区間が {count} 個になり、上限を超えます。小節数を増やしてください",
+  "@splitOverLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearAbConfirm": "「{name}」の A・B を未設定に戻しますか？",
+  "@clearAbConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regionsAddedLimitBars": "{count} 個の区間を追加しました（上限です。小節数を増やすと全部入ります）",
+  "@regionsAddedLimitBars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeFromPlaylistConfirm": "「{title}」をプレイリストから削除しますか？",
+  "@removeFromPlaylistConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "splitNoTempoUseEqual": "テンポが分からないので小節では分けられません。「等分」を使ってください",
+  "regionDeleteConfirm": "区間「{name}」を削除しますか？",
+  "@regionDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitByBarsBpm": "小節で分ける（BPM {bpm}）",
+  "@splitByBarsBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "splitNoTempoManual": "{title}。テンポも分からないので、区間は手で作ってください",
+  "@splitNoTempoManual": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removedTitle": "「{title}」を削除しました",
+  "@removedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "verseNotUsedWithRegion": "区間を選んだ曲は、その区間を流します（1番は使いません）",
+  "splitEquallyOf": "「{name}」を等分",
+  "@splitEquallyOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitDone": "{count} 個の区間に分けました",
+  "@splitDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "regionEditing": "{name}（編集中）",
+  "@regionEditing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verseNoLocalAudio": "この曲は音声が端末に無いので、今は重ねてつなぎます",
+  "chapterRegionsAddedLimit": "{count} 件の区間を追加しました（上限です）",
+  "@chapterRegionsAddedLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitNoTempo": "テンポが分からないので小節では分けられません",
+  "splitMeterBars": "{meter} 拍子 · {bars} 小節ずつ",
+  "@splitMeterBars": {
+    "placeholders": {
+      "meter": {
+        "type": "int"
+      },
+      "bars": {
+        "type": "int"
+      }
+    }
+  },
+  "regionTooShortMore": "この区間は短くて、これ以上分けられません",
+  "regionsAdded": "{count} 個の区間を追加しました",
+  "@regionsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterRegionsAdded": "{count} 件の区間を追加しました",
+  "@chapterRegionsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chaptersAlready": "チャプターはもう取り込んであります",
+  "noPlayableRegion": "A・B のそろった区間がありません",
+  "regionTooShort": "この区間は短すぎて分けられません",
+  "videoInfoFailed": "動画の情報を取れませんでした",
+  "verseSaved": "この曲の1番として覚えました",
+  "splitSongTooShort": "曲が短くて分けられません",
+  "chaptersChecking": "チャプターを調べています",
+  "pipFailed": "PiPに入れませんでした",
+  "pip": "ピクチャーインピクチャー",
+  "regionsAlreadyExist": "同じ区間がもうあります",
+  "chaptersNone": "チャプターがありません",
+  "verseAutoRestored": "1番を自動に戻しました",
+  "chaptersImport": "チャプターを取り込む",
+  "splitWholeByBars": "曲全体を小節で分ける",
+  "removeFromPlaylist": "プレイリストから削除",
+  "regionSaved": "区間を登録しました",
+  "regionAddHere": "今の位置から追加",
+  "splitIntoN": "{n} つに分ける",
+  "@splitIntoN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "clearAb": "A・B をクリア",
+  "skipToSong": "この曲にスキップ",
+  "editAb": "AB 区間を編集",
+  "regionNameHint": "区間名を入力",
+  "splitByBars": "小節で分ける",
+  "rename": "名前を変更",
+  "editTags": "タグを編集",
+  "switchTo": "切り替える",
+  "undo": "取り消し",
+  "saveOnly": "登録のみ",
+  "regionName": "区間名",
+  "clear": "クリア",
+  "wholeSong": "全体",
+  "splitEqually": "等分",
+  "delete": "削除",
+  "chainShort": "連続",
+  "regionShort": "区間",
+  "firstVerse": "1番",
+  "setPointHere": "今の位置を {label} にする",
+  "@setPointHere": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "swapAb": "A と B を入れ替え",
+  "pointForward": "{label} を進める",
+  "@pointForward": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pointBack": "{label} を戻す",
+  "@pointBack": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "step": "ステップ",
+  "menu": "メニュー",
+  "notSet": "未設定",
+  "volumeReduced": "音量 −{db}dB",
+  "@volumeReduced": {
+    "placeholders": {
+      "db": {
+        "type": "int"
+      }
+    }
+  },
+  "waveformFailed": "波形を取得できませんでした",
+  "followPosition": "再生位置に追従する",
+  "waveformLoading": "波形を読込中...",
+  "refetching": "再取得中...",
+  "compactView": "コンパクト表示",
+  "zoomOut": "ズームアウト",
+  "zoomIn": "ズームイン",
+  "retry2": "リトライ",
+  "waveformView": "波形表示",
+  "follow": "追従",
+  "itemsCount": "{count} 件",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chainRegions": "区間を順に連続再生",
+  "regionLimit": "区間は上限です",
+  "renameDelete": "リネーム・削除",
+  "listClose": "一覧を閉じる",
+  "abRegionsTitle": "AB 区間",
+  "regionAdd": "区間を追加",
+  "add": "追加",
+  "limit": "上限",
+  "timeInputError": "「1:23.5」か秒数で入力してください",
+  "timeOrderError": "B は A より後にしてください",
+  "timeEmptyHint": "空欄にすると未設定になります",
+  "timeHintA": "例: 0:10.5",
+  "timeHintB": "例: 0:45",
+  "cancel": "キャンセル",
+  "save": "保存",
+  "barsCount": "{count}小節",
+  "@barsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listBeatLinesFull": "プレイリストの波形に拍の線",
+  "mixDropAlign": "ドロップに合わせる",
+  "sfxTiming": "効果音のタイミング",
+  "mixLevel": "つなぎ方のレベル",
+  "beatsCount": "{count}拍",
+  "@beatsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verseSearchRange": "1番を探す範囲",
+  "crossfade": "クロスフェード",
+  "mixEntryPick": "出入り口を選ぶ",
+  "mixBandSwap": "帯域の入れ替え",
+  "mixEffectFull": "切り替えの演出",
+  "volumeLinesShow": "音量の線を表示",
+  "tempoMatch": "テンポ合わせ",
+  "mixGroupEffects": "演出・効果音",
+  "sfxVolume": "効果音の音量",
+  "beatLinesShow": "拍の線を表示",
+  "timing": "タイミング",
+  "custom": "カスタム",
+  "autoMix": "おまかせ",
+  "mixCurve": "つなぎ方",
+  "mixDrop": "ドロップ",
+  "mixEntry": "出入り口",
+  "beatMatch": "拍合わせ",
+  "mixSwap": "入れ替え",
+  "listBeatLines": "一覧の線",
+  "volumeLines": "音量の線",
+  "mixGroupTransition": "つなぎ",
+  "tempo": "テンポ",
+  "sfx": "効果音",
+  "beatLines": "拍の線",
+  "off": "オフ",
+  "auto": "自動",
+  "mixEffect": "演出",
+  "verseSaveRange": "この範囲で覚える",
+  "verseRangeManual": "手で直した範囲",
+  "verseAutoRange": "自動で探す範囲",
+  "verseRange": "1番の範囲",
+  "backToAuto": "自動に戻す",
+  "resetDefault": "既定に戻す",
+  "currentPosition": "今の位置",
+  "verseEnding": "終わり方",
+  "minusOneSec": "−1秒",
+  "plusOneSec": "+1秒",
+  "close": "閉じる",
+  "controlsUnpin": "コントロールの固定を外す",
+  "controlsPin": "コントロールを固定する",
+  "flipHUndo": "左右反転を戻す",
+  "flipVUndo": "上下反転を戻す",
+  "loopOff": "ループ OFF",
+  "fullscreenExit": "全画面を解除",
+  "repeatOff": "リピートなし",
+  "repeatAll": "全曲リピート",
+  "repeatOne": "1曲リピート",
+  "loopOn": "ループ ON",
+  "listOpen": "一覧を開く",
+  "shuffle": "シャッフル",
+  "flipH": "左右反転",
+  "flipV": "上下反転",
+  "export": "書き出し",
+  "regionAddShort": "区間追加",
+  "prevSong": "前の曲",
+  "nextSong": "次の曲",
+  "more": "その他",
+  "edit": "編集",
+  "fineTune": "微調整",
+  "jogSave": "合わせた分をこの曲に保存",
+  "rangeWider": "範囲を広げる",
+  "rangeNarrower": "範囲を狭める",
+  "recenter": "真ん中に戻す",
+  "nextTitle": "次: {title}",
+  "@nextTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "next": "次",
+  "toAOrStart": "A / 先頭へ",
+  "setPointShort": "今を{label}",
+  "@setPointShort": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pause": "一時停止",
+  "play": "再生",
+  "songsProgress": "{done} / {total} 曲",
+  "@songsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "unmute": "ミュート解除",
+  "volumeNormShort": "音量正規化",
+  "abRegions": "AB区間",
+  "mute": "ミュート",
+  "video": "動画",
+  "speed": "速度",
+  "stoppedByErrors": "連続でエラーが発生したため停止しました",
+  "skipToNext": "次の曲へスキップ",
+  "loadFailed": "読み込み失敗",
+  "retry": "再試行",
+  "back": "戻る",
+  "regionSaveNeedAb": "A と B を決めると区間として登録できます",
+  "regionSaveThis": "この A–B を区間として登録",
+  "editAbFinish": "AB 区間の編集を終える",
+  "verseOnlyTip": "1番だけ（長押しで範囲）",
+  "tracksClose": "トラックを閉じる",
+  "tracksOpen": "トラックを開く",
+  "tracks": "トラック",
+  "finish": "終了",
+  "beatFixed": "この曲の拍を直しました",
+  "deckClose": "デッキを閉じる",
+  "deckOpen": "デッキを出す",
+  "msEarlier": "{ms}ms 早く",
+  "@msEarlier": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "msLater": "{ms}ms 遅く",
+  "@msLater": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "exportRegion": "区間を書き出し",
+  "exportWhole": "全体を書き出し",
+  "headphones": "ヘッドホン",
+  "speaker": "スピーカー",
+  "loopGap": "ループの間",
+  "practice": "練習",
+  "audioOutput": "出力",
+  "practiceRate": "練習 {rate}",
+  "@practiceRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "seekForwardTip": "{sec}秒進める（長押しで秒数）",
+  "@seekForwardTip": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "seekBackTip": "{sec}秒戻す（長押しで秒数）",
+  "@seekBackTip": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "editAbRevert": "元に戻す（編集を始めたときの A・B）",
+  "editAbSaveFinish": "AB 区間を保存して編集を終える",
+  "regionsClose": "AB 区間の一覧を閉じる",
+  "regionsOpen": "AB 区間の一覧を開く",
+  "saveAndFinish": "保存して終了",
+  "practiceEnd": "練習を終える",
+  "toA": "A へ",
+  "toStart": "先頭へ",
+  "subtitleSub": "サブ（小さく表示）",
+  "subtitleLanguage": "字幕の言語",
+  "subtitleMain": "メイン",
+  "none": "なし",
+  "subtitleTip": "字幕: {name}（タップで切替、長押しで言語）",
+  "@subtitleTip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subtitleKaraoke": "カラオケ",
+  "subtitleLyrics": "歌詞",
+  "songCount": "{count} 曲",
+  "@songCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoEmpty": "動画を読み込んでください",
+  "fullscreen": "全画面",
+  "countInBeats": "カウントイン: {count} 拍",
+  "@countInBeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countInTitle": "カウントイン（見本なしの段階）",
+  "stageAudioHint": "映像を隠して、音だけ聞く",
+  "soloCue": "何も見ず、聞かずに弾く",
+  "countInOff": "カウントイン: なし",
+  "practiceResetAll": "全部の区間をやり直す",
+  "practiceResetOne": "この区間をやり直す",
+  "audioOnlyCue": "音だけを聞いて弾く",
+  "clickOn": "クリック: オン",
+  "clickOff": "クリック: オフ",
+  "stageModelHint": "映像も音も出す",
+  "stageSoloHint": "映像も音も消す",
+  "practiceMenu": "練習のメニュー",
+  "videoHidden": "動画は非表示",
+  "beatsCountSpaced": "{count} 拍",
+  "@beatsCountSpaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undoVerb": "取り消す",
+  "miss": "ミス",
+  "stage": "段階",
+  "bandSwapNone": "なし",
+  "bandSwapBass": "低音",
+  "bandSwapThree": "高・中・低",
+  "mixLevelGentle": "控えめ",
+  "mixLevelNormal": "普通",
+  "mixLevelPro": "ガチ",
+  "curveEqualPower": "等パワー",
+  "curveNextFirst": "次曲先行",
+  "curveLinear": "直線",
+  "curveCut": "カット",
+  "curveMelt": "溶かす",
+  "verseEndingOverlap": "重ねる",
+  "verseEndingEcho": "エコー",
+  "verseEndingReverb": "残響",
+  "effectNone": "なし",
+  "effectFilterSweep": "フィルタースイープ",
+  "effectFilterIn": "フィルターイン",
+  "effectEchoTail": "エコーアウト",
+  "effectReverbTail": "残響で消す",
+  "effectReverseCymbal": "リバースシンバル",
+  "effectCrash": "クラッシュ",
+  "effectRiser": "ライザー",
+  "effectRiserImpact": "ライザー＋インパクト",
+  "effectImpact": "インパクト",
+  "effectBrake": "ブレーキ",
+  "effectSpinback": "スピンバック",
+  "effectLoopRoll": "ループロール",
+  "effectShortNone": "なし",
+  "effectShortFilterSweep": "スイープ",
+  "effectShortFilterIn": "フィルタ入",
+  "effectShortEchoTail": "エコー",
+  "effectShortReverbTail": "残響",
+  "effectShortReverseCymbal": "逆シンバル",
+  "effectShortCrash": "クラッシュ",
+  "effectShortRiser": "ライザー",
+  "effectShortRiserImpact": "ライザー＋",
+  "effectShortImpact": "インパクト",
+  "effectShortBrake": "ブレーキ",
+  "effectShortSpinback": "逆回転",
+  "effectShortLoopRoll": "ロール",
+  "sortUpdated": "更新日",
+  "sortCreated": "作成日",
+  "sortTitle": "タイトル",
+  "sortPlayCount": "再生回数",
+  "qualityStandard": "標準 96kbps",
+  "qualityMissing": "音声を取得できません",
+  "qualityOffline": "オフライン",
+  "qualityLocal": "ローカル",
+  "qualityHq": "高音質 {detail}",
+  "@qualityHq": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "audioOnly": "音声専用",
+  "regionDefaultName": "区間 {n}",
+  "@regionDefaultName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterDefaultName": "チャプター {n}",
+  "@chapterDefaultName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "barName": "{n}小節",
+  "@barName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "barRangeName": "{from}-{to}小節",
+  "@barRangeName": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "tempoUnsteady": "テンポ不定",
+  "charCount": "{n} / {max} 文字",
+  "@charCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirmTitle": "削除確認",
+  "errNetwork": "ネットワークに接続できません",
+  "errTimeout": "時間内に応答がありませんでした（通信が遅いか、相手が混んでいます）",
+  "errPurchase": "購入が必要な動画です",
+  "errNotFound": "動画が見つかりません（非公開・削除・限定公開の可能性）",
+  "errRateLimit": "YouTube へのアクセスが多すぎます。少し待ってからやり直してください",
+  "errTransient": "YouTube が一時的に応答しませんでした。やり直してください",
+  "errFile": "ファイルを読み書きできません",
+  "errFormat": "データの形式が読めません",
+  "errUnknown": "不明なエラー",
+  "errAge": "年齢制限のある動画です。YouTube にログインしないと再生できないため、このアプリでは開けません",
+  "errBot": "YouTube にボットと判定されました。少し時間をおいてやり直してください",
+  "errMembers": "チャンネルのメンバー限定の動画です",
+  "errRegion": "この地域では再生できない動画です（地域制限）",
+  "errPrivate": "非公開の動画です",
+  "errLive": "ライブ配信中・配信前の動画は再生できません",
+  "errRemoved": "削除された動画です",
+  "errUnplayable": "再生できない動画です",
+  "errUnplayableReason": "再生できない動画です（YouTube: {reason}）",
+  "@errUnplayableReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisDone": "{count} 曲を解析しました",
+  "@analysisDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "withNote": "{text}（{note}）",
+  "@withNote": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "listSeparator": "、",
+  "loudnessDone": "{count} 曲の音量を測りました",
+  "@loudnessDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loudnessFailed": "{count} 曲は測れず",
+  "@loudnessFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fetchRateLimited": "レート制限。しばらく待ってからリトライしてください",
+  "analysisSkipped": "{count} 曲は {min} 分以上なので省略",
+  "@analysisSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisFailed": "{count} 曲は取得できず",
+  "@analysisFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stopped": "中止",
+  "minSecShort": "{m}分{s}秒",
+  "@minSecShort": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "sfxLow": "控えめ",
+  "sfxNormal": "ふつう",
+  "sfxHigh": "大きめ",
+  "secShort": "{s}秒",
+  "@secShort": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "minShort": "{m}分",
+  "@minShort": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceRateDown": "ミスが続いたので {from} → {to}",
+  "@practiceRateDown": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceRateUp": "速度アップ {from} → {to}",
+  "@practiceRateUp": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceLeft": "成功 あと {count} 回",
+  "@practiceLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceAtTarget": "目標の速度で弾けています",
+  "stageWithModel": "見本あり",
+  "stageAudioOnly": "映像なし",
+  "stageSolo": "見本なし",
+  "thumbFailed": "{count} 件のサムネイルを取得できませんでした",
+  "@thumbFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thumbPaused": "一時停止しました。設定の「データ」から再開できます",
+  "thumbPausedFailing": "サムネイルを続けて取得できないので一時停止しました",
+  "thumbDone": "サムネイルを {count} 件取得しました",
+  "@thumbDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thumbStartFailed": "サムネイルの取得を始められませんでした",
+  "copyOf": "{title} (コピー)",
+  "@copyOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "regionsPill": "区間",
+  "range": "{from}〜{to}",
+  "@range": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "rangeMark": "〜",
+  "beatMatchShort": "拍合わせ"
 }

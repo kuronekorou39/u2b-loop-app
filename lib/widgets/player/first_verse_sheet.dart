@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/audio/verse_ending.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
@@ -124,7 +125,7 @@ class _FirstVerseSheetState extends ConsumerState<FirstVerseSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('1番の範囲', style: textTheme.titleMedium),
+            Text(context.l10n.verseRange, style: textTheme.titleMedium),
             Text(widget.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -144,13 +145,13 @@ class _FirstVerseSheetState extends ConsumerState<FirstVerseSheet> {
             Row(
               children: [
                 Text(
-                  '${TimeUtils.formatShortMs(widget.startMs)} 〜 '
+                  '${TimeUtils.formatShortMs(widget.startMs)} ${context.l10n.rangeMark} '
                   '${TimeUtils.formatShortMs(endMs)}',
                   style: textTheme.titleSmall?.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()]),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Text(manual ? '手で直した範囲' : '自動',
+                Text(manual ? context.l10n.verseRangeManual : context.l10n.auto,
                     style: textTheme.labelSmall?.copyWith(
                         color: manual
                             ? AppTheme.accentGreen
@@ -163,25 +164,25 @@ class _FirstVerseSheetState extends ConsumerState<FirstVerseSheet> {
               children: [
                 OutlinedButton(
                   onPressed: () => _setEnd(endMs - 1000),
-                  child: const Text('−1秒'),
+                  child: Text(context.l10n.minusOneSec),
                 ),
                 OutlinedButton(
                   onPressed: () => _setEnd(endMs + 1000),
-                  child: const Text('+1秒'),
+                  child: Text(context.l10n.plusOneSec),
                 ),
                 OutlinedButton.icon(
                   onPressed: widget.positionMs > widget.startMs
                       ? () => _setEnd(widget.positionMs)
                       : null,
                   icon: const Icon(Icons.my_location, size: AppIconSizes.s),
-                  label: const Text('今の位置'),
+                  label: Text(context.l10n.currentPosition),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
-                Expanded(child: Text('終わり方', style: textTheme.bodyMedium)),
+                Expanded(child: Text(context.l10n.verseEnding, style: textTheme.bodyMedium)),
                 SegmentedButton<VerseEnding>(
                   showSelectedIcon: false,
                   style: const ButtonStyle(
@@ -206,7 +207,7 @@ class _FirstVerseSheetState extends ConsumerState<FirstVerseSheet> {
             Row(
               children: [
                 Expanded(
-                  child: Text('自動で探す範囲',
+                  child: Text(context.l10n.verseAutoRange,
                       style: textTheme.bodyMedium),
                 ),
                 VerseRangeFields(
@@ -223,14 +224,14 @@ class _FirstVerseSheetState extends ConsumerState<FirstVerseSheet> {
                   onPressed: widget.manualEndMs != null
                       ? () => Navigator.pop(context, const FirstVerseReset())
                       : null,
-                  child: const Text('自動に戻す'),
+                  child: Text(context.l10n.backToAuto),
                 ),
                 const Spacer(),
                 FilledButton(
                   onPressed: manual
                       ? () => Navigator.pop(context, FirstVerseSave(endMs))
                       : null,
-                  child: const Text('この範囲で覚える'),
+                  child: Text(context.l10n.verseSaveRange),
                 ),
               ],
             ),
@@ -249,7 +250,7 @@ class VerseRangeDialog {
         context: context,
         builder: (ctx) => Consumer(
           builder: (ctx, ref, _) => AlertDialog(
-            title: const Text('1番を探す範囲'),
+            title: Text(context.l10n.verseSearchRange),
             content: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -264,11 +265,11 @@ class VerseRangeDialog {
               TextButton(
                 onPressed: () => ref.read(verseSearchRangeProvider.notifier).value =
                     VerseRangeNotifier.defaultRange,
-                child: const Text('既定に戻す'),
+                child: Text(context.l10n.resetDefault),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('閉じる'),
+                child: Text(context.l10n.close),
               ),
             ],
           ),
@@ -319,9 +320,9 @@ class VerseRangeFields extends StatelessWidget {
                   orElse: () => VerseRangeNotifier.endOptions.last);
           onChanged((startSec: v, endSec: end));
         }),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: Text('〜'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Text(context.l10n.rangeMark),
         ),
         drop(ends, range.endSec,
             (v) => onChanged((startSec: range.startSec, endSec: v))),

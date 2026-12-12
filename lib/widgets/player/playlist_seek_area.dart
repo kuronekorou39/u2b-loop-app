@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 
+import '../../core/l10n.dart';
 import '../../core/audio/track_compatibility.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_snack_bar.dart';
@@ -269,7 +270,7 @@ class _PlaylistSeekAreaState extends ConsumerState<PlaylistSeekArea>
   Widget _deckButton() => IconButton(
         icon: Icon(_wheelsOpen ? Icons.album : Icons.album_outlined,
             size: AppIconSizes.sm),
-        tooltip: _wheelsOpen ? 'デッキを閉じる' : 'デッキを出す',
+        tooltip: _wheelsOpen ? context.l10n.deckClose : context.l10n.deckOpen,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
         visualDensity: VisualDensity.compact,
@@ -610,7 +611,7 @@ class _PlaylistSeekAreaState extends ConsumerState<PlaylistSeekArea>
                   clear();
                   if (!mounted) return;
                   AppToast.instance.show(
-                      AppSnackBar.success('この曲の拍を直しました'));
+                      AppSnackBar.success(context.l10n.beatFixed));
                 },
             );
 

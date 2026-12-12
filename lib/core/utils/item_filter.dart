@@ -1,14 +1,20 @@
+import '../l10n.dart';
 import '../../models/loop_item.dart';
 
 /// ホームの曲一覧を並べる項目（昇順・降順は別に選ぶ）
 enum ItemSortField {
-  updated('更新日'),
-  created('作成日'),
-  title('タイトル'),
-  playCount('再生回数');
+  updated,
+  created,
+  title,
+  playCount;
 
-  const ItemSortField(this.label);
-  final String label;
+
+  String get label => switch (this) {
+        updated => L10n.current.sortUpdated,
+        created => L10n.current.sortCreated,
+        title => L10n.current.sortTitle,
+        playCount => L10n.current.sortPlayCount,
+      };
 }
 
 /// ホームの曲一覧の絞り込みと並び替え（画面から切り出した純粋関数）。

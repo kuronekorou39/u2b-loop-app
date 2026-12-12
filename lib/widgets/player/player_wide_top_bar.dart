@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 
 /// 横レイアウトで AppBar の代わりに動画の上へ出す 1 行:
@@ -24,7 +25,7 @@ class PlayerWideTopBar extends StatelessWidget {
         children: [
           IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: '戻る',
+            tooltip: context.l10n.back,
             onPressed: () => Navigator.maybePop(context),
           ),
           Expanded(

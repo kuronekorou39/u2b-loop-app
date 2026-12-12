@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/audio/band_swap.dart';
 import '../../core/audio/crossfade_curve.dart';
 import '../../core/audio/sfx_library.dart';
@@ -272,7 +273,7 @@ class MixView extends StatelessWidget {
                   bottom: 2,
                   right: 4,
                   child: _LaneLabel(
-                    text: '次: $inTitle',
+                    text: context.l10n.nextTitle(inTitle),
                     color: AppTheme.pointBColor,
                     style: laneLabel,
                   ),
@@ -315,7 +316,7 @@ class _BeatErrorBadge extends StatelessWidget {
         color: Colors.black.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text('拍ずれ $sign${abs.round()}ms',
+      child: Text(context.l10n.beatOffset('$sign${abs.round()}'),
           style: style.copyWith(
               color: color, fontFeatures: const [FontFeature.tabularFigures()])),
     );

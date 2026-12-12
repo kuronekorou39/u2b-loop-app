@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/player_provider.dart';
 import '../../services/playback/pip_bridge.dart';
@@ -92,7 +93,7 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
         color: Colors.black,
         child: Center(
           child: Text(
-            '動画を読み込んでください',
+            context.l10n.videoEmpty,
             style: Theme.of(context)
                 .textTheme
                 .bodyLarge!
@@ -145,7 +146,7 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
                   _FlipButton(
                     icon: Icons.flip,
                     active: flipH,
-                    tooltip: flipH ? '左右反転を戻す' : '左右反転',
+                    tooltip: flipH ? context.l10n.flipHUndo : context.l10n.flipH,
                     onTap: () => ref
                         .read(flipHorizontalProvider.notifier)
                         .state = !flipH,
@@ -155,7 +156,7 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
                     icon: Icons.flip,
                     active: flipV,
                     rotate: true,
-                    tooltip: flipV ? '上下反転を戻す' : '上下反転',
+                    tooltip: flipV ? context.l10n.flipVUndo : context.l10n.flipV,
                     onTap: () => ref
                         .read(flipVerticalProvider.notifier)
                         .state = !flipV,
@@ -171,7 +172,7 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
                 child: _FlipButton(
                   icon: Icons.fullscreen,
                   active: false,
-                  tooltip: '全画面',
+                  tooltip: context.l10n.fullscreen,
                   onTap: widget.onFullscreen!,
                 ),
               ),

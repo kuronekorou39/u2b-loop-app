@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../theme/app_theme.dart';
 
 /// 行のすぐ上か下に出す小さなメニュー（ポップオーバー）の土台。
@@ -31,7 +32,7 @@ class AnchoredMenuRoute<T> extends PopupRoute<T> {
   bool get barrierDismissible => true;
 
   @override
-  String? get barrierLabel => '閉じる';
+  String? get barrierLabel => L10n.current.close;
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 140);

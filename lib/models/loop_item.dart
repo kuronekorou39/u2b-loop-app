@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:hive/hive.dart';
+import '../core/l10n.dart';
 import '../core/audio/beat_grid.dart';
 import '../core/audio/key_sections.dart';
 import '../core/audio/musical_key.dart';
@@ -603,7 +604,7 @@ class LoopItem {
       : notMusic == true
           ? 'BPM —'
           : noSteadyBeat == true
-              ? 'テンポ不定'
+              ? L10n.current.tempoUnsteady
               : null;
 
   /// 「120 BPM」。テンポが変わる曲は「150 BPM（100〜150）」（メインの値 + 区切りの最小〜最大）
@@ -612,7 +613,7 @@ class LoopItem {
     if (sections.length < 2) return main;
     final values = [for (final s in sections) s.bpm.round()];
     final lo = values.reduce(min), hi = values.reduce(max);
-    return lo == hi ? main : '$main（$lo〜$hi）';
+    return lo == hi ? main : L10n.current.withNote(main, L10n.current.range('$lo', '$hi'));
   }
 
   /// 曲名の下などに並べる BPM とキー。表記はどの画面でも同じ
@@ -631,7 +632,7 @@ class LoopItem {
 
   LoopRegion _legacyRegion() => LoopRegion(
         id: 'default',
-        name: '区間 1',
+        name: L10n.current.regionDefaultName(1),
         pointAMs: pointAMs > 0 ? pointAMs : null,
         pointBMs: pointBMs > 0 ? pointBMs : null,
       );

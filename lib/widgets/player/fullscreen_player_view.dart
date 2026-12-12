@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/loop/region_range.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/loop_region.dart';
@@ -197,7 +198,7 @@ class FullscreenPlayerView extends StatelessWidget {
                         children: [
                           IconButton(
                             onPressed: onExit,
-                            tooltip: '全画面を解除',
+                            tooltip: context.l10n.fullscreenExit,
                             color: white,
                             icon: const Icon(Icons.fullscreen_exit,
                                 size: AppIconSizes.lg),
@@ -321,7 +322,7 @@ class FullscreenPlayerView extends StatelessWidget {
               child: IgnorePointer(
                 ignoring: !showToggle,
                 child: Tooltip(
-                  message: drawerOpen ? '閉じる' : '一覧を開く',
+                  message: drawerOpen ? context.l10n.close : context.l10n.listOpen,
                   child: GestureDetector(
                     onTap: onToggleDrawer,
                     child: Container(
@@ -374,14 +375,14 @@ class FullscreenPlayerView extends StatelessWidget {
           prevTrack: isPlaylist
               ? IconButton(
                   onPressed: onPrev,
-                  tooltip: '前の曲',
+                  tooltip: L10n.current.prevSong,
                   icon: const Icon(Icons.skip_previous_rounded),
                 )
               : null,
           nextTrack: isPlaylist
               ? IconButton(
                   onPressed: onNext,
-                  tooltip: '次の曲',
+                  tooltip: L10n.current.nextSong,
                   icon: const Icon(Icons.skip_next_rounded),
                 )
               : null,
@@ -393,7 +394,7 @@ class FullscreenPlayerView extends StatelessWidget {
         return _PanelIcon(
           icon: Icons.flip,
           on: on,
-          tooltip: on ? '左右反転を戻す' : '左右反転',
+          tooltip: on ? L10n.current.flipHUndo : L10n.current.flipH,
           onPressed: () =>
               ref.read(flipHorizontalProvider.notifier).state = !on,
         );
@@ -404,7 +405,7 @@ class FullscreenPlayerView extends StatelessWidget {
           icon: Icons.flip,
           rotate: true,
           on: on,
-          tooltip: on ? '上下反転を戻す' : '上下反転',
+          tooltip: on ? L10n.current.flipVUndo : L10n.current.flipV,
           onPressed: () => ref.read(flipVerticalProvider.notifier).state = !on,
         );
       }),
@@ -415,14 +416,14 @@ class FullscreenPlayerView extends StatelessWidget {
         _PanelIcon(
           icon: Icons.more_horiz,
           on: false,
-          tooltip: 'その他',
+          tooltip: L10n.current.more,
           onPressed: onMore!,
         ),
       if (onToggleOverlayPin != null)
         _PanelIcon(
           icon: overlayPinned ? Icons.push_pin : Icons.push_pin_outlined,
           on: overlayPinned,
-          tooltip: overlayPinned ? 'コントロールの固定を外す' : 'コントロールを固定する',
+          tooltip: overlayPinned ? L10n.current.controlsUnpin : L10n.current.controlsPin,
           onPressed: onToggleOverlayPin!,
         ),
     ]);
@@ -519,22 +520,22 @@ class FullscreenPlaylistControls extends ConsumerWidget {
             icon: Icons.shuffle,
             on: plState.shuffle,
             onPressed: onShuffle,
-            tooltip: 'シャッフル',
+            tooltip: context.l10n.shuffle,
           ),
           ToggleIconButton(
             icon: repeatIcon,
             on: repeatOn,
             onPressed: onRepeat,
             tooltip: switch (plState.repeatMode) {
-              pl.RepeatMode.none => 'リピートなし',
-              pl.RepeatMode.all => '全曲リピート',
-              pl.RepeatMode.single => '1曲リピート',
+              pl.RepeatMode.none => context.l10n.repeatOff,
+              pl.RepeatMode.all => context.l10n.repeatAll,
+              pl.RepeatMode.single => context.l10n.repeatOne,
             },
           ),
           IconButton(
             icon: const Icon(Icons.skip_previous, size: AppIconSizes.xl),
             onPressed: plState.hasPrev ? onPrev : null,
-            tooltip: '前の曲',
+            tooltip: context.l10n.prevSong,
           ),
           Expanded(
             child: Text(
@@ -548,12 +549,12 @@ class FullscreenPlaylistControls extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.skip_next, size: AppIconSizes.xl),
             onPressed: plState.hasNext ? onNext : null,
-            tooltip: '次の曲',
+            tooltip: context.l10n.nextSong,
           ),
           IconButton(
             icon: const Icon(Icons.more_horiz, size: AppIconSizes.ml),
             onPressed: onMore,
-            tooltip: 'その他',
+            tooltip: context.l10n.more,
           ),
         ],
       ),
@@ -632,13 +633,13 @@ class FullscreenRegionDrawer extends StatelessWidget {
                 icon: Icons.repeat,
                 on: loop.enabled,
                 onPressed: onToggleLoop,
-                tooltip: loop.enabled ? 'ループ ON' : 'ループ OFF',
+                tooltip: loop.enabled ? context.l10n.loopOn : context.l10n.loopOff,
               ),
               ToggleIconButton(
                 icon: Icons.playlist_play,
                 on: loop.chainRegions,
                 onPressed: onToggleChain,
-                tooltip: '区間を順に連続再生',
+                tooltip: context.l10n.chainRegions,
               ),
               const Spacer(),
               if (activeIndex >= 0 && onEdit != null)
@@ -646,14 +647,14 @@ class FullscreenRegionDrawer extends StatelessWidget {
                   onPressed: onEdit,
                   icon: Icon(Icons.edit_outlined,
                       size: AppIconSizes.sm, color: dim),
-                  label: const Text('編集'),
+                  label: Text(context.l10n.edit),
                 ),
               if (onExport case final export?)
                 IconButton(
                   onPressed: () => export(fullTrack: !loop.hasBothPoints),
                   icon: const Icon(Icons.file_download_outlined,
                       size: AppIconSizes.ml),
-                  tooltip: '書き出し',
+                  tooltip: context.l10n.export,
                 ),
             ],
           ),
@@ -671,7 +672,7 @@ class FullscreenRegionDrawer extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     RegionTile(
-                      name: '全体',
+                      name: context.l10n.wholeSong,
                       isActive: activeIndex == -1,
                       pointAMs: null,
                       pointBMs: null,
@@ -693,7 +694,7 @@ class FullscreenRegionDrawer extends StatelessWidget {
                           child: OutlinedButton.icon(
                             onPressed: onAdd,
                             icon: const Icon(Icons.add, size: AppIconSizes.xs),
-                            label: const Text('区間追加'),
+                            label: Text(context.l10n.regionAddShort),
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(color: theme.dividerColor),
                             ),

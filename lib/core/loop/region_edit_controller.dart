@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../../models/loop_region.dart';
 import '../constants.dart';
 import '../utils/id_generator.dart';
@@ -34,7 +35,7 @@ class RegionEditController {
   LoopRegion? get current =>
       selected >= 0 && selected < regions.length ? regions[selected] : null;
 
-  static String defaultName(int count) => '区間 ${count + 1}';
+  static String defaultName(int count) => L10n.current.regionDefaultName(count + 1);
 
   /// 今の位置を A にした区間を末尾に足して選ぶ。上限なら null
   LoopRegion? add({required int positionMs}) {

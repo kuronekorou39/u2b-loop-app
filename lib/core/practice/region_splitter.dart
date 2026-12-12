@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../../models/loop_region.dart';
 import '../loop/region_sequence.dart';
 import '../utils/id_generator.dart';
@@ -85,5 +86,7 @@ class RegionSplitter {
   }
 
   static String _barName(int first, int last) =>
-      first == last ? '$first小節' : '$first-$last小節';
+      first == last
+          ? L10n.current.barName(first)
+          : L10n.current.barRangeName(first, last);
 }

@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'transition_effect.dart';
 
 /// 1 番の終わり（B 点）から次の曲へのつなぎ方。曲ごとに選ぶ。保存は名前。
@@ -7,17 +8,21 @@ import 'transition_effect.dart';
 /// 音からは見分けられないので、自動では切り替えず曲ごとに選ぶ
 enum VerseEnding {
   /// DJ ミックスの設定のまま、B 点で重なりが終わる
-  overlap('重ねる', null),
+  overlap(null),
 
   /// B 点まで 100% で鳴らし、最後の 1 拍をエコーで残す。次の曲は B 点で頭から
-  echo('エコー', TransitionEffect.echoTail),
+  echo(TransitionEffect.echoTail),
 
   /// B 点まで 100% で鳴らし、最後の音を残響で残す。次の曲は B 点で頭から
-  reverb('残響', TransitionEffect.reverbTail);
+  reverb(TransitionEffect.reverbTail);
 
-  const VerseEnding(this.label, this.effect);
+  const VerseEnding(this.effect);
 
-  final String label;
+  String get label => switch (this) {
+        overlap => L10n.current.verseEndingOverlap,
+        echo => L10n.current.verseEndingEcho,
+        reverb => L10n.current.verseEndingReverb,
+      };
 
   /// 尾の演出（[overlap] は null）
   final TransitionEffect? effect;

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart' show AudioTrack, Player;
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../../core/l10n.dart';
 import '../../core/storage/app_boxes.dart';
 import '../audio_filters.dart';
 import '../ranged_downloader.dart';
@@ -129,7 +130,7 @@ class HqAudio {
   static String labelFor(String path) {
     final name = path.replaceAll('\\', '/').split('/').last;
     final m = _fileName.firstMatch(name);
-    if (m == null) return '音声専用';
+    if (m == null) return L10n.current.audioOnly;
     final codec = m.group(5) == 'mp4' ? 'AAC' : 'Opus';
     return '$codec ${m.group(3)}kbps';
   }

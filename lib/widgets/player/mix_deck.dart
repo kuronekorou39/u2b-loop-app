@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../glass_panel.dart';
 import 'advance_stage.dart';
@@ -300,17 +301,17 @@ class MixDeck extends StatelessWidget {
       // 範囲の −/＋ は v1.131.0 で時刻行の左へ移した（渡されたときだけ）
       if (onWider != null || onNarrower != null)
         group([
-          button(Icons.remove, '範囲を広げる', onWider),
-          button(Icons.add, '範囲を狭める', onNarrower),
+          button(Icons.remove, context.l10n.rangeWider, onWider),
+          button(Icons.add, context.l10n.rangeNarrower, onNarrower),
         ]),
       group([
-        button(Icons.push_pin_outlined, '合わせた分をこの曲に保存', onSave,
+        button(Icons.push_pin_outlined, context.l10n.jogSave, onSave,
             color: AppTheme.accentGreen),
-        button(Icons.refresh, '真ん中に戻す', onReset),
+        button(Icons.refresh, context.l10n.recenter, onReset),
       ]),
       group([
-        toggle(Icons.ssid_chart, '音量の線', showCurves, onShowCurves),
-        toggle(Icons.view_week_outlined, '拍の線', showBeats, onShowBeats),
+        toggle(Icons.ssid_chart, context.l10n.volumeLines, showCurves, onShowCurves),
+        toggle(Icons.view_week_outlined, context.l10n.beatLines, showBeats, onShowBeats),
       ]),
     ];
     if (vertical) {

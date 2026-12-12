@@ -7,9 +7,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:u2b_loop_app/core/audio/audio_quality.dart';
+import 'package:u2b_loop_app/core/audio/dj_level.dart';
 import 'package:u2b_loop_app/core/l10n.dart';
+import 'package:u2b_loop_app/core/loop/region_edit_controller.dart';
 import 'package:u2b_loop_app/core/storage/app_boxes.dart';
 import 'package:u2b_loop_app/l10n/app_localizations.dart';
+import 'package:u2b_loop_app/models/loop_region.dart';
 import 'package:u2b_loop_app/providers/language_provider.dart';
 import 'package:u2b_loop_app/screens/settings/advanced_settings_screen.dart';
 
@@ -51,6 +55,26 @@ void main() {
     expect(L10n.current.settingsTitle, '設定');
     L10n.use(const Locale('en'));
     expect(L10n.current.settingsTitle, 'Settings');
+  });
+
+  test('既定の区間名は、どちらの言語で作った曲でも「付けたまま」と分かる', () {
+    for (final locale in [L10n.ja, L10n.en]) {
+      L10n.use(locale);
+      final region = LoopRegion(id: 'r', name: RegionEditController.defaultName(0));
+      for (final shown in [L10n.ja, L10n.en]) {
+        L10n.use(shown);
+        expect(region.isDefaultFirstName, isTrue, reason: '$locale → $shown');
+      }
+    }
+    expect(LoopRegion(id: 'r', name: 'サビ').isDefaultFirstName, isFalse);
+  });
+
+  test('つなぎ方などのラベルも言語で切り替わる', () {
+    expect(DjLevel.pro.label, 'ガチ');
+    expect(AudioQuality.hq('AAC 128kbps').label, '高音質 AAC 128kbps');
+    L10n.use(L10n.en);
+    expect(DjLevel.pro.label, 'Pro');
+    expect(AudioQuality.hq('AAC 128kbps').label, 'HQ AAC 128kbps');
   });
 
   for (final size in const [Size(360, 640), Size(800, 360)]) {

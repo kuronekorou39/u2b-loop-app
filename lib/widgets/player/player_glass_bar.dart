@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../glass_panel.dart';
 import 'player_density.dart';
@@ -224,7 +225,7 @@ class BigPlayButton extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: enabled ? onTap : null,
           child: Tooltip(
-            message: playing ? '一時停止' : '再生',
+            message: playing ? context.l10n.pause : context.l10n.play,
             child: Icon(
               playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               size: size * 0.56,
@@ -292,7 +293,7 @@ class SetPointPill extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return GlassPill(
       onTap: onTap,
-      tooltip: '今の位置を $label にする',
+      tooltip: context.l10n.setPointHere(label),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -300,7 +301,7 @@ class SetPointPill extends StatelessWidget {
               size: AppIconSizes.sm,
               color: onTap == null ? color.withValues(alpha: 0.4) : color),
           const SizedBox(width: AppSpacing.sm),
-          Text('今を$label', style: textTheme.labelMedium),
+          Text(context.l10n.setPointShort(label), style: textTheme.labelMedium),
         ],
       ),
     );

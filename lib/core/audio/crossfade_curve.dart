@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'dart:math';
 
 /// クロスフェードの音量曲線（つなぎ方）。
@@ -7,24 +8,30 @@ import 'dart:math';
 /// DJ らしい非対称なつなぎも選べるようにしてある。
 enum CrossfadeCurve {
   /// 等パワー: cos / sin。中間で合計の音圧が落ちない、無難なつなぎ
-  equalPower('等パワー', '両方をなめらかに入れ替える。無難'),
+  equalPower('両方をなめらかに入れ替える。無難'),
 
   /// 次曲先行: 入る曲を早めに 7 割まで上げて重ね、切替直前に出る曲を一気に落とす
-  nextFirst('次曲先行', '次の曲を早めに重ねて、切り替わりの直前で前の曲を一気に落とす。メリハリがある'),
+  nextFirst('次の曲を早めに重ねて、切り替わりの直前で前の曲を一気に落とす。メリハリがある'),
 
   /// 直線: 単純な線形。中間で少し音圧が落ちる
-  linear('直線', '単純に入れ替える。中間で少し音が薄くなる'),
+  linear('単純に入れ替える。中間で少し音が薄くなる'),
 
   /// カット: 切替点まで前の曲のまま、その瞬間に次の曲へ（ドロップ合わせと組み合わせると気持ちいい）
-  cut('カット', '切替点まで前の曲のまま、その瞬間に次の曲へ。ドロップ合わせ向き'),
+  cut('切替点まで前の曲のまま、その瞬間に次の曲へ。ドロップ合わせ向き'),
 
   /// 溶かす: 次の曲を前半でゆっくり 8 割まで上げ（低音は切ったまま）、真ん中で低音を入れ替え、
   /// 後半で前の曲をゆっくり抜く。長く（32 拍）使うと、いつ変わったか分からない
-  melt('溶かす', '次の曲をゆっくり重ね、低音を入れ替えてから前の曲をゆっくり抜く。いつ変わったか分からない');
+  melt('次の曲をゆっくり重ね、低音を入れ替えてから前の曲をゆっくり抜く。いつ変わったか分からない');
 
-  const CrossfadeCurve(this.label, this.description);
+  const CrossfadeCurve(this.description);
 
-  final String label;
+  String get label => switch (this) {
+        equalPower => L10n.current.curveEqualPower,
+        nextFirst => L10n.current.curveNextFirst,
+        linear => L10n.current.curveLinear,
+        cut => L10n.current.curveCut,
+        melt => L10n.current.curveMelt,
+      };
   final String description;
 
   /// 既定

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
 import '../../models/playlist_track.dart';
@@ -230,7 +231,7 @@ class _TrackRow extends StatelessWidget {
                               borderRadius: AppRadius.borderXs,
                             ),
                             child: Text(
-                              '次',
+                              context.l10n.next,
                               style: textTheme.labelSmall!
                                   .copyWith(color: AppTheme.accentGreen),
                             ),
@@ -253,7 +254,7 @@ class _TrackRow extends StatelessWidget {
                       .colorScheme
                       .onSurface
                       .withValues(alpha: 0.5)),
-              tooltip: 'メニュー',
+              tooltip: context.l10n.menu,
               visualDensity: VisualDensity.compact,
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
               padding: EdgeInsets.zero,
@@ -295,9 +296,9 @@ class TrackListPanel extends ConsumerWidget {
                 AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.md),
             child: Row(
               children: [
-                Text('トラック', style: textTheme.titleSmall),
+                Text(context.l10n.tracks, style: textTheme.titleSmall),
                 const SizedBox(width: AppSpacing.md),
-                Text('$trackCount 曲', style: textTheme.labelSmall),
+                Text(context.l10n.songCount(trackCount), style: textTheme.labelSmall),
               ],
             ),
           ),

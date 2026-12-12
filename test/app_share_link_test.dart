@@ -79,6 +79,9 @@ void main() {
 
     final dialog = find.text('プレイリストを受信');
 
+    // 端末の言語で表示が決まるので、日本語の端末として開く
+    tester.platformDispatcher.localesTestValue = const [Locale('ja')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(const ProviderScope(child: App()));
     await settle();
     expect(dialog, findsOneWidget, reason: '起動時のリンク');

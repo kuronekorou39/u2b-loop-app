@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/loop_item.dart';
 import '../../providers/player_provider.dart';
@@ -198,7 +199,7 @@ class _TransitionStageState extends ConsumerState<TransitionStage>
             rect: right,
             child: Opacity(
               opacity: (_deck.value * (0.35 + 0.65 * inLevel)).clamp(0.0, 1.0),
-              child: _ThumbCard(item: next, label: '次'),
+              child: _ThumbCard(item: next, label: context.l10n.next),
             ),
           ),
         Positioned.fromRect(

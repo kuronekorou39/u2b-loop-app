@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/ui/app_snack_bar.dart';
 import '../core/utils/request_pacing.dart';
@@ -187,7 +188,7 @@ class ThumbnailQueueNotifier extends StateNotifier<ThumbnailQueueState?> {
       _add(targets.map((i) => i.id).where((id) => !_failed.contains(id)));
     } catch (_) {
       if (mounted) {
-        AppToast.instance.show(AppSnackBar.error('サムネイルの取得を始められませんでした'));
+        AppToast.instance.show(AppSnackBar.error(L10n.current.thumbStartFailed));
       }
     } finally {
       _scanning = false;
@@ -239,7 +240,7 @@ class ThumbnailQueueNotifier extends StateNotifier<ThumbnailQueueState?> {
     if (s == null || s.paused) return;
     _setPaused(true);
     state = s.copyWith(paused: true);
-    AppToast.instance.show(AppSnackBar.info('一時停止しました。設定の「データ」から再開できます'));
+    AppToast.instance.show(AppSnackBar.info(L10n.current.thumbPaused));
   }
 
   void resume() {
@@ -418,7 +419,7 @@ class ThumbnailQueueNotifier extends StateNotifier<ThumbnailQueueState?> {
       paused: true,
     );
     AppToast.instance.show(
-        AppSnackBar.error('サムネイルを続けて取得できないので一時停止しました'));
+        AppSnackBar.error(L10n.current.thumbPausedFailing));
   }
 
   Future<void> _save() async {
@@ -442,12 +443,12 @@ class ThumbnailQueueNotifier extends StateNotifier<ThumbnailQueueState?> {
     final toast = AppToast.instance;
     if (s.failed > 0) {
       toast.show(AppSnackBar.action(
-        '${s.failed} 件のサムネイルを取得できませんでした',
-        label: '再試行',
+        L10n.current.thumbFailed(s.failed),
+        label: L10n.current.retry,
         onPressed: startAll,
       ));
     } else {
-      toast.show(AppSnackBar.success('サムネイルを ${s.total} 件取得しました'));
+      toast.show(AppSnackBar.success(L10n.current.thumbDone(s.total)));
     }
   }
 }

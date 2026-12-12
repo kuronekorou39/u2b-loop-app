@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'crossfade_curve.dart';
 
 /// 交差中に前の曲と次の曲の帯域を入れ替えるか（DJ の EQ ミックス）。
@@ -8,13 +9,17 @@ import 'crossfade_curve.dart';
 ///   次に中音（歌・メロディ）を入れ替え、最後に低音を入れ替える。
 ///   歌が重なる組でも、中音を入れ替えれば 2 つの歌が同時に前に出ない
 enum BandSwap {
-  none('なし'),
-  bass('低音'),
-  three('高・中・低');
+  none,
+  bass,
+  three;
 
-  const BandSwap(this.label);
 
-  final String label;
+
+  String get label => switch (this) {
+        none => L10n.current.bandSwapNone,
+        bass => L10n.current.bandSwapBass,
+        three => L10n.current.bandSwapThree,
+      };
 
   static const defaultValue = bass;
 

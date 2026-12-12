@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 
 /// ジョグホイール（円盤）。デッキの板（[MixDeck]）に 2 つ並べる。
@@ -234,7 +235,7 @@ class _JogWheelState extends State<JogWheel>
           child: active
               ? Text(
                   [
-                    if (_fine) '微調整',
+                    if (_fine) context.l10n.fineTune,
                     if (widget.valueMs.abs() >= 1)
                       '${widget.valueMs > 0 ? '+' : '−'}${widget.valueMs.abs().round()}ms',
                   ].join('\n'),

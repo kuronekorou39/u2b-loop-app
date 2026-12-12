@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../models/loop_state.dart';
@@ -93,7 +94,7 @@ class SinglePlayerBar extends ConsumerWidget {
     final regionsPill = GlassPill(
       onTap: onToggleRegions,
       active: regionsOpen,
-      tooltip: regionsOpen ? 'AB 区間の一覧を閉じる' : 'AB 区間の一覧を開く',
+      tooltip: regionsOpen ? context.l10n.regionsClose : context.l10n.regionsOpen,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -101,7 +102,7 @@ class SinglePlayerBar extends ConsumerWidget {
               size: AppIconSizes.sm,
               color: regionsOpen ? AppTheme.accentGreen : null),
           const SizedBox(width: AppSpacing.sm),
-          Text('区間',
+          Text(context.l10n.regionsPill,
               style: theme.textTheme.labelMedium!
                   .copyWith(color: regionsOpen ? AppTheme.accentGreen : null)),
           const SizedBox(width: AppSpacing.xs),
@@ -116,7 +117,7 @@ class SinglePlayerBar extends ConsumerWidget {
     final speedPill = _SpeedPill(rate: rate, enabled: hasSource);
     final morePill = GlassPill(
       onTap: onMore,
-      tooltip: 'その他',
+      tooltip: context.l10n.more,
       padding: const EdgeInsets.all(9),
       child: const Icon(Icons.more_horiz, size: AppIconSizes.md),
     );
@@ -127,14 +128,14 @@ class SinglePlayerBar extends ConsumerWidget {
         GlassPill(
           onTap: onFinishEdit,
           active: true,
-          tooltip: 'AB 区間を保存して編集を終える',
+          tooltip: context.l10n.editAbSaveFinish,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.check, size: AppIconSizes.sm,
                   color: AppTheme.accentGreen),
               const SizedBox(width: AppSpacing.sm),
-              Text('保存して終了',
+              Text(context.l10n.saveAndFinish,
                   style: theme.textTheme.labelMedium!
                       .copyWith(color: AppTheme.accentGreen)),
             ],
@@ -144,7 +145,7 @@ class SinglePlayerBar extends ConsumerWidget {
         // 押せないときも場所は残す（動かした瞬間にピルが現れて並びがずれないように）
         GlassPill(
           onTap: onRevert,
-          tooltip: '元に戻す（編集を始めたときの A・B）',
+          tooltip: context.l10n.editAbRevert,
           padding: const EdgeInsets.all(9),
           child: Icon(Icons.undo,
               size: AppIconSizes.md,
@@ -163,14 +164,14 @@ class SinglePlayerBar extends ConsumerWidget {
           GlassPill(
             onTap: onStopPractice,
             active: true,
-            tooltip: '練習を終える',
+            tooltip: context.l10n.practiceEnd,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.school_outlined,
                     size: AppIconSizes.sm, color: AppTheme.accentGreen),
                 const SizedBox(width: AppSpacing.sm),
-                Text('練習 ${rateLabel(rate)}',
+                Text(context.l10n.practiceRate(rateLabel(rate)),
                     style: theme.textTheme.labelMedium!.copyWith(
                       color: AppTheme.accentGreen,
                       fontFeatures: const [FontFeature('tnum')],
@@ -182,13 +183,13 @@ class SinglePlayerBar extends ConsumerWidget {
         ] else if (canEdit) ...[
           GlassPill(
             onTap: onEdit,
-            tooltip: 'AB 区間を編集',
+            tooltip: context.l10n.editAb,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.edit_outlined, size: AppIconSizes.sm, color: dim),
                 const SizedBox(width: AppSpacing.sm),
-                Text('編集', style: theme.textTheme.labelMedium),
+                Text(context.l10n.edit, style: theme.textTheme.labelMedium),
               ],
             ),
           ),
@@ -211,7 +212,7 @@ class SinglePlayerBar extends ConsumerWidget {
         TransportIconButton(
           icon: Icons.first_page_rounded,
           size: 30,
-          tooltip: loop.enabled && loop.hasA ? 'A へ' : '先頭へ',
+          tooltip: loop.enabled && loop.hasA ? context.l10n.toA : context.l10n.toStart,
           onPressed: hasSource
               ? () => ref.read(playerProvider).seek(
                   loop.enabled && loop.hasA ? loop.pointA! : Duration.zero)
@@ -220,7 +221,7 @@ class SinglePlayerBar extends ConsumerWidget {
         TransportIconButton(
           icon: PlayerControls.rewindIcon(seekStep),
           size: 30,
-          tooltip: '$seekStep秒戻す（長押しで秒数）',
+          tooltip: context.l10n.seekBackTip(seekStep),
           onPressed: hasSource ? () => seekBy(-seekStep) : null,
           onLongPress: (pos) => PlayerControls.showStepMenu(context, pos, ref),
         ),
@@ -233,7 +234,7 @@ class SinglePlayerBar extends ConsumerWidget {
         TransportIconButton(
           icon: PlayerControls.forwardIcon(seekStep),
           size: 30,
-          tooltip: '$seekStep秒進める（長押しで秒数）',
+          tooltip: context.l10n.seekForwardTip(seekStep),
           onPressed: hasSource ? () => seekBy(seekStep) : null,
           onLongPress: (pos) => PlayerControls.showStepMenu(context, pos, ref),
         ),
@@ -241,7 +242,7 @@ class SinglePlayerBar extends ConsumerWidget {
           icon: Icons.repeat,
           on: loop.enabled,
           onPressed: hasSource ? onToggleLoop : null,
-          tooltip: loop.enabled ? 'ループ ON' : 'ループ OFF',
+          tooltip: loop.enabled ? context.l10n.loopOn : context.l10n.loopOff,
         ),
       ],
       pills: pills,
@@ -261,7 +262,7 @@ class _SpeedPill extends ConsumerWidget {
     final theme = Theme.of(context);
     return Builder(
       builder: (button) => GlassPill(
-        tooltip: '速度',
+        tooltip: context.l10n.speed,
         onTap: !enabled
             ? null
             : () => AppSheets.actions(

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/l10n.dart';
 import '../../core/audio/beat_map.dart';
 import '../../core/audio/loudness.dart';
 import '../../core/audio/wave_bands.dart';
@@ -535,17 +536,17 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
         highlight: isZoomed,
         onMinus: isZoomed ? _zoomOut : null,
         onPlus: _zoomLevel < 128.0 ? _zoomIn : null,
-        minusTooltip: 'ズームアウト',
-        plusTooltip: 'ズームイン',
+        minusTooltip: context.l10n.zoomOut,
+        plusTooltip: context.l10n.zoomIn,
       );
 
   /// ズーム中に追従を切ったら「追従」（時刻行の右の枠）
   Widget _followButton(BuildContext context) => GlassPill(
         onTap: () => setState(() => _autoFollow = true),
         active: true,
-        tooltip: '再生位置に追従する',
+        tooltip: context.l10n.followPosition,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Text('追従',
+        child: Text(context.l10n.follow,
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
@@ -578,7 +579,7 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
           top: 2,
           child: IgnorePointer(
             child: badge([
-              Text('音量 −${(-_normGainDb).round()}dB', style: textStyle),
+              Text(context.l10n.volumeReduced((-_normGainDb).round()), style: textStyle),
             ]),
           ),
         ),
@@ -588,10 +589,10 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
           right: 0,
           bottom: 2,
           child: Center(
-            child: badge(const [
+            child: badge([
               spinner,
               SizedBox(width: AppSpacing.xs),
-              Text('波形を読込中...', style: textStyle),
+              Text(context.l10n.waveformLoading, style: textStyle),
             ]),
           ),
         ),
@@ -609,16 +610,16 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
                   // 例外の生文字列は長押し（tooltip）で見られるようにし、表示は短く
                   Tooltip(
                     message: waveformError,
-                    child: badge(const [
-                      Text('波形を取得できませんでした', style: textStyle),
+                    child: badge([
+                      Text(context.l10n.waveformFailed, style: textStyle),
                     ]),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   if (_retrying)
-                    badge(const [
+                    badge([
                       spinner,
                       SizedBox(width: AppSpacing.xs),
-                      Text('再取得中...', style: textStyle),
+                      Text(context.l10n.refetching, style: textStyle),
                     ])
                   else if (widget.onRetryWaveform != null)
                     Material(
@@ -627,10 +628,10 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: widget.onRetryWaveform,
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.symmetric(
                               horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-                          child: Text('リトライ',
+                          child: Text(context.l10n.retry2,
                               style: TextStyle(
                                   fontSize: 11,
                                   color: Colors.white,
@@ -762,8 +763,8 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
                         highlight: isZoomed,
                         onMinus: !compact && isZoomed ? _zoomOut : null,
                         onPlus: !compact && _zoomLevel < 128.0 ? _zoomIn : null,
-                        minusTooltip: 'ズームアウト',
-                        plusTooltip: 'ズームイン',
+                        minusTooltip: context.l10n.zoomOut,
+                        plusTooltip: context.l10n.zoomIn,
                       )
                     : null),
             trailing: widget.timeRowTrailing,
@@ -840,7 +841,7 @@ class _LoopSeekbarState extends ConsumerState<LoopSeekbar> {
           ),
           if (widget.onToggleCompact != null) ...[
             const SizedBox(width: AppSpacing.xs),
-            _toggleButton(Icons.unfold_more, '波形表示'),
+            _toggleButton(Icons.unfold_more, context.l10n.waveformView),
           ],
         ],
       ),
@@ -1672,7 +1673,7 @@ class SeekTimeRow extends StatelessWidget {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
               visualDensity: VisualDensity.compact,
-              tooltip: compact ? '波形表示' : 'コンパクト表示',
+              tooltip: compact ? context.l10n.waveformView : context.l10n.compactView,
             ),
         ],
       ),
@@ -1689,8 +1690,8 @@ class ZoomStepper extends StatelessWidget {
     required this.onMinus,
     required this.onPlus,
     this.highlight = false,
-    this.minusTooltip = '縮小',
-    this.plusTooltip = '拡大',
+    this.minusTooltip,
+    this.plusTooltip,
   });
 
   /// 倍率の表示（「1.0x」「16x」など）
@@ -1700,8 +1701,8 @@ class ZoomStepper extends StatelessWidget {
 
   /// 拡大しているとき（数字を緑に）
   final bool highlight;
-  final String minusTooltip;
-  final String plusTooltip;
+  final String? minusTooltip;
+  final String? plusTooltip;
 
   static const _buttonWidth = 26.0;
   static const _labelWidth = 36.0;
@@ -1714,7 +1715,7 @@ class ZoomStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     // IconButton は Material 3 の最小サイズ（40px）が効いて枠からはみ出すので、大きさを決めて置く
-    Widget button(IconData icon, String tooltip, VoidCallback? onTap) => SizedBox(
+    Widget button(IconData icon, String? tooltip, VoidCallback? onTap) => SizedBox(
           width: _buttonWidth,
           height: 36,
           child: IconButton(

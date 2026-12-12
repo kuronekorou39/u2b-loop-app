@@ -52,7 +52,11 @@ class App extends ConsumerWidget {
       ],
       builder: (context, child) {
         // 画面の外（通知・エラー文・サービス）で使う言葉も、表示中の言語にそろえる
-        L10n.use(Localizations.localeOf(context));
+        if (L10n.use(Localizations.localeOf(context))) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) L10n.rebuildAll(context);
+          });
+        }
         // PiP中はActivityの内容がそのまま縮小されて映るので、
         // どの画面にいてもルートで映像だけに差し替える。
         // 画面側で切り替えると、一覧画面などからPiPに入ったときに

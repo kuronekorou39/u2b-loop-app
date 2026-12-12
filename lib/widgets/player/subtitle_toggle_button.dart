@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/subtitle_provider.dart';
 
@@ -37,22 +38,22 @@ class SubtitleToggleButton extends ConsumerWidget {
       case SubtitleMode.off:
         icon = Icons.subtitles_off;
         color = AppTheme.muted(context);
-        name = 'オフ';
+        name = context.l10n.off;
       case SubtitleMode.subtitle:
         icon = Icons.subtitles;
         color = AppTheme.accentGreen;
-        name = 'カラオケ';
+        name = context.l10n.subtitleKaraoke;
       case SubtitleMode.lyrics:
         icon = Icons.lyrics;
         color = AppTheme.accentGreen;
-        name = '歌詞';
+        name = context.l10n.subtitleLyrics;
     }
 
     return GestureDetector(
       onLongPress: onLongPress,
       child: IconButton(
         icon: Icon(icon, size: AppIconSizes.md, color: color),
-        tooltip: '字幕: $name（タップで切替、長押しで言語）',
+        tooltip: context.l10n.subtitleTip(name),
         onPressed: () {
           ref.read(subtitleModeProvider.notifier).state = switch (mode) {
             SubtitleMode.off => SubtitleMode.subtitle,

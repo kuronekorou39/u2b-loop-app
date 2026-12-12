@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n.dart';
 import '../theme/app_theme.dart';
 import 'app_sheets.dart';
 
@@ -56,22 +57,22 @@ class AppDialogs {
   static Future<bool> confirmDelete(
     BuildContext context, {
     required String message,
-    String title = '削除確認',
-    String confirmLabel = '削除',
+    String? title,
+    String? confirmLabel,
   }) async {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(title),
+        title: Text(title ?? ctx.l10n.deleteConfirmTitle),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('キャンセル'),
+            child: Text(ctx.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(confirmLabel,
+            child: Text(confirmLabel ?? ctx.l10n.delete,
                 style: const TextStyle(color: Colors.red)),
           ),
         ],
@@ -86,7 +87,7 @@ class AppDialogs {
     required String title,
     required String message,
     String confirmLabel = 'OK',
-    String cancelLabel = 'キャンセル',
+    String? cancelLabel,
     bool destructive = false,
   }) async {
     final result = await showDialog<bool>(
@@ -97,7 +98,7 @@ class AppDialogs {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(cancelLabel),
+            child: Text(cancelLabel ?? ctx.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -176,14 +177,14 @@ class _PromptDialogState extends State<_PromptDialog> {
               hintText: widget.hintText,
               isDense: true,
               border: const OutlineInputBorder(),
-              errorText: over ? '$length / $maxLength 文字' : null,
+              errorText: over ? context.l10n.charCount(length, maxLength) : null,
             ),
             onSubmitted: singleValue ? (_) => submit() : null,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('キャンセル'),
+              child: Text(context.l10n.cancel),
             ),
             TextButton(
               onPressed: over ? null : submit,

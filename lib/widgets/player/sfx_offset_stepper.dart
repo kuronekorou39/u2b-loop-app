@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../providers/player_provider.dart';
 
 /// 効果音のタイミングの補正を 10ms 刻みで動かす「−」「+20ms」「+」。
@@ -20,7 +21,7 @@ class SfxOffsetStepper extends ConsumerWidget {
       children: [
         IconButton(
           icon: const Icon(Icons.remove),
-          tooltip: '${SfxOffsetNotifier.step}ms 早く',
+          tooltip: context.l10n.msEarlier(SfxOffsetNotifier.step),
           visualDensity: VisualDensity.compact,
           onPressed: enabled && ms > -SfxOffsetNotifier.maxAbsMs
               ? () => notifier.nudge(-SfxOffsetNotifier.step)
@@ -37,7 +38,7 @@ class SfxOffsetStepper extends ConsumerWidget {
         ),
         IconButton(
           icon: const Icon(Icons.add),
-          tooltip: '${SfxOffsetNotifier.step}ms 遅く',
+          tooltip: context.l10n.msLater(SfxOffsetNotifier.step),
           visualDensity: VisualDensity.compact,
           onPressed: enabled && ms < SfxOffsetNotifier.maxAbsMs
               ? () => notifier.nudge(SfxOffsetNotifier.step)

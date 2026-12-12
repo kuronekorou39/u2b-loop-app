@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
 import 'region_range_strip.dart';
@@ -38,7 +39,7 @@ class RegionTile extends StatelessWidget {
   bool get _hasAnyPoint => pointAMs != null || pointBMs != null;
 
   String get _timeText {
-    if (!_hasAnyPoint) return '未設定';
+    if (!_hasAnyPoint) return L10n.current.notSet;
     final a = TimeUtils.formatShortNullable(
         pointAMs != null ? Duration(milliseconds: pointAMs!) : null);
     final b = TimeUtils.formatShortNullable(
@@ -112,7 +113,7 @@ class RegionTile extends StatelessWidget {
                 icon: Icon(Icons.more_vert,
                     size: AppIconSizes.sm,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-                tooltip: 'メニュー',
+                tooltip: context.l10n.menu,
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                 padding: EdgeInsets.zero,

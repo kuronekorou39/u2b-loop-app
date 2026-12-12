@@ -21,7 +21,7 @@ class PlaylistTrack {
   bool get hasRegion => region != null && region!.hasPoints;
 
   String get displayName {
-    if (region != null && region!.name != '区間 1') {
+    if (region != null && !region!.isDefaultFirstName) {
       return '${item.title} - ${region!.name}';
     }
     return item.title;

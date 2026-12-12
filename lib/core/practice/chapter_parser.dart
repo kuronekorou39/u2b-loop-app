@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import '../constants.dart';
 
 /// 動画のチャプター 1 つ。[endMs] は次のチャプターの頭（最後は動画の終わり。長さが分からなければ null）
@@ -34,7 +35,7 @@ class ChapterParser {
       for (var i = 0; i < marks.length; i++)
         (
           name: _uniqueName(
-              marks[i].name.isEmpty ? 'チャプター ${i + 1}' : marks[i].name, used),
+              marks[i].name.isEmpty ? L10n.current.chapterDefaultName(i + 1) : marks[i].name, used),
           startMs: marks[i].startMs,
           endMs: i + 1 < marks.length
               ? marks[i + 1].startMs

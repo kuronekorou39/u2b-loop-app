@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/playlist_track.dart';
 import '../../providers/player_provider.dart';
@@ -157,7 +158,7 @@ class NextTrackChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return HeaderChip(
       leading: TrackThumb(track: track, width: 32, height: 22),
-      label: '次',
+      label: context.l10n.next,
       text: track.displayName,
       onTap: onTap,
     );

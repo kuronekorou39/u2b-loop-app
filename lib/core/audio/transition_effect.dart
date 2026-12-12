@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'sfx_library.dart';
 
 /// 曲の切り替わりの演出（出ていく曲・入ってくる曲にかける処理と、重ねる効果音）。
@@ -16,50 +17,78 @@ import 'sfx_library.dart';
 /// （新しいエコーアウトは別の名前 [echoTail]）
 enum TransitionEffect {
   /// 音量の曲線だけでつなぐ
-  none('なし', 'なし'),
+  none,
 
   /// 前の曲をだんだんこもらせながら消す
-  filterSweep('フィルタースイープ', 'スイープ'),
+  filterSweep,
 
   /// 次の曲をこもった音から開いて入れる（低音が入れ替わる所で開き切る）
-  filterIn('フィルターイン', 'フィルタ入'),
+  filterIn,
 
   /// 前の曲の最後の拍を半拍ごとに繰り返し、こもらせながら消す。次の曲は切替点から
-  echoTail('エコーアウト', 'エコー'),
+  echoTail,
 
   /// 前の曲の最後の音を残響にして広げながら消す。拍を合わせないので、拍が揺れる曲にも
-  reverbTail('残響で消す', '残響'),
+  reverbTail,
 
   /// 切り替わりへ向けて吸い込むシンバルを 1 小節重ねる（大きなライザーより目立たない）
-  reverseCymbal('リバースシンバル', '逆シンバル'),
+  reverseCymbal,
 
   /// 次の曲の 1 拍目に薄くシンバルを重ねる
-  crash('クラッシュ', 'クラッシュ'),
+  crash,
 
   /// 切り替わりに向けて上がっていく効果音を重ね、前の曲はこもらせる
-  riser('ライザー', 'ライザー'),
+  riser,
 
   /// 上がっていく効果音のあと、切り替わりの瞬間に一撃
-  riserImpact('ライザー＋インパクト', 'ライザー＋'),
+  riserImpact,
 
   /// 切り替わりの瞬間に一撃と余韻を重ねる
-  impact('インパクト', 'インパクト'),
+  impact,
 
   /// 前の曲をレコードが止まるように遅くして止め、その瞬間に次の曲へ
-  brake('ブレーキ', 'ブレーキ'),
+  brake,
 
   /// 前の曲そのものを逆回転で巻き戻し、その瞬間に次の曲へ（作れなければ素材の音）
-  spinback('スピンバック', '逆回転'),
+  spinback,
 
   /// 前の曲の最後の 1 小節を 1/2 → 1/4 → 1/8 拍と細かく刻み、次の曲へ
-  loopRoll('ループロール', 'ロール');
+  loopRoll;
 
-  const TransitionEffect(this.label, this.short);
 
-  final String label;
+
+  String get label => switch (this) {
+        none => L10n.current.effectNone,
+        filterSweep => L10n.current.effectFilterSweep,
+        filterIn => L10n.current.effectFilterIn,
+        echoTail => L10n.current.effectEchoTail,
+        reverbTail => L10n.current.effectReverbTail,
+        reverseCymbal => L10n.current.effectReverseCymbal,
+        crash => L10n.current.effectCrash,
+        riser => L10n.current.effectRiser,
+        riserImpact => L10n.current.effectRiserImpact,
+        impact => L10n.current.effectImpact,
+        brake => L10n.current.effectBrake,
+        spinback => L10n.current.effectSpinback,
+        loopRoll => L10n.current.effectLoopRoll,
+      };
 
   /// 狭い所（設定の DJ ミックスの丸いボタンの下）に出す 5 文字までの名前
-  final String short;
+  String get short => switch (this) {
+        none => L10n.current.effectShortNone,
+        filterSweep => L10n.current.effectShortFilterSweep,
+        filterIn => L10n.current.effectShortFilterIn,
+        echoTail => L10n.current.effectShortEchoTail,
+        reverbTail => L10n.current.effectShortReverbTail,
+        reverseCymbal => L10n.current.effectShortReverseCymbal,
+        crash => L10n.current.effectShortCrash,
+        riser => L10n.current.effectShortRiser,
+        riserImpact => L10n.current.effectShortRiserImpact,
+        impact => L10n.current.effectShortImpact,
+        brake => L10n.current.effectShortBrake,
+        spinback => L10n.current.effectShortSpinback,
+        loopRoll => L10n.current.effectShortLoopRoll,
+      };
 
   /// 既定。こもらせて抜くのが一番自然で、効かなくても（開いたままのイコライザー）害がない
   static const defaultEffect = filterSweep;

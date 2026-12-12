@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../services/subtitle_service.dart';
 
@@ -21,9 +22,9 @@ Future<void> showSubtitleLanguageSheet(
 
   return AppSheets.actions(
     context,
-    title: '字幕の言語',
+    title: context.l10n.subtitleLanguage,
     actions: [
-      const SheetAction.heading('メイン'),
+      SheetAction.heading(context.l10n.subtitleMain),
       for (final track in tracks)
         SheetAction(
           icon: Icons.subtitles,
@@ -31,10 +32,10 @@ Future<void> showSubtitleLanguageSheet(
           selected: track.languageCode == mainLanguage,
           onTap: () => onMain(track),
         ),
-      const SheetAction.heading('サブ（小さく表示）'),
+      SheetAction.heading(context.l10n.subtitleSub),
       SheetAction(
         icon: Icons.subtitles_off,
-        label: 'なし',
+        label: context.l10n.none,
         selected: subLanguage == null,
         onTap: onClearSub,
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/practice/practice_ladder.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
@@ -47,9 +48,9 @@ class PracticeOverlay extends ConsumerWidget {
   static String _percent(double rate) => '${(rate * 100).round()}%';
 
   static String _stageHint(PracticeStage stage) => switch (stage) {
-        PracticeStage.withModel => '映像も音も出す',
-        PracticeStage.audioOnly => '映像を隠して、音だけ聞く',
-        PracticeStage.solo => '映像も音も消す',
+        PracticeStage.withModel => L10n.current.stageModelHint,
+        PracticeStage.audioOnly => L10n.current.stageAudioHint,
+        PracticeStage.solo => L10n.current.stageSoloHint,
       };
 
   @override
@@ -83,7 +84,7 @@ class PracticeOverlay extends ConsumerWidget {
         Positioned.fill(
           child: Semantics(
             button: true,
-            label: 'ミス',
+            label: context.l10n.miss,
             child: GestureDetector(
               key: const ValueKey('practiceMissArea'),
               behavior: HitTestBehavior.opaque,
@@ -103,7 +104,7 @@ class PracticeOverlay extends ConsumerWidget {
               onTap: () => AppSheets.actions(
                 context,
                 anchor: tag,
-                title: '段階',
+                title: context.l10n.stage,
                 actions: [
                   for (final stage in PracticeStage.values)
                     SheetAction(
@@ -165,7 +166,7 @@ class PracticeOverlay extends ConsumerWidget {
               Consumer(builder: (context, ref, _) {
                 final playing = ref.watch(playingProvider).valueOrNull ?? false;
                 return IconButton(
-                  tooltip: playing ? '一時停止' : '再生',
+                  tooltip: playing ? context.l10n.pause : context.l10n.play,
                   visualDensity: VisualDensity.compact,
                   style: IconButton.styleFrom(backgroundColor: _scrim),
                   icon: Icon(playing ? Icons.pause : Icons.play_arrow,
@@ -176,7 +177,7 @@ class PracticeOverlay extends ConsumerWidget {
             if (onToggleFullscreen != null)
               IconButton(
                 key: const ValueKey('practiceFullscreen'),
-                tooltip: fullscreen ? '全画面を解除' : '全画面',
+                tooltip: fullscreen ? context.l10n.fullscreenExit : context.l10n.fullscreen,
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(backgroundColor: _scrim),
                 icon: Icon(
@@ -187,7 +188,7 @@ class PracticeOverlay extends ConsumerWidget {
               ),
             Builder(
             builder: (button) => IconButton(
-              tooltip: '練習のメニュー',
+              tooltip: context.l10n.practiceMenu,
               visualDensity: VisualDensity.compact,
               style: IconButton.styleFrom(backgroundColor: _scrim),
               icon: const Icon(Icons.more_vert,
@@ -195,22 +196,22 @@ class PracticeOverlay extends ConsumerWidget {
               onPressed: () => AppSheets.actions(
                 context,
                 anchor: button,
-                title: '練習  ${_percent(session.params.startRate)} → '
+                title: '${context.l10n.practice}  ${_percent(session.params.startRate)} → '
                     '${_percent(session.params.targetRate)}',
                 actions: [
                   SheetAction(
                     icon: Icons.timer_outlined,
                     label: session.countInBeats == 0
-                        ? 'カウントイン: なし'
-                        : 'カウントイン: ${session.countInBeats} 拍',
+                        ? context.l10n.countInOff
+                        : context.l10n.countInBeats(session.countInBeats),
                     onTap: () => AppSheets.actions(
                       context,
                       anchor: button,
-                      title: 'カウントイン（見本なしの段階）',
+                      title: context.l10n.countInTitle,
                       actions: [
                         for (final n in PracticeItemState.countInChoices)
                           SheetAction(
-                            label: n == 0 ? 'なし' : '$n 拍',
+                            label: n == 0 ? context.l10n.none : context.l10n.beatsCountSpaced(n),
                             selected: n == session.countInBeats,
                             onTap: () => controller.setCountIn(n),
                           ),
@@ -221,23 +222,23 @@ class PracticeOverlay extends ConsumerWidget {
                     icon: session.clickOn
                         ? Icons.music_note
                         : Icons.music_off_outlined,
-                    label: session.clickOn ? 'クリック: オン' : 'クリック: オフ',
+                    label: session.clickOn ? context.l10n.clickOn : context.l10n.clickOff,
                     onTap: () => controller.setClick(!session.clickOn),
                   ),
                   SheetAction(
                     icon: Icons.restart_alt,
-                    label: 'この区間をやり直す',
+                    label: context.l10n.practiceResetOne,
                     onTap: controller.resetCurrent,
                   ),
                   SheetAction(
                     icon: Icons.delete_sweep_outlined,
-                    label: '全部の区間をやり直す',
+                    label: context.l10n.practiceResetAll,
                     destructive: true,
                     onTap: controller.resetAll,
                   ),
                   SheetAction(
                     icon: Icons.close,
-                    label: '練習を終える',
+                    label: context.l10n.practiceEnd,
                     onTap: controller.stop,
                   ),
                 ],
@@ -266,7 +267,7 @@ class PracticeOverlay extends ConsumerWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('ミス',
+                            Text(context.l10n.miss,
                                 style: text.labelLarge?.copyWith(
                                     color: AppTheme.accentRed,
                                     fontWeight: FontWeight.w700)),
@@ -274,7 +275,7 @@ class PracticeOverlay extends ConsumerWidget {
                             const Icon(Icons.undo,
                                 size: AppIconSizes.s, color: Colors.white),
                             const SizedBox(width: AppSpacing.xs),
-                            Text('取り消す',
+                            Text(context.l10n.undoVerb,
                                 style: text.labelLarge
                                     ?.copyWith(color: Colors.white)),
                           ],
@@ -348,9 +349,9 @@ class _Cover extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               switch (stage) {
-                PracticeStage.withModel => '動画は非表示',
-                PracticeStage.audioOnly => '音だけを聞いて弾く',
-                PracticeStage.solo => '何も見ず、聞かずに弾く',
+                PracticeStage.withModel => context.l10n.videoHidden,
+                PracticeStage.audioOnly => context.l10n.audioOnlyCue,
+                PracticeStage.solo => context.l10n.soloCue,
               },
               style: Theme.of(context)
                   .textTheme

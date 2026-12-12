@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/playlist_mode.dart' as pl;
 import '../../providers/player_provider.dart';
@@ -83,9 +84,9 @@ class PlaylistBottomBar extends ConsumerWidget {
       pl.RepeatMode.single => (Icons.repeat_one, true),
     };
     final repeatTooltip = switch (repeatMode) {
-      pl.RepeatMode.none => 'リピートなし',
-      pl.RepeatMode.all => '全曲リピート',
-      pl.RepeatMode.single => '1曲リピート',
+      pl.RepeatMode.none => context.l10n.repeatOff,
+      pl.RepeatMode.all => context.l10n.repeatAll,
+      pl.RepeatMode.single => context.l10n.repeatOne,
     };
 
     return PlayerGlassBar(
@@ -98,12 +99,12 @@ class PlaylistBottomBar extends ConsumerWidget {
           icon: Icons.shuffle,
           on: shuffle,
           onPressed: onShuffle,
-          tooltip: 'シャッフル',
+          tooltip: context.l10n.shuffle,
         ),
         TransportIconButton(
           icon: Icons.skip_previous_rounded,
           onPressed: onPrev,
-          tooltip: '前の曲',
+          tooltip: context.l10n.prevSong,
         ),
         BigPlayButton(
           playing: playing,
@@ -114,7 +115,7 @@ class PlaylistBottomBar extends ConsumerWidget {
         TransportIconButton(
           icon: Icons.skip_next_rounded,
           onPressed: onNext,
-          tooltip: '次の曲',
+          tooltip: context.l10n.nextSong,
         ),
         ToggleIconButton(
           icon: repeatIcon,
@@ -128,14 +129,14 @@ class PlaylistBottomBar extends ConsumerWidget {
               GlassPill(
                 onTap: onFinishEdit,
                 active: true,
-                tooltip: 'AB 区間の編集を終える',
+                tooltip: context.l10n.editAbFinish,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.check,
                         size: AppIconSizes.sm, color: AppTheme.accentGreen),
                     const SizedBox(width: AppSpacing.sm),
-                    Text('終了',
+                    Text(context.l10n.finish,
                         style: theme.textTheme.labelMedium!
                             .copyWith(color: AppTheme.accentGreen)),
                   ],
@@ -149,8 +150,8 @@ class PlaylistBottomBar extends ConsumerWidget {
               GlassPill(
                 onTap: onRegister,
                 tooltip: onRegister == null
-                    ? 'A と B を決めると区間として登録できます'
-                    : 'この A–B を区間として登録',
+                    ? context.l10n.regionSaveNeedAb
+                    : context.l10n.regionSaveThis,
                 padding: const EdgeInsets.all(9),
                 child: Icon(Icons.save_alt,
                     size: AppIconSizes.md,
@@ -161,7 +162,7 @@ class PlaylistBottomBar extends ConsumerWidget {
         GlassPill(
           onTap: onToggleList,
           active: listOpen,
-          tooltip: listOpen ? 'トラックを閉じる' : 'トラックを開く',
+          tooltip: listOpen ? context.l10n.tracksClose : context.l10n.tracksOpen,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -169,7 +170,7 @@ class PlaylistBottomBar extends ConsumerWidget {
                   size: AppIconSizes.sm,
                   color: listOpen ? AppTheme.accentGreen : null),
               const SizedBox(width: AppSpacing.sm),
-              Text('トラック',
+              Text(context.l10n.tracks,
                   style: theme.textTheme.labelMedium!.copyWith(
                       color: listOpen ? AppTheme.accentGreen : null)),
               const SizedBox(width: AppSpacing.xs),
@@ -186,7 +187,7 @@ class PlaylistBottomBar extends ConsumerWidget {
           onTap: onToggleFirstVerse,
           onLongPress: onEditFirstVerse,
           active: firstVerse,
-          tooltip: '1番だけ（長押しで範囲）',
+          tooltip: context.l10n.verseOnlyTip,
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg, vertical: 9),
           child: Row(
@@ -199,7 +200,7 @@ class PlaylistBottomBar extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                '1番',
+                context.l10n.firstVerse,
                 style: theme.textTheme.labelMedium!.copyWith(
                   color: firstVerse ? AppTheme.accentGreen : null,
                 ),
@@ -210,7 +211,7 @@ class PlaylistBottomBar extends ConsumerWidget {
         const SizedBox(width: AppSpacing.md),
         GlassPill(
           onTap: onMore,
-          tooltip: 'その他',
+          tooltip: context.l10n.more,
           padding: const EdgeInsets.all(9),
           child: const Icon(Icons.more_horiz, size: AppIconSizes.md),
         ),

@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'crossfade_curve.dart';
 import 'transition_effect.dart';
 
@@ -5,17 +6,20 @@ import 'transition_effect.dart';
 /// 個々の設定がどの段階とも一致しなければカスタム（[DjLevel.of] が null）
 enum DjLevel {
   /// 曲には手を加えず、きれいに重ねるだけ（等パワー・8 拍・演出・効果音・テンポ合わせなし）
-  gentle('控えめ'),
+  gentle,
 
   /// おまかせ（曲の組み合わせからつなぎ方を選ぶ。v1.135 までの既定）
-  normal('普通'),
+  normal,
 
   /// おまかせを、溶かす（32 拍で気づかせない）・盛り上げ（効果音は控えめにたまに）・
   /// 切り替え（テンポが合わない組）から選ぶ。同じタイプは続けない
-  pro('ガチ');
+  pro;
 
-  const DjLevel(this.label);
-  final String label;
+  String get label => switch (this) {
+        gentle => L10n.current.mixLevelGentle,
+        normal => L10n.current.mixLevelNormal,
+        pro => L10n.current.mixLevelPro,
+      };
 
   static const defaultLevel = pro;
 

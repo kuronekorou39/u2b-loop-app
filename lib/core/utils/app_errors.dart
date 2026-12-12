@@ -1,3 +1,4 @@
+import '../l10n.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -16,32 +17,32 @@ class AppErrors {
 
   static String describe(Object e) {
     if (e is SocketException || e is HandshakeException) {
-      return 'ネットワークに接続できません';
+      return L10n.current.errNetwork;
     }
     if (e is TimeoutException) {
-      return '時間内に応答がありませんでした（通信が遅いか、相手が混んでいます）';
+      return L10n.current.errTimeout;
     }
     // 購入が必要・見つからない は VideoUnplayableException のサブクラスなので先に見る
-    if (e is VideoRequiresPurchaseException) return '購入が必要な動画です';
+    if (e is VideoRequiresPurchaseException) return L10n.current.errPurchase;
     if (e is VideoUnavailableException) {
-      return '動画が見つかりません（非公開・削除・限定公開の可能性）';
+      return L10n.current.errNotFound;
     }
     if (e is VideoUnplayableException) return _unplayable(e.toString());
     if (e is RequestLimitExceededException) {
-      return 'YouTube へのアクセスが多すぎます。少し待ってからやり直してください';
+      return L10n.current.errRateLimit;
     }
     if (e is TransientFailureException) {
-      return 'YouTube が一時的に応答しませんでした。やり直してください';
+      return L10n.current.errTransient;
     }
-    if (e is FileSystemException) return 'ファイルを読み書きできません';
-    if (e is FormatException) return 'データの形式が読めません';
+    if (e is FileSystemException) return L10n.current.errFile;
+    if (e is FormatException) return L10n.current.errFormat;
 
     // それ以外: 「Exception: 」「Bad state: 」のような型名の前置きを外し、長すぎれば切る
     var text = e.toString().trim();
     text = text.replaceFirst(
         RegExp(r'^([A-Za-z_]*(Exception|Error)|Bad state|Invalid argument(\(s\))?):\s*'),
         '');
-    if (text.isEmpty) return '不明なエラー';
+    if (text.isEmpty) return L10n.current.errUnknown;
     if (text.length > _maxLength) text = '${text.substring(0, _maxLength)}…';
     return text;
   }
@@ -59,43 +60,43 @@ class AppErrors {
   }
 
   /// 再生できない理由のうち、時間をおけば直ることがあるもの
-  static final _temporaryLabels = {
+  static Set<String> get _temporaryLabels => {
     _unplayableRules[1].$2, // ボット判定
     _unplayableRules[5].$2, // ライブ配信中・配信前
   };
 
   /// 再生できない理由ごとの文。YouTube が返す理由（英語。表示言語によっては日本語）の
   /// 決まり文句で見分ける。上から順に見て最初に当たったもの
-  static final _unplayableRules = <(RegExp, String)>[
+  static List<(RegExp, String)> get _unplayableRules => [
     (
       // 「Sign in to confirm your age」「This video may be inappropriate for some users.」
       // （内容の警告「…to some viewers」は contentCheckOk で通るのでここには来ない）
       _r(r'confirm your age|age[- ]restrict|inappropriate for some users|年齢|一部のユーザーに適さない'),
-      '年齢制限のある動画です。YouTube にログインしないと再生できないため、このアプリでは開けません',
+      L10n.current.errAge,
     ),
     (
       _r(r'not a bot|ボットでない'),
-      'YouTube にボットと判定されました。少し時間をおいてやり直してください',
+      L10n.current.errBot,
     ),
     (
       _r(r'members[- ]only|join this channel|メンバー'),
-      'チャンネルのメンバー限定の動画です',
+      L10n.current.errMembers,
     ),
     (
       _r(r'country|region|お住まいの国|地域'),
-      'この地域では再生できない動画です（地域制限）',
+      L10n.current.errRegion,
     ),
     (
       _r(r'private|非公開'),
-      '非公開の動画です',
+      L10n.current.errPrivate,
     ),
     (
       _r(r'live stream|live event|premiere|ライブ|プレミア'),
-      'ライブ配信中・配信前の動画は再生できません',
+      L10n.current.errLive,
     ),
     (
       _r(r'removed|terminated|削除'),
-      '削除された動画です',
+      L10n.current.errRemoved,
     ),
   ];
 
@@ -110,10 +111,10 @@ class AppErrors {
     for (final (pattern, label) in _unplayableRules) {
       if (pattern.hasMatch(text)) return label;
     }
-    if (reason.isEmpty) return '再生できない動画です';
+    if (reason.isEmpty) return L10n.current.errUnplayable;
     final shown = reason.length > _maxLength
         ? '${reason.substring(0, _maxLength)}…'
         : reason;
-    return '再生できない動画です（YouTube: $shown）';
+    return L10n.current.errUnplayableReason(shown);
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../core/l10n.dart';
 import '../core/audio/energy_profile.dart';
 import '../core/audio/beat_grid.dart';
 import '../core/audio/mix_point_detector.dart';
@@ -587,7 +588,7 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
         await Future.delayed(Duration(seconds: waitSec));
         shouldRetry = true;
       } else {
-        item.fetchStatus = 'error:レート制限。しばらく待ってからリトライしてください';
+        item.fetchStatus = 'error:${L10n.current.fetchRateLimited}';
         await _updateIfKept(item);
       }
     } catch (e) {
@@ -721,7 +722,7 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
     final id = IdGenerator.next();
     final copy = LoopItem(
       id: id,
-      title: '${source.title} (コピー)',
+      title: L10n.current.copyOf(source.title),
       uri: source.uri,
       sourceType: source.sourceType,
       videoId: source.videoId,
@@ -1041,7 +1042,7 @@ class PlaylistsNotifier extends StateNotifier<List<app.Playlist>> {
     final newId = IdGenerator.next();
     final copy = app.Playlist(
       id: newId,
-      name: '${src.name} (コピー)',
+      name: L10n.current.copyOf(src.name),
       itemIds: List.from(src.itemIds),
       regionSelections: Map.fromEntries(
         src.regionSelections.entries
