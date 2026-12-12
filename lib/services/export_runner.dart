@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/l10n.dart';
 import '../core/ui/app_snack_bar.dart';
 import '../core/utils/app_errors.dart';
 import '../models/loop_item.dart';
@@ -55,7 +56,7 @@ Future<void> runItemExportFlow(
     );
   } catch (e) {
     messenger.hide();
-    messenger.show(AppSnackBar.error('書き出し失敗: ${AppErrors.describe(e)}'));
+    messenger.show(AppSnackBar.error(L10n.current.exportFailedShort(AppErrors.describe(e))));
     return;
   }
   messenger.hide();
@@ -102,14 +103,14 @@ Future<void> runExportFlow(
 
   if (end - start <= 0) {
     messenger.show(
-      AppSnackBar.info('書き出す区間の長さがありません'),
+      AppSnackBar.info(context.l10n.exportEmptyRange),
     );
     return;
   }
 
   messenger.hide();
   messenger.show(
-    AppSnackBar.progress('書き出し中...'),
+    AppSnackBar.progress(context.l10n.exporting),
   );
 
   final service = ExportService();
@@ -134,7 +135,7 @@ Future<void> showExportResult(
   final messenger = AppToast.instance;
   if (!result.success) {
     messenger.show(
-      AppSnackBar.error('書き出し失敗: ${result.error}',
+      AppSnackBar.error(L10n.current.exportFailedShort(result.error ?? ''),
           duration: const Duration(seconds: 8)),
     );
     return;
@@ -143,7 +144,7 @@ Future<void> showExportResult(
   // 端末のギャラリー（フォト）/ミュージックへ直接保存済み（API 29+）。
   if (result.savedToGallery) {
     final loc = result.outputPath;
-    final head = format == ExportFormat.audioOnly ? '保存しました' : 'フォトに保存しました';
+    final head = format == ExportFormat.audioOnly ? L10n.current.saved : L10n.current.savedToPhotos;
     messenger.show(
       AppSnackBar.success(loc != null ? '$head\n$loc' : head,
           duration: const Duration(seconds: 4)),
@@ -162,7 +163,7 @@ Future<void> showExportResult(
     );
   } catch (e) {
     messenger.show(
-      AppSnackBar.error('共有に失敗しました: ${AppErrors.describe(e)}'),
+      AppSnackBar.error(L10n.current.shareFailed(AppErrors.describe(e))),
     );
   }
 }

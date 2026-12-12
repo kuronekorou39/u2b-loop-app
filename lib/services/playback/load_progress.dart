@@ -1,3 +1,4 @@
+import '../../core/l10n.dart';
 import 'package:flutter/foundation.dart';
 
 /// 曲を開いている間の進捗と状態の文言。
@@ -5,7 +6,7 @@ import 'package:flutter/foundation.dart';
 /// 描き直せる。以前は専用の読み込み画面と Tip があったが、v1.92.0 で再生画面に
 /// 直接入る形にしたので、残るのは進捗バーと一行の文言だけ
 class LoadProgress {
-  static const initialStatus = '準備中...';
+  static String get initialStatus => L10n.current.preparing;
 
   final progress = ValueNotifier<double>(0);
   final status = ValueNotifier<String>(initialStatus);

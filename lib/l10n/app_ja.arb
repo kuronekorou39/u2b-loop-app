@@ -1639,5 +1639,342 @@
   "key": "キー",
   "thumbSelect": "サムネイル選択",
   "thumbsGetting": "サムネイルを取得中",
-  "selectAllShort": "全選択"
+  "selectAllShort": "全選択",
+  "saveTargetOffline": "アプリ内",
+  "saveTargetDevice": "端末に書き出し",
+  "bulkStopped": "やめました。",
+  "bulkSaved": "{count} 曲を保存しました",
+  "@bulkSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkExported": "{count} 曲を書き出しました",
+  "@bulkExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkFailed": "。失敗 {count} 曲: {names}",
+  "@bulkFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkFailedMore": "。失敗 {count} 曲: {names} ほか",
+  "@bulkFailedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "exportQuality360": "360p（そのまま・速い）",
+  "saveAudioOnly": "音声のみ",
+  "deleteAllReallyMessage": "{items}件のアイテム、{playlists}件のプレイリスト、{tags}件のタグが完全に失われます。",
+  "@deleteAllReallyMessage": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "playlists": {
+        "type": "int"
+      },
+      "tags": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreMessage": "アイテム {items}件・プレイリスト {playlists}件・タグ {tags}件で、今のデータをすべて置き換えます。",
+  "@backupRestoreMessage": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "playlists": {
+        "type": "int"
+      },
+      "tags": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineVideosDeleteMessage": "{count}件の保存済み動画と字幕を削除します。曲の登録やAB区間はそのまま残ります。",
+  "@offlineVideosDeleteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAllDataMessage": "アイテム・プレイリスト・タグがすべて削除されます。\nこの操作は元に戻せません。",
+  "exportFailed": "書き出しに失敗しました: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadFailedWith": "読み込みに失敗しました: {error}",
+  "@loadFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFailed": "復元に失敗しました: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "autoCacheClearMessage": "次に再生したときにまた取得します。オフライン保存した曲は消えません。",
+  "offlineVideosDeleted": "{count}件のオフライン動画を削除しました",
+  "@offlineVideosDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remainingCount": "残り {count} 件",
+  "@remainingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waveformsDeleteMessage": "次に再生したときに音声を取得して作り直します。",
+  "appliesToNewSaves": "これから保存する動画から適用されます",
+  "autoCacheCleared": "自動キャッシュを空にしました",
+  "deletedAllData": "すべてのデータを削除しました",
+  "offlineVideosNone": "オフライン動画はありません",
+  "offlineVideosDeleteAll": "オフライン動画をすべて削除",
+  "autoCacheClear": "自動キャッシュを空にする",
+  "backupExport": "バックアップを書き出す",
+  "backupRestore": "バックアップから復元",
+  "autoCacheLimit": "自動キャッシュの上限",
+  "waveformsDelete": "保存済みの波形を削除",
+  "deleteAllData": "すべてのデータを削除",
+  "deleteAllReallyTitle": "本当に削除しますか？",
+  "backupSaveTitle": "バックアップを保存",
+  "waveformsDeleted": "波形を削除しました",
+  "exported": "書き出しました",
+  "offlineVideos": "オフライン動画",
+  "autoCache": "自動キャッシュ",
+  "restored": "復元しました",
+  "backup": "バックアップ",
+  "replaceVerb": "置き換える",
+  "deletePermanently": "完全に削除",
+  "pausedState": "一時停止中",
+  "keepOnDevice": "端末に残す",
+  "thumbnails": "サムネイル",
+  "clearVerb": "空にする",
+  "calculating": "計算中…",
+  "unlimited": "無制限",
+  "storageUsed": "使用量",
+  "gettingState": "取得中",
+  "notFetched": "未取得",
+  "resume": "再開",
+  "debugPerfOverlay": "パフォーマンスオーバーレイ",
+  "debugExit": "デバッグモードを終了",
+  "debugBetaUpdates": "テスト版も受け取る",
+  "debugBeatError": "拍ずれの表示",
+  "backupNotJson": "バックアップファイルを読み取れません（JSONではありません）",
+  "backupBroken": "バックアップの中身が壊れています: {error}",
+  "@backupBroken": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupBadFormat": "バックアップファイルの形式が違います",
+  "noMuxedStream": "保存可能な音声付きストリームがありません（高解像度のみの動画）",
+  "mergeFailedReason": "映像と音声の結合に失敗しました（{reason}）",
+  "@mergeFailedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "qualityStreamFailed": "この画質のストリームを取得できませんでした",
+  "videoDownloadFailed": "映像のダウンロードに失敗しました",
+  "audioDownloadFailed": "音声のダウンロードに失敗しました",
+  "mergeFailed": "映像と音声の結合に失敗しました",
+  "audioGetFailed": "音声を取得できませんでした",
+  "downloadFailed": "ダウンロードに失敗しました",
+  "shareFailed": "共有に失敗しました: {error}",
+  "@shareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailedShort": "書き出し失敗: {error}",
+  "@exportFailedShort": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportEmptyRange": "書き出す区間の長さがありません",
+  "savedToPhotos": "フォトに保存しました",
+  "exporting": "書き出し中...",
+  "saved": "保存しました",
+  "exportNoResult": "結果が返されませんでした",
+  "gettingVideoQuality": "映像（{quality}）を取得中...",
+  "@gettingVideoQuality": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFallbackAudio": "高音質の音声を取れなかったので 96kbps で書き出します",
+  "exportFallbackHd": "高画質で取れなかったので 360p で書き出します",
+  "exportFallbackNoHd": "高画質の映像が無いので 360p で書き出します",
+  "exportFallbackNoAudio": "音声を取れなかったので 360p で書き出します",
+  "exportFallbackNoVideo": "映像を取れなかったので 360p で書き出します",
+  "exportFallbackMerge": "結合に失敗したので 360p で書き出します",
+  "videoAudioPrepareFailed": "映像と音声を用意できませんでした",
+  "gettingHqAudio": "高音質の音声を取得中...",
+  "gettingVideoInfo": "映像の情報を取得中...",
+  "mergingVideoAudio": "映像と音声を結合中...",
+  "videoGetFailed": "動画の取得に失敗しました: {error}",
+  "@videoGetFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "qualityGetFailed": "画質の取得に失敗しました: {error}",
+  "@qualityGetFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "joinedTitle": "{title} ({count}区間)",
+  "@joinedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveInAppYoutubeOnly": "アプリ内に保存できるのは YouTube の曲だけです",
+  "savedInAppSubtitles": "アプリ内に保存しました（{detail}・字幕付き）",
+  "@savedInAppSubtitles": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionRange": "区間 {range}",
+  "@sectionRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "保存失敗: {error}",
+  "@saveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "savedInApp": "アプリ内に保存しました（{detail}）",
+  "@savedInApp": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkNothing": "保存する曲がありません（すべて保存済み）",
+  "exportNoSource": "書き出せる動画ソースがありません",
+  "qualityNone": "保存できる画質が見つかりません",
+  "standardQualityFast": "標準（96kbps・速い）",
+  "bulkSaving": "まとめて保存中...",
+  "preparingVideo": "動画を準備中...",
+  "saveInApp": "アプリ内に保存",
+  "saving": "保存中...",
+  "saveTo": "保存先",
+  "highQuality": "高音質",
+  "allRegionsJoined": "全区間",
+  "saveKind": "種類",
+  "videoQuality": "画質",
+  "audioQuality": "音質",
+  "saveRange": "範囲",
+  "updateMessageBeta": "v{version}（テスト版）が利用可能です。\nダウンロードしてインストールしますか？",
+  "@updateMessageBeta": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateMessage": "v{version} が利用可能です。\nダウンロードしてインストールしますか？",
+  "@updateMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLatest": "最新版です（v{version}）",
+  "@updateLatest": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "更新を確認できませんでした",
+  "updateAvailable": "アップデートがあります",
+  "download": "ダウンロード",
+  "later": "あとで",
+  "noPlayableStream": "再生可能なストリームがありません",
+  "preparing": "準備中...",
+  "loadingOffline": "オフラインキャッシュを読み込み中...",
+  "loadingFromCache": "キャッシュから読み込み中...",
+  "loadingStreamInfo": "ストリーム情報を解析中...",
+  "preparingPlayer": "プレーヤーを準備中...",
+  "loadingMetadata": "メタデータを取得中...",
+  "playingNow": "再生中",
+  "loadDone": "読み込み完了",
+  "loadingTapCancel": "読込中...（タップでキャンセル）",
+  "loadTimeout": "読込タイムアウト。操作可能です。",
+  "waveformFailedShort": "波形取得失敗",
+  "wholeSongRange": "曲全体"
 }

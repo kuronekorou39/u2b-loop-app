@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../../core/l10n.dart';
 import '../../models/loop_item.dart';
 import '../../models/video_source.dart';
 import '../../providers/player_provider.dart';
@@ -127,7 +128,7 @@ class PlayerLoader {
   /// 進捗を満たして終える。呼び出し側はこの後で動画枠を再生に切り替える
   void finish() {
     if (!isMounted()) throw const LoadAborted();
-    progress.step(1.0, '読み込み完了');
+    progress.step(1.0, L10n.current.loadDone);
     progress.end();
   }
 }

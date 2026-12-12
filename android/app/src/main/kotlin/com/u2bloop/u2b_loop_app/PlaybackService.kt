@@ -19,16 +19,27 @@ class PlaybackService : Service() {
         const val ACTION_PLAY_PAUSE = "com.u2bloop.ACTION_PLAY_PAUSE"
         const val ACTION_PREV = "com.u2bloop.ACTION_PREV"
         const val ACTION_NEXT = "com.u2bloop.ACTION_NEXT"
+
+        private var running: PlaybackService? = null
+
+        /// 言語が変わったとき、出ている通知とチャンネルの名前を作り直す
+        fun refreshLanguage() {
+            running?.run {
+                createNotificationChannel()
+                updateNotification()
+            }
+        }
     }
 
     private var mediaSession: MediaSessionCompat? = null
     private var isPlaying = true
-    private var currentTitle = "再生中"
+    private var currentTitle = AppLanguage.tr("再生中", "Playing")
     private var isPlaylist = false
     private var thumbnailPath: String? = null
 
     override fun onCreate() {
         super.onCreate()
+        running = this
         createNotificationChannel()
         setupMediaSession()
     }
@@ -59,7 +70,7 @@ class PlaybackService : Service() {
         }
 
         // 通常の開始コマンド
-        currentTitle = intent.getStringExtra("title") ?: "再生中"
+        currentTitle = intent.getStringExtra("title") ?: AppLanguage.tr("再生中", "Playing")
         isPlaying = intent.getBooleanExtra("playing", true)
         isPlaylist = intent.getBooleanExtra("isPlaylist", false)
         intent.getStringExtra("thumbnailPath")?.let { thumbnailPath = it }
@@ -106,6 +117,7 @@ class PlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        running = null
         try { mediaSession?.isActive = false } catch (_: Exception) {}
         mediaSession?.release()
         mediaSession = null
@@ -196,20 +208,20 @@ class PlaybackService : Service() {
 
         if (isPlaylist) {
             builder.addAction(
-                android.R.drawable.ic_media_previous, "前の曲",
+                android.R.drawable.ic_media_previous, AppLanguage.tr("前の曲", "Previous song"),
                 buildActionIntent(ACTION_PREV, 1))
             actionIndices.add(idx++)
         }
 
         builder.addAction(
             if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
-            if (isPlaying) "一時停止" else "再生",
+            if (isPlaying) AppLanguage.tr("一時停止", "Pause") else AppLanguage.tr("再生", "Play"),
             buildActionIntent(ACTION_PLAY_PAUSE, 0))
         actionIndices.add(idx++)
 
         if (isPlaylist) {
             builder.addAction(
-                android.R.drawable.ic_media_next, "次の曲",
+                android.R.drawable.ic_media_next, AppLanguage.tr("次の曲", "Next song"),
                 buildActionIntent(ACTION_NEXT, 2))
             actionIndices.add(idx++)
         }
@@ -243,10 +255,10 @@ class PlaybackService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "再生中",
+                AppLanguage.tr("再生中", "Playing"),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "バックグラウンド再生中の通知"
+                description = AppLanguage.tr("バックグラウンド再生中の通知", "Shown while playing in the background")
                 setShowBadge(false)
             }
             val manager = getSystemService(NotificationManager::class.java)

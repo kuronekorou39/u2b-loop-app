@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:media_kit/media_kit.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../../core/l10n.dart';
 import '../../core/audio/audio_quality.dart';
 import '../../models/loop_item.dart';
 import '../../providers/data_provider.dart';
@@ -115,9 +116,9 @@ class MediaOpener {
     if (offline != null) {
       // オフライン保存済み: 通信なしでローカルファイルを再生
       quality.set(player, AudioQuality.offline);
-      _step(0.40, 'オフラインキャッシュを読み込み中...');
+      _step(0.40, L10n.current.loadingOffline);
       media = OpenedMedia(uri: offline, origin: MediaOrigin.offline);
-      _step(0.70, 'プレーヤーを準備中...');
+      _step(0.70, L10n.current.preparingPlayer);
       await player.open(Media(offline), play: false);
     } else if (item.isYouTube && item.videoId != null) {
       final videoId = item.videoId!;
@@ -125,9 +126,9 @@ class MediaOpener {
       // 自動キャッシュに映像が残っていれば通信なしで開く（マニフェストも取らない）
       var local = await MediaCache.existingVideo(videoId);
       if (local != null) {
-        _step(0.40, 'キャッシュから読み込み中...');
+        _step(0.40, L10n.current.loadingFromCache);
       } else {
-        _step(0.15, 'ストリーム情報を解析中...');
+        _step(0.15, L10n.current.loadingStreamInfo);
         // 年齢制限などで開けない曲は残して、プレイリストでは飛ばす
         manifest = await UnplayableWatch.fetch<StreamManifest>(
             _read(loopItemsProvider.notifier),
@@ -166,16 +167,16 @@ class MediaOpener {
         manifest: manifest,
       );
       quality.set(player, AudioQuality.standard);
-      _step(0.50, 'プレーヤーを準備中...');
+      _step(0.50, L10n.current.preparingPlayer);
       final opening = player.open(Media(media.uri), play: false);
       await (streamOpenTimeout == null
           ? opening
           : opening.timeout(streamOpenTimeout));
     } else {
       quality.set(player, AudioQuality.local);
-      _step(0.30, 'ファイルを読み込み中...');
+      _step(0.30, L10n.current.loadingFile);
       media = OpenedMedia(uri: item.uri, origin: MediaOrigin.local);
-      _step(0.65, 'プレーヤーを準備中...');
+      _step(0.65, L10n.current.preparingPlayer);
       await player.open(Media(item.uri), play: false);
     }
     onOpened?.call(media);
@@ -203,7 +204,7 @@ class MediaOpener {
   /// duration が取れるまで無音で短く鳴らす
   Future<void> _waitForMetadata(Player player, Duration wait) async {
     if (player.state.duration != Duration.zero) return;
-    _step(0.90, 'メタデータを取得中...');
+    _step(0.90, L10n.current.loadingMetadata);
     // 鳴っている側の音量に戻す（先読み側は前の曲のフェードで 0 のままのことがある。
     // 再生画面で開くときは開く側が鳴っている側なので、元の音量に戻る）
     final restore = _read(playerProvider).state.volume;
@@ -231,7 +232,7 @@ class MediaOpener {
   Future<void> _attachHqAudio(Player player, Future<String?> hqAudio,
       Duration wait, AudioQualityNotifier quality,
       {required bool silentVideo, AudioOnlyStreamInfo? soleAudio}) async {
-    _step(0.95, '高音質の音声を取得中...');
+    _step(0.95, L10n.current.gettingHqAudio);
     var timedOut = false;
     final path = await hqAudio.timeout(wait, onTimeout: () {
       timedOut = true;

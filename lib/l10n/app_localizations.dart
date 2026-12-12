@@ -4075,6 +4075,768 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'全選択'**
   String get selectAllShort;
+
+  /// No description provided for @saveTargetOffline.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内'**
+  String get saveTargetOffline;
+
+  /// No description provided for @saveTargetDevice.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末に書き出し'**
+  String get saveTargetDevice;
+
+  /// No description provided for @bulkStopped.
+  ///
+  /// In ja, this message translates to:
+  /// **'やめました。'**
+  String get bulkStopped;
+
+  /// No description provided for @bulkSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 曲を保存しました'**
+  String bulkSaved(int count);
+
+  /// No description provided for @bulkExported.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 曲を書き出しました'**
+  String bulkExported(int count);
+
+  /// No description provided for @bulkFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'。失敗 {count} 曲: {names}'**
+  String bulkFailed(int count, String names);
+
+  /// No description provided for @bulkFailedMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'。失敗 {count} 曲: {names} ほか'**
+  String bulkFailedMore(int count, String names);
+
+  /// No description provided for @exportQuality360.
+  ///
+  /// In ja, this message translates to:
+  /// **'360p（そのまま・速い）'**
+  String get exportQuality360;
+
+  /// No description provided for @saveAudioOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'音声のみ'**
+  String get saveAudioOnly;
+
+  /// No description provided for @deleteAllReallyMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{items}件のアイテム、{playlists}件のプレイリスト、{tags}件のタグが完全に失われます。'**
+  String deleteAllReallyMessage(int items, int playlists, int tags);
+
+  /// No description provided for @backupRestoreMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'アイテム {items}件・プレイリスト {playlists}件・タグ {tags}件で、今のデータをすべて置き換えます。'**
+  String backupRestoreMessage(int items, int playlists, int tags);
+
+  /// No description provided for @offlineVideosDeleteMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件の保存済み動画と字幕を削除します。曲の登録やAB区間はそのまま残ります。'**
+  String offlineVideosDeleteMessage(int count);
+
+  /// No description provided for @deleteAllDataMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'アイテム・プレイリスト・タグがすべて削除されます。\nこの操作は元に戻せません。'**
+  String get deleteAllDataMessage;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しに失敗しました: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @loadFailedWith.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込みに失敗しました: {error}'**
+  String loadFailedWith(String error);
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'復元に失敗しました: {error}'**
+  String restoreFailed(String error);
+
+  /// No description provided for @autoCacheClearMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'次に再生したときにまた取得します。オフライン保存した曲は消えません。'**
+  String get autoCacheClearMessage;
+
+  /// No description provided for @offlineVideosDeleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件のオフライン動画を削除しました'**
+  String offlineVideosDeleted(int count);
+
+  /// No description provided for @remainingCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'残り {count} 件'**
+  String remainingCount(int count);
+
+  /// No description provided for @waveformsDeleteMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'次に再生したときに音声を取得して作り直します。'**
+  String get waveformsDeleteMessage;
+
+  /// No description provided for @appliesToNewSaves.
+  ///
+  /// In ja, this message translates to:
+  /// **'これから保存する動画から適用されます'**
+  String get appliesToNewSaves;
+
+  /// No description provided for @autoCacheCleared.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動キャッシュを空にしました'**
+  String get autoCacheCleared;
+
+  /// No description provided for @deletedAllData.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのデータを削除しました'**
+  String get deletedAllData;
+
+  /// No description provided for @offlineVideosNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフライン動画はありません'**
+  String get offlineVideosNone;
+
+  /// No description provided for @offlineVideosDeleteAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフライン動画をすべて削除'**
+  String get offlineVideosDeleteAll;
+
+  /// No description provided for @autoCacheClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動キャッシュを空にする'**
+  String get autoCacheClear;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップを書き出す'**
+  String get backupExport;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップから復元'**
+  String get backupRestore;
+
+  /// No description provided for @autoCacheLimit.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動キャッシュの上限'**
+  String get autoCacheLimit;
+
+  /// No description provided for @waveformsDelete.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存済みの波形を削除'**
+  String get waveformsDelete;
+
+  /// No description provided for @deleteAllData.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのデータを削除'**
+  String get deleteAllData;
+
+  /// No description provided for @deleteAllReallyTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'本当に削除しますか？'**
+  String get deleteAllReallyTitle;
+
+  /// No description provided for @backupSaveTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップを保存'**
+  String get backupSaveTitle;
+
+  /// No description provided for @waveformsDeleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'波形を削除しました'**
+  String get waveformsDeleted;
+
+  /// No description provided for @exported.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しました'**
+  String get exported;
+
+  /// No description provided for @offlineVideos.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフライン動画'**
+  String get offlineVideos;
+
+  /// No description provided for @autoCache.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動キャッシュ'**
+  String get autoCache;
+
+  /// No description provided for @restored.
+  ///
+  /// In ja, this message translates to:
+  /// **'復元しました'**
+  String get restored;
+
+  /// No description provided for @backup.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップ'**
+  String get backup;
+
+  /// No description provided for @replaceVerb.
+  ///
+  /// In ja, this message translates to:
+  /// **'置き換える'**
+  String get replaceVerb;
+
+  /// No description provided for @deletePermanently.
+  ///
+  /// In ja, this message translates to:
+  /// **'完全に削除'**
+  String get deletePermanently;
+
+  /// No description provided for @pausedState.
+  ///
+  /// In ja, this message translates to:
+  /// **'一時停止中'**
+  String get pausedState;
+
+  /// No description provided for @keepOnDevice.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末に残す'**
+  String get keepOnDevice;
+
+  /// No description provided for @thumbnails.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイル'**
+  String get thumbnails;
+
+  /// No description provided for @clearVerb.
+  ///
+  /// In ja, this message translates to:
+  /// **'空にする'**
+  String get clearVerb;
+
+  /// No description provided for @calculating.
+  ///
+  /// In ja, this message translates to:
+  /// **'計算中…'**
+  String get calculating;
+
+  /// No description provided for @unlimited.
+  ///
+  /// In ja, this message translates to:
+  /// **'無制限'**
+  String get unlimited;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In ja, this message translates to:
+  /// **'使用量'**
+  String get storageUsed;
+
+  /// No description provided for @gettingState.
+  ///
+  /// In ja, this message translates to:
+  /// **'取得中'**
+  String get gettingState;
+
+  /// No description provided for @notFetched.
+  ///
+  /// In ja, this message translates to:
+  /// **'未取得'**
+  String get notFetched;
+
+  /// No description provided for @resume.
+  ///
+  /// In ja, this message translates to:
+  /// **'再開'**
+  String get resume;
+
+  /// No description provided for @debugPerfOverlay.
+  ///
+  /// In ja, this message translates to:
+  /// **'パフォーマンスオーバーレイ'**
+  String get debugPerfOverlay;
+
+  /// No description provided for @debugExit.
+  ///
+  /// In ja, this message translates to:
+  /// **'デバッグモードを終了'**
+  String get debugExit;
+
+  /// No description provided for @debugBetaUpdates.
+  ///
+  /// In ja, this message translates to:
+  /// **'テスト版も受け取る'**
+  String get debugBetaUpdates;
+
+  /// No description provided for @debugBeatError.
+  ///
+  /// In ja, this message translates to:
+  /// **'拍ずれの表示'**
+  String get debugBeatError;
+
+  /// No description provided for @backupNotJson.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップファイルを読み取れません（JSONではありません）'**
+  String get backupNotJson;
+
+  /// No description provided for @backupBroken.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップの中身が壊れています: {error}'**
+  String backupBroken(String error);
+
+  /// No description provided for @backupBadFormat.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップファイルの形式が違います'**
+  String get backupBadFormat;
+
+  /// No description provided for @noMuxedStream.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存可能な音声付きストリームがありません（高解像度のみの動画）'**
+  String get noMuxedStream;
+
+  /// No description provided for @mergeFailedReason.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像と音声の結合に失敗しました（{reason}）'**
+  String mergeFailedReason(String reason);
+
+  /// No description provided for @qualityStreamFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'この画質のストリームを取得できませんでした'**
+  String get qualityStreamFailed;
+
+  /// No description provided for @videoDownloadFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像のダウンロードに失敗しました'**
+  String get videoDownloadFailed;
+
+  /// No description provided for @audioDownloadFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'音声のダウンロードに失敗しました'**
+  String get audioDownloadFailed;
+
+  /// No description provided for @mergeFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像と音声の結合に失敗しました'**
+  String get mergeFailed;
+
+  /// No description provided for @audioGetFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を取得できませんでした'**
+  String get audioGetFailed;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロードに失敗しました'**
+  String get downloadFailed;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有に失敗しました: {error}'**
+  String shareFailed(String error);
+
+  /// No description provided for @exportFailedShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し失敗: {error}'**
+  String exportFailedShort(String error);
+
+  /// No description provided for @exportEmptyRange.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出す区間の長さがありません'**
+  String get exportEmptyRange;
+
+  /// No description provided for @savedToPhotos.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォトに保存しました'**
+  String get savedToPhotos;
+
+  /// No description provided for @exporting.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し中...'**
+  String get exporting;
+
+  /// No description provided for @saved.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存しました'**
+  String get saved;
+
+  /// No description provided for @exportNoResult.
+  ///
+  /// In ja, this message translates to:
+  /// **'結果が返されませんでした'**
+  String get exportNoResult;
+
+  /// No description provided for @gettingVideoQuality.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像（{quality}）を取得中...'**
+  String gettingVideoQuality(String quality);
+
+  /// No description provided for @exportFallbackAudio.
+  ///
+  /// In ja, this message translates to:
+  /// **'高音質の音声を取れなかったので 96kbps で書き出します'**
+  String get exportFallbackAudio;
+
+  /// No description provided for @exportFallbackHd.
+  ///
+  /// In ja, this message translates to:
+  /// **'高画質で取れなかったので 360p で書き出します'**
+  String get exportFallbackHd;
+
+  /// No description provided for @exportFallbackNoHd.
+  ///
+  /// In ja, this message translates to:
+  /// **'高画質の映像が無いので 360p で書き出します'**
+  String get exportFallbackNoHd;
+
+  /// No description provided for @exportFallbackNoAudio.
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を取れなかったので 360p で書き出します'**
+  String get exportFallbackNoAudio;
+
+  /// No description provided for @exportFallbackNoVideo.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像を取れなかったので 360p で書き出します'**
+  String get exportFallbackNoVideo;
+
+  /// No description provided for @exportFallbackMerge.
+  ///
+  /// In ja, this message translates to:
+  /// **'結合に失敗したので 360p で書き出します'**
+  String get exportFallbackMerge;
+
+  /// No description provided for @videoAudioPrepareFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像と音声を用意できませんでした'**
+  String get videoAudioPrepareFailed;
+
+  /// No description provided for @gettingHqAudio.
+  ///
+  /// In ja, this message translates to:
+  /// **'高音質の音声を取得中...'**
+  String get gettingHqAudio;
+
+  /// No description provided for @gettingVideoInfo.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像の情報を取得中...'**
+  String get gettingVideoInfo;
+
+  /// No description provided for @mergingVideoAudio.
+  ///
+  /// In ja, this message translates to:
+  /// **'映像と音声を結合中...'**
+  String get mergingVideoAudio;
+
+  /// No description provided for @videoGetFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'動画の取得に失敗しました: {error}'**
+  String videoGetFailed(String error);
+
+  /// No description provided for @qualityGetFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'画質の取得に失敗しました: {error}'**
+  String qualityGetFailed(String error);
+
+  /// No description provided for @joinedTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{title} ({count}区間)'**
+  String joinedTitle(String title, int count);
+
+  /// No description provided for @saveInAppYoutubeOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内に保存できるのは YouTube の曲だけです'**
+  String get saveInAppYoutubeOnly;
+
+  /// No description provided for @savedInAppSubtitles.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内に保存しました（{detail}・字幕付き）'**
+  String savedInAppSubtitles(String detail);
+
+  /// No description provided for @sectionRange.
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {range}'**
+  String sectionRange(String range);
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存失敗: {error}'**
+  String saveFailed(String error);
+
+  /// No description provided for @savedInApp.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内に保存しました（{detail}）'**
+  String savedInApp(String detail);
+
+  /// No description provided for @bulkNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存する曲がありません（すべて保存済み）'**
+  String get bulkNothing;
+
+  /// No description provided for @exportNoSource.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出せる動画ソースがありません'**
+  String get exportNoSource;
+
+  /// No description provided for @qualityNone.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存できる画質が見つかりません'**
+  String get qualityNone;
+
+  /// No description provided for @standardQualityFast.
+  ///
+  /// In ja, this message translates to:
+  /// **'標準（96kbps・速い）'**
+  String get standardQualityFast;
+
+  /// No description provided for @bulkSaving.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて保存中...'**
+  String get bulkSaving;
+
+  /// No description provided for @preparingVideo.
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を準備中...'**
+  String get preparingVideo;
+
+  /// No description provided for @saveInApp.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内に保存'**
+  String get saveInApp;
+
+  /// No description provided for @saving.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存中...'**
+  String get saving;
+
+  /// No description provided for @saveTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存先'**
+  String get saveTo;
+
+  /// No description provided for @highQuality.
+  ///
+  /// In ja, this message translates to:
+  /// **'高音質'**
+  String get highQuality;
+
+  /// No description provided for @allRegionsJoined.
+  ///
+  /// In ja, this message translates to:
+  /// **'全区間'**
+  String get allRegionsJoined;
+
+  /// No description provided for @saveKind.
+  ///
+  /// In ja, this message translates to:
+  /// **'種類'**
+  String get saveKind;
+
+  /// No description provided for @videoQuality.
+  ///
+  /// In ja, this message translates to:
+  /// **'画質'**
+  String get videoQuality;
+
+  /// No description provided for @audioQuality.
+  ///
+  /// In ja, this message translates to:
+  /// **'音質'**
+  String get audioQuality;
+
+  /// No description provided for @saveRange.
+  ///
+  /// In ja, this message translates to:
+  /// **'範囲'**
+  String get saveRange;
+
+  /// No description provided for @updateMessageBeta.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{version}（テスト版）が利用可能です。\nダウンロードしてインストールしますか？'**
+  String updateMessageBeta(String version);
+
+  /// No description provided for @updateMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'v{version} が利用可能です。\nダウンロードしてインストールしますか？'**
+  String updateMessage(String version);
+
+  /// No description provided for @updateLatest.
+  ///
+  /// In ja, this message translates to:
+  /// **'最新版です（v{version}）'**
+  String updateLatest(String version);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'更新を確認できませんでした'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'アップデートがあります'**
+  String get updateAvailable;
+
+  /// No description provided for @download.
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロード'**
+  String get download;
+
+  /// No description provided for @later.
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで'**
+  String get later;
+
+  /// No description provided for @noPlayableStream.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生可能なストリームがありません'**
+  String get noPlayableStream;
+
+  /// No description provided for @preparing.
+  ///
+  /// In ja, this message translates to:
+  /// **'準備中...'**
+  String get preparing;
+
+  /// No description provided for @loadingOffline.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフラインキャッシュを読み込み中...'**
+  String get loadingOffline;
+
+  /// No description provided for @loadingFromCache.
+  ///
+  /// In ja, this message translates to:
+  /// **'キャッシュから読み込み中...'**
+  String get loadingFromCache;
+
+  /// No description provided for @loadingStreamInfo.
+  ///
+  /// In ja, this message translates to:
+  /// **'ストリーム情報を解析中...'**
+  String get loadingStreamInfo;
+
+  /// No description provided for @preparingPlayer.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレーヤーを準備中...'**
+  String get preparingPlayer;
+
+  /// No description provided for @loadingMetadata.
+  ///
+  /// In ja, this message translates to:
+  /// **'メタデータを取得中...'**
+  String get loadingMetadata;
+
+  /// No description provided for @playingNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生中'**
+  String get playingNow;
+
+  /// No description provided for @loadDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込み完了'**
+  String get loadDone;
+
+  /// No description provided for @loadingTapCancel.
+  ///
+  /// In ja, this message translates to:
+  /// **'読込中...（タップでキャンセル）'**
+  String get loadingTapCancel;
+
+  /// No description provided for @loadTimeout.
+  ///
+  /// In ja, this message translates to:
+  /// **'読込タイムアウト。操作可能です。'**
+  String get loadTimeout;
+
+  /// No description provided for @waveformFailedShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'波形取得失敗'**
+  String get waveformFailedShort;
+
+  /// No description provided for @wholeSongRange.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲全体'**
+  String get wholeSongRange;
 }
 
 class _AppLocalizationsDelegate

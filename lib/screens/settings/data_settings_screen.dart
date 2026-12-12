@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/storage/app_boxes.dart';
 import '../../core/ui/app_dialogs.dart';
 import '../../core/ui/app_snack_bar.dart';
@@ -26,9 +27,6 @@ import '../../widgets/thumbnail_queue_bar.dart';
 /// 行には今の値だけを出し、説明は確かめるダイアログに書く。消すものは右端のごみ箱
 class DataSettingsScreen extends ConsumerStatefulWidget {
   const DataSettingsScreen({super.key});
-
-  /// ページの名前（トップのボタンと同じ）
-  static const title = 'データ';
 
   /// オフライン動画の保存先（true=端末に残す[documents] / false=一時領域[cache]）
   static bool get keepOfflineVideos =>
@@ -66,13 +64,13 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
         tags: AppBoxes.tags.values.toList(),
       );
       final saved = await FilePicker.platform.saveFile(
-        dialogTitle: 'バックアップを保存',
+        dialogTitle: context.l10n.backupSaveTitle,
         fileName: BackupService.fileName(),
         bytes: Uint8List.fromList(utf8.encode(json)),
       );
-      if (saved != null) _toast(AppSnackBar.success('書き出しました'));
+      if (saved != null) _toast(AppSnackBar.success(L10n.current.exported));
     } catch (e) {
-      _toast(AppSnackBar.error('書き出しに失敗しました: ${AppErrors.describe(e)}'));
+      _toast(AppSnackBar.error(L10n.current.exportFailed(AppErrors.describe(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -95,17 +93,16 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       _toast(AppSnackBar.error(e.message));
       return;
     } catch (e) {
-      _toast(AppSnackBar.error('読み込みに失敗しました: ${AppErrors.describe(e)}'));
+      _toast(AppSnackBar.error(L10n.current.loadFailedWith(AppErrors.describe(e))));
       return;
     }
 
     if (!mounted) return;
     final confirmed = await AppDialogs.confirm(
       context,
-      title: 'バックアップから復元',
-      message: 'アイテム ${data.items.length}件・プレイリスト ${data.playlists.length}件・'
-          'タグ ${data.tags.length}件で、今のデータをすべて置き換えます。',
-      confirmLabel: '置き換える',
+      title: context.l10n.backupRestore,
+      message: context.l10n.backupRestoreMessage(data.items.length, data.playlists.length, data.tags.length),
+      confirmLabel: context.l10n.replaceVerb,
       destructive: true,
     );
     // 確認の間に裏の処理が始まっていたら置き換えない
@@ -118,13 +115,13 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       ref.invalidate(loopItemsProvider);
       ref.invalidate(playlistsProvider);
       ref.invalidate(tagsProvider);
-      _toast(AppSnackBar.success('復元しました'));
+      _toast(AppSnackBar.success(L10n.current.restored));
       if (mounted) setState(() {});
       // サムネイル画像は端末固有なのでバックアップに含めていない。裏で取り直す
       _missingThumbs = null;
       ref.read(thumbnailQueueProvider.notifier).startAll();
     } catch (e) {
-      _toast(AppSnackBar.error('復元に失敗しました: ${AppErrors.describe(e)}'));
+      _toast(AppSnackBar.error(L10n.current.restoreFailed(AppErrors.describe(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -137,7 +134,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
     final picked = await showDialog<int>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('自動キャッシュの上限'),
+        title: Text(context.l10n.autoCacheLimit),
         children: [
           RadioGroup<int>(
             groupValue: current,
@@ -162,19 +159,19 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
   Future<void> _clearMediaCache() async {
     final ok = await AppDialogs.confirm(
       context,
-      title: '自動キャッシュを空にする',
-      message: '次に再生したときにまた取得します。オフライン保存した曲は消えません。',
-      confirmLabel: '空にする',
+      title: context.l10n.autoCacheClear,
+      message: context.l10n.autoCacheClearMessage,
+      confirmLabel: context.l10n.clearVerb,
       destructive: true,
     );
     if (!ok) return;
     await MediaCache.clear();
     if (mounted) setState(() {});
-    _toast(AppSnackBar.success('自動キャッシュを空にしました'));
+    _toast(AppSnackBar.success(L10n.current.autoCacheCleared));
   }
 
   static String _mbLabel(int mb) => mb == MediaCache.unlimitedMb
-      ? '無制限'
+      ? L10n.current.unlimited
       : mb >= 1024
           ? '${(mb / 1024).toStringAsFixed(mb % 1024 == 0 ? 0 : 1)} GB'
           : '$mb MB';
@@ -182,55 +179,51 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
   Future<void> _clearWaveformCache() async {
     final ok = await AppDialogs.confirm(
       context,
-      title: '保存済みの波形を削除',
-      message: '次に再生したときに音声を取得して作り直します。',
-      confirmLabel: '削除',
+      title: context.l10n.waveformsDelete,
+      message: context.l10n.waveformsDeleteMessage,
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!ok) return;
     await WaveformCache.clear();
     if (mounted) setState(() {});
-    _toast(AppSnackBar.success('波形を削除しました'));
+    _toast(AppSnackBar.success(L10n.current.waveformsDeleted));
   }
 
   Future<void> _clearAllOfflineVideos() async {
     final cached =
         ref.read(loopItemsProvider).where((i) => i.isCached).toList();
     if (cached.isEmpty) {
-      _toast(AppSnackBar.info('オフライン動画はありません'));
+      _toast(AppSnackBar.info(context.l10n.offlineVideosNone));
       return;
     }
     final ok = await AppDialogs.confirmDelete(context,
-        title: 'オフライン動画をすべて削除',
-        message: '${cached.length}件の保存済み動画と字幕を削除します。'
-            '曲の登録やAB区間はそのまま残ります。');
+        title: context.l10n.offlineVideosDeleteAll,
+        message: context.l10n.offlineVideosDeleteMessage(cached.length));
     if (!ok) return;
     final notifier = ref.read(loopItemsProvider.notifier);
     for (final item in cached) {
       await notifier.clearCache(item.id);
     }
     if (mounted) setState(() {});
-    _toast(AppSnackBar.success('${cached.length}件のオフライン動画を削除しました'));
+    _toast(AppSnackBar.success(L10n.current.offlineVideosDeleted(cached.length)));
   }
 
   Future<void> _clearAllData() async {
     final confirmed = await AppDialogs.confirm(
       context,
-      title: 'すべてのデータを削除',
-      message: 'アイテム・プレイリスト・タグがすべて削除されます。\n'
-          'この操作は元に戻せません。',
-      confirmLabel: '削除',
+      title: context.l10n.deleteAllData,
+      message: context.l10n.deleteAllDataMessage,
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
 
     final really = await AppDialogs.confirm(
       context,
-      title: '本当に削除しますか？',
-      message: '${AppBoxes.loopItems.length}件のアイテム、'
-          '${AppBoxes.playlists.length}件のプレイリスト、'
-          '${AppBoxes.tags.length}件のタグが完全に失われます。',
-      confirmLabel: '完全に削除',
+      title: context.l10n.deleteAllReallyTitle,
+      message: context.l10n.deleteAllReallyMessage(AppBoxes.loopItems.length, AppBoxes.playlists.length, AppBoxes.tags.length),
+      confirmLabel: context.l10n.deletePermanently,
       destructive: true,
     );
     if (!really || !mounted || _replaceLocked) return;
@@ -247,7 +240,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       ref.invalidate(playlistsProvider);
       ref.invalidate(tagsProvider);
 
-      _toast(AppSnackBar.success('すべてのデータを削除しました'));
+      _toast(AppSnackBar.success(L10n.current.deletedAllData));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -270,8 +263,8 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
   }) =>
       SettingsRow(
         icon: Icons.data_usage,
-        title: '使用量',
-        subtitle: value ?? '計算中…',
+        title: context.l10n.storageUsed,
+        subtitle: value ?? context.l10n.calculating,
         trailing: _trash(clearLabel, onClear),
       );
 
@@ -282,13 +275,13 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
     if (s != null) {
       return SettingsRow(
         icon: Icons.image_outlined,
-        title: s.paused ? '一時停止中' : '取得中',
+        title: s.paused ? context.l10n.pausedState : context.l10n.gettingState,
         subtitle: s.paused
-            ? '残り ${s.total - s.done} 件'
+            ? context.l10n.remainingCount(s.total - s.done)
             : ThumbnailQueueBar.progressLabel(s),
         trailing: IconButton(
           icon: Icon(s.paused ? Icons.play_arrow : Icons.pause),
-          tooltip: s.paused ? '再開' : '一時停止',
+          tooltip: s.paused ? context.l10n.resume : context.l10n.pause,
           onPressed: s.paused ? queue.resume : queue.pause,
         ),
       );
@@ -303,13 +296,13 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
         final count = snap.data;
         return SettingsRow(
           icon: Icons.image_outlined,
-          title: '未取得',
-          subtitle: count == null ? '計算中…' : '$count 件',
+          title: context.l10n.notFetched,
+          subtitle: count == null ? context.l10n.calculating : context.l10n.itemsCount(count),
           trailing: (count ?? 0) == 0
               ? const SizedBox.shrink()
               : IconButton(
                   icon: const Icon(Icons.download),
-                  tooltip: 'サムネイルを取得',
+                  tooltip: context.l10n.thumbGet,
                   onPressed: queue.startAll,
                 ),
         );
@@ -330,72 +323,72 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       if (idle) setState(() => _missingThumbs = null);
     });
     final backup = SettingsGroup(
-      title: 'バックアップ',
+      title: context.l10n.backup,
       children: [
         SettingsRow(
           icon: Icons.upload_file,
-          title: 'バックアップを書き出す',
+          title: context.l10n.backupExport,
           onTap: _busy ? null : _exportData,
         ),
         SettingsRow(
           icon: Icons.download,
-          title: 'バックアップから復元',
+          title: context.l10n.backupRestore,
           onTap: _busy || replaceLocked ? null : _importData,
         ),
       ],
     );
     final offline = SettingsGroup(
-      title: 'オフライン動画',
+      title: context.l10n.offlineVideos,
       children: [
         FutureBuilder<int>(
           future: CacheService().totalCacheSize(),
           builder: (_, snap) => _usageRow(
             value: snap.hasData ? _mb(snap.data!) : null,
-            clearLabel: 'オフライン動画をすべて削除',
+            clearLabel: context.l10n.offlineVideosDeleteAll,
             onClear: (snap.data ?? 0) == 0 ? null : _clearAllOfflineVideos,
           ),
         ),
         SettingsSwitchRow(
           icon: Icons.sd_storage,
-          title: '端末に残す',
+          title: context.l10n.keepOnDevice,
           value: keep,
           onChanged: (v) {
             AppBoxes.settings.put(SettingsKeys.cacheToDocuments, v);
             setState(() {});
             // 保存先は保存時に決まるので、既存の動画は移動しない
-            _toast(AppSnackBar.info('これから保存する動画から適用されます'));
+            _toast(AppSnackBar.info(context.l10n.appliesToNewSaves));
           },
         ),
       ],
     );
     final thumbnails = SettingsGroup(
-      title: 'サムネイル',
+      title: context.l10n.thumbnails,
       children: [_thumbnailRow()],
     );
     // 一度聴いた曲の映像・高音質の音声（MediaCache）。消えてよい使い捨て。
     // 長い曲（MediaCache.maxDuration 超）は残さない
     final cache = SettingsGroup(
-      title: '自動キャッシュ',
+      title: context.l10n.autoCache,
       children: [
         FutureBuilder<int>(
           future: MediaCache.totalBytes(),
           builder: (_, snap) => _usageRow(
             value: snap.hasData ? _mb(snap.data!, digits: 0) : null,
-            clearLabel: '自動キャッシュを空にする',
+            clearLabel: context.l10n.autoCacheClear,
             onClear: (snap.data ?? 0) == 0 ? null : _clearMediaCache,
           ),
         ),
         // 超えたら古い順に消す
         SettingsRow(
           icon: Icons.vertical_align_top,
-          title: '上限',
+          title: context.l10n.limit,
           subtitle: _mbLabel(MediaCache.limitMb),
           onTap: _pickCacheLimit,
         ),
       ],
     );
     final waveform = SettingsGroup(
-      title: '波形',
+      title: context.l10n.waveform,
       children: [
         // 波形は 4KB/曲 なので上限は設けない。作り直したいときだけ消す
         FutureBuilder<(int, int)>(
@@ -404,9 +397,9 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
             final (count, bytes) = snap.data ?? (0, 0);
             return _usageRow(
               value: snap.hasData
-                  ? '$count 曲 · ${(bytes / 1024).toStringAsFixed(0)} KB'
+                  ? '${context.l10n.songCount(count)} · ${(bytes / 1024).toStringAsFixed(0)} KB'
                   : null,
-              clearLabel: '保存済みの波形を削除',
+              clearLabel: context.l10n.waveformsDelete,
               onClear: count == 0 ? null : _clearWaveformCache,
             );
           },
@@ -418,7 +411,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
       children: [
         SettingsRow(
           icon: Icons.delete_forever,
-          title: 'すべてのデータを削除',
+          title: context.l10n.deleteAllData,
           danger: true,
           showChevron: false,
           onTap: _busy || replaceLocked ? null : _clearAllData,
@@ -428,7 +421,7 @@ class _DataSettingsScreenState extends ConsumerState<DataSettingsScreen> {
     return Stack(
       children: [
         SettingsPage(
-          title: DataSettingsScreen.title,
+          title: context.l10n.settingsData,
           // 横は 3 列: 曲の一覧まるごとの操作（バックアップ・すべて削除）/ オフライン動画 /
           // 消えてよい使い捨て（自動キャッシュ・波形）
           wideColumns: [

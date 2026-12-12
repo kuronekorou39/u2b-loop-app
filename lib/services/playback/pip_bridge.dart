@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n.dart';
 import '../../core/native_channels.dart';
 import '../../models/loop_item.dart';
 
@@ -108,7 +109,7 @@ class PipBridge {
       Future.wait([
         updatePlayState(playing),
         updatePlaybackService(
-          title: item?.title ?? '再生中',
+          title: item?.title ?? L10n.current.playingNow,
           playing: playing,
           thumbnailPath: item?.thumbnailPath,
         ),
@@ -120,6 +121,16 @@ class PipBridge {
         'title': item.title,
         'thumbnailPath': item.thumbnailPath,
       });
+
+  /// 通知・PiP のボタン・書き出しのエラー文の言葉を、表示中の言語（'ja' / 'en'）に合わせる。
+  /// 同じ言語なら送らない
+  static Future<void> setLanguage(String code) async {
+    if (_language == code) return;
+    _language = code;
+    await _send('setLanguage', {'language': code});
+  }
+
+  static String? _language;
 
   static Future<void> stopPlaybackService() => _send('stopPlaybackService');
 

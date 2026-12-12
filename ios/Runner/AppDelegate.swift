@@ -4,6 +4,13 @@ import AVFoundation
 import AVKit
 import IOSurface
 
+/// 書き出しのエラー文の言葉。Flutter から setLanguage が届くまでは端末の言語
+enum AppLanguage {
+  static var japanese = Locale.preferredLanguages.first?.hasPrefix("ja") ?? false
+
+  static func tr(_ ja: String, _ en: String) -> String { japanese ? ja : en }
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var waveformTask: Task<Void, Never>?
@@ -106,6 +113,10 @@ import IOSurface
       let args = call.arguments as? [String: Any] ?? [:]
       // 映像の出どころと位置は、PiP の準備より先に届いても覚えておく
       switch call.method {
+      case "setLanguage":
+        AppLanguage.japanese = args["language"] as? String == "ja"
+        result(true)
+        return
       case "setPiPVideoTexture":
         PiPFrameSource.activeTextureId = (args["textureId"] as? NSNumber)?.int64Value
         result(true)
@@ -188,7 +199,7 @@ import IOSurface
           let inputUri = args["inputUri"] as? String,
           let startMs = args["startMs"] as? Int,
           let endMs = args["endMs"] as? Int else {
-      result(["success": false, "error": "パラメータが不正です"])
+      result(["success": false, "error": AppLanguage.tr("パラメータが不正です", "Invalid parameters")])
       return
     }
 
@@ -197,7 +208,7 @@ import IOSurface
 
     let outputPath = exportOutputPath(title: title, audioOnly: audioOnly)
     guard let assetURL = mediaURL(inputUri) else {
-      result(["success": false, "error": "無効な入力です"])
+      result(["success": false, "error": AppLanguage.tr("無効な入力です", "Invalid input")])
       return
     }
 
@@ -212,7 +223,7 @@ import IOSurface
       : AVAssetExportPresetPassthrough
 
     guard let exportSession = AVAssetExportSession(asset: asset, presetName: presetName) else {
-      result(["success": false, "error": "エクスポートセッションを作成できません"])
+      result(["success": false, "error": AppLanguage.tr("エクスポートセッションを作成できません", "Couldn't start the export")])
       return
     }
 
@@ -226,12 +237,14 @@ import IOSurface
         case .completed:
           result(["success": true, "outputPath": outputPath])
         case .failed:
-          let error = exportSession.error?.localizedDescription ?? "不明なエラー"
+          let error = exportSession.error?.localizedDescription ?? AppLanguage.tr("不明なエラー", "Unknown error")
           result(["success": false, "error": error])
         case .cancelled:
-          result(["success": false, "error": "エクスポートがキャンセルされました"])
+          result(["success": false, "error": AppLanguage.tr("エクスポートがキャンセルされました", "The export was cancelled")])
         default:
-          result(["success": false, "error": "エクスポート失敗 (status: \(exportSession.status.rawValue))"])
+          let status = exportSession.status.rawValue
+          result(["success": false, "error": AppLanguage.tr(
+            "エクスポート失敗 (status: \(status))", "Export failed (status: \(status))")])
         }
       }
     }
@@ -265,7 +278,7 @@ import IOSurface
       return
     }
     guard !regionExportBusy else {
-      result(["success": false, "error": "ほかの書き出しの途中です"])
+      result(["success": false, "error": AppLanguage.tr("ほかの書き出しの途中です", "Another export is in progress")])
       return
     }
     regionExportBusy = true
@@ -290,7 +303,7 @@ import IOSurface
         }
         let preset = audioOnly ? AVAssetExportPresetAppleM4A : AVAssetExportPresetHighestQuality
         guard let session = AVAssetExportSession(asset: composition, presetName: preset) else {
-          finish(["success": false, "error": "エクスポートセッションを作成できません"])
+          finish(["success": false, "error": AppLanguage.tr("エクスポートセッションを作成できません", "Couldn't start the export")])
           return
         }
         session.outputURL = URL(fileURLWithPath: outputPath)
@@ -314,7 +327,7 @@ import IOSurface
           finish(["success": false, "cancelled": true])
         default:
           try? FileManager.default.removeItem(atPath: outputPath)
-          finish(["success": false, "error": session.error?.localizedDescription ?? "不明なエラー"])
+          finish(["success": false, "error": session.error?.localizedDescription ?? AppLanguage.tr("不明なエラー", "Unknown error")])
         }
       } catch {
         finish(["success": false, "error": error.localizedDescription])
@@ -492,8 +505,8 @@ private enum MediaError: LocalizedError {
 
   var errorDescription: String? {
     switch self {
-    case .noTrack: return "書き出せるトラックがありません"
-    case .emptyRange: return "書き出す区間がありません"
+    case .noTrack: return AppLanguage.tr("書き出せるトラックがありません", "No track to export")
+    case .emptyRange: return AppLanguage.tr("書き出す区間がありません", "No section to export")
     }
   }
 }

@@ -2368,4 +2368,474 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectAllShort => 'All';
+
+  @override
+  String get saveTargetOffline => 'In app';
+
+  @override
+  String get saveTargetDevice => 'Export';
+
+  @override
+  String get bulkStopped => 'Stopped. ';
+
+  @override
+  String bulkSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count songs',
+      one: 'Saved 1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count songs',
+      one: 'Exported 1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkFailed(int count, String names) {
+    return '. $count failed: $names';
+  }
+
+  @override
+  String bulkFailedMore(int count, String names) {
+    return '. $count failed: $names and more';
+  }
+
+  @override
+  String get exportQuality360 => '360p (as is, fast)';
+
+  @override
+  String get saveAudioOnly => 'Audio only';
+
+  @override
+  String deleteAllReallyMessage(int items, int playlists, int tags) {
+    return 'You will permanently lose everything here. Songs: $items, playlists: $playlists, tags: $tags.';
+  }
+
+  @override
+  String backupRestoreMessage(int items, int playlists, int tags) {
+    return 'This replaces all your current data. The backup has songs: $items, playlists: $playlists, tags: $tags.';
+  }
+
+  @override
+  String offlineVideosDeleteMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return 'Deletes the saved video and subtitles of $_temp0. Your songs and A-B sections are kept.';
+  }
+
+  @override
+  String get deleteAllDataMessage =>
+      'All songs, playlists and tags will be deleted.\nThis can\'t be undone.';
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String loadFailedWith(String error) {
+    return 'Couldn\'t load: $error';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return 'Couldn\'t restore: $error';
+  }
+
+  @override
+  String get autoCacheClearMessage =>
+      'Songs will be loaded again the next time you play them. Songs saved offline are kept.';
+
+  @override
+  String offlineVideosDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count offline videos',
+      one: 'Deleted 1 offline video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remainingCount(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get waveformsDeleteMessage =>
+      'They will be made again from the audio the next time you play each song.';
+
+  @override
+  String get appliesToNewSaves => 'Applies to videos you save from now on';
+
+  @override
+  String get autoCacheCleared => 'Auto cache cleared';
+
+  @override
+  String get deletedAllData => 'All data deleted';
+
+  @override
+  String get offlineVideosNone => 'No offline videos';
+
+  @override
+  String get offlineVideosDeleteAll => 'Delete all offline videos';
+
+  @override
+  String get autoCacheClear => 'Clear auto cache';
+
+  @override
+  String get backupExport => 'Export a backup';
+
+  @override
+  String get backupRestore => 'Restore a backup';
+
+  @override
+  String get autoCacheLimit => 'Auto cache limit';
+
+  @override
+  String get waveformsDelete => 'Delete saved waveforms';
+
+  @override
+  String get deleteAllData => 'Delete all data';
+
+  @override
+  String get deleteAllReallyTitle => 'Delete everything?';
+
+  @override
+  String get backupSaveTitle => 'Save backup';
+
+  @override
+  String get waveformsDeleted => 'Waveforms deleted';
+
+  @override
+  String get exported => 'Exported';
+
+  @override
+  String get offlineVideos => 'Offline videos';
+
+  @override
+  String get autoCache => 'Auto cache';
+
+  @override
+  String get restored => 'Restored';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get replaceVerb => 'Replace';
+
+  @override
+  String get deletePermanently => 'Delete forever';
+
+  @override
+  String get pausedState => 'Paused';
+
+  @override
+  String get keepOnDevice => 'Keep on device';
+
+  @override
+  String get thumbnails => 'Thumbnails';
+
+  @override
+  String get clearVerb => 'Clear';
+
+  @override
+  String get calculating => 'Calculating…';
+
+  @override
+  String get unlimited => 'Unlimited';
+
+  @override
+  String get storageUsed => 'Used';
+
+  @override
+  String get gettingState => 'Loading';
+
+  @override
+  String get notFetched => 'Missing';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get debugPerfOverlay => 'Performance overlay';
+
+  @override
+  String get debugExit => 'Turn off debug mode';
+
+  @override
+  String get debugBetaUpdates => 'Get beta updates';
+
+  @override
+  String get debugBeatError => 'Show beat offset';
+
+  @override
+  String get backupNotJson => 'Can\'t read the backup file (not JSON)';
+
+  @override
+  String backupBroken(String error) {
+    return 'The backup is damaged: $error';
+  }
+
+  @override
+  String get backupBadFormat => 'This isn\'t a valid backup file';
+
+  @override
+  String get noMuxedStream =>
+      'This video can\'t be saved at this quality (high resolution only)';
+
+  @override
+  String mergeFailedReason(String reason) {
+    return 'Couldn\'t combine the video and audio ($reason)';
+  }
+
+  @override
+  String get qualityStreamFailed => 'Couldn\'t get this quality';
+
+  @override
+  String get videoDownloadFailed => 'Couldn\'t download the video';
+
+  @override
+  String get audioDownloadFailed => 'Couldn\'t download the audio';
+
+  @override
+  String get mergeFailed => 'Couldn\'t combine the video and audio';
+
+  @override
+  String get audioGetFailed => 'Couldn\'t get the audio';
+
+  @override
+  String get downloadFailed => 'Download failed';
+
+  @override
+  String shareFailed(String error) {
+    return 'Couldn\'t share: $error';
+  }
+
+  @override
+  String exportFailedShort(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get exportEmptyRange => 'The section to export has no length';
+
+  @override
+  String get savedToPhotos => 'Saved to Photos';
+
+  @override
+  String get exporting => 'Exporting...';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get exportNoResult => 'No result was returned';
+
+  @override
+  String gettingVideoQuality(String quality) {
+    return 'Loading video ($quality)...';
+  }
+
+  @override
+  String get exportFallbackAudio =>
+      'Couldn\'t get high-quality audio. Exporting at 96kbps';
+
+  @override
+  String get exportFallbackHd =>
+      'Couldn\'t get a higher quality. Exporting at 360p';
+
+  @override
+  String get exportFallbackNoHd =>
+      'No higher quality available. Exporting at 360p';
+
+  @override
+  String get exportFallbackNoAudio =>
+      'Couldn\'t get the audio. Exporting at 360p';
+
+  @override
+  String get exportFallbackNoVideo =>
+      'Couldn\'t get the video. Exporting at 360p';
+
+  @override
+  String get exportFallbackMerge => 'Couldn\'t combine them. Exporting at 360p';
+
+  @override
+  String get videoAudioPrepareFailed => 'Couldn\'t prepare the video and audio';
+
+  @override
+  String get gettingHqAudio => 'Loading high-quality audio...';
+
+  @override
+  String get gettingVideoInfo => 'Loading video info...';
+
+  @override
+  String get mergingVideoAudio => 'Combining video and audio...';
+
+  @override
+  String videoGetFailed(String error) {
+    return 'Couldn\'t get the video: $error';
+  }
+
+  @override
+  String qualityGetFailed(String error) {
+    return 'Couldn\'t get the video qualities: $error';
+  }
+
+  @override
+  String joinedTitle(String title, int count) {
+    return '$title ($count sections)';
+  }
+
+  @override
+  String get saveInAppYoutubeOnly =>
+      'Only YouTube songs can be saved in the app';
+
+  @override
+  String savedInAppSubtitles(String detail) {
+    return 'Saved in the app ($detail, with subtitles)';
+  }
+
+  @override
+  String sectionRange(String range) {
+    return 'Section $range';
+  }
+
+  @override
+  String saveFailed(String error) {
+    return 'Couldn\'t save: $error';
+  }
+
+  @override
+  String savedInApp(String detail) {
+    return 'Saved in the app ($detail)';
+  }
+
+  @override
+  String get bulkNothing => 'Nothing to save (all songs are saved)';
+
+  @override
+  String get exportNoSource => 'No video to export';
+
+  @override
+  String get qualityNone => 'No quality available to save';
+
+  @override
+  String get standardQualityFast => 'Standard (96kbps, fast)';
+
+  @override
+  String get bulkSaving => 'Saving songs...';
+
+  @override
+  String get preparingVideo => 'Preparing video...';
+
+  @override
+  String get saveInApp => 'Save in app';
+
+  @override
+  String get saving => 'Saving...';
+
+  @override
+  String get saveTo => 'Save to';
+
+  @override
+  String get highQuality => 'High quality';
+
+  @override
+  String get allRegionsJoined => 'Joined';
+
+  @override
+  String get saveKind => 'Type';
+
+  @override
+  String get videoQuality => 'Quality';
+
+  @override
+  String get audioQuality => 'Audio';
+
+  @override
+  String get saveRange => 'Range';
+
+  @override
+  String updateMessageBeta(String version) {
+    return 'v$version (beta) is available.\nDownload and install it?';
+  }
+
+  @override
+  String updateMessage(String version) {
+    return 'v$version is available.\nDownload and install it?';
+  }
+
+  @override
+  String updateLatest(String version) {
+    return 'You\'re up to date (v$version)';
+  }
+
+  @override
+  String get updateCheckFailed => 'Couldn\'t check for updates';
+
+  @override
+  String get updateAvailable => 'Update available';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get noPlayableStream => 'No playable stream';
+
+  @override
+  String get preparing => 'Preparing...';
+
+  @override
+  String get loadingOffline => 'Loading saved video...';
+
+  @override
+  String get loadingFromCache => 'Loading from cache...';
+
+  @override
+  String get loadingStreamInfo => 'Loading stream info...';
+
+  @override
+  String get preparingPlayer => 'Preparing player...';
+
+  @override
+  String get loadingMetadata => 'Loading details...';
+
+  @override
+  String get playingNow => 'Playing';
+
+  @override
+  String get loadDone => 'Loaded';
+
+  @override
+  String get loadingTapCancel => 'Loading... (tap to cancel)';
+
+  @override
+  String get loadTimeout =>
+      'Loading took too long. You can use the controls again.';
+
+  @override
+  String get waveformFailedShort => 'Waveform failed';
+
+  @override
+  String get wholeSongRange => 'Full song';
 }

@@ -108,7 +108,7 @@ class MainActivity : FlutterActivity() {
         if (isPlaylist) {
             actions.add(RemoteAction(
                 Icon.createWithResource(this, android.R.drawable.ic_media_previous),
-                "前の曲", "前の曲",
+                AppLanguage.tr("前の曲", "Previous song"), AppLanguage.tr("前の曲", "Previous song"),
                 PendingIntent.getBroadcast(this, 1,
                     Intent(ACTION_PREV).setPackage(packageName),
                     PendingIntent.FLAG_IMMUTABLE)))
@@ -118,8 +118,8 @@ class MainActivity : FlutterActivity() {
             Icon.createWithResource(this, android.R.drawable.ic_media_pause)
         else
             Icon.createWithResource(this, android.R.drawable.ic_media_play)
-        actions.add(RemoteAction(ppIcon, if (isPlaying) "一時停止" else "再生",
-            if (isPlaying) "一時停止" else "再生",
+        actions.add(RemoteAction(ppIcon, if (isPlaying) AppLanguage.tr("一時停止", "Pause") else AppLanguage.tr("再生", "Play"),
+            if (isPlaying) AppLanguage.tr("一時停止", "Pause") else AppLanguage.tr("再生", "Play"),
             PendingIntent.getBroadcast(this, 0,
                 Intent(ACTION_PLAY_PAUSE).setPackage(packageName),
                 PendingIntent.FLAG_IMMUTABLE)))
@@ -127,7 +127,7 @@ class MainActivity : FlutterActivity() {
         if (isPlaylist) {
             actions.add(RemoteAction(
                 Icon.createWithResource(this, android.R.drawable.ic_media_next),
-                "次の曲", "次の曲",
+                AppLanguage.tr("次の曲", "Next song"), AppLanguage.tr("次の曲", "Next song"),
                 PendingIntent.getBroadcast(this, 2,
                     Intent(ACTION_NEXT).setPackage(packageName),
                     PendingIntent.FLAG_IMMUTABLE)))
@@ -318,6 +318,15 @@ class MainActivity : FlutterActivity() {
                         result.success(false)
                     }
                 }
+                "setLanguage" -> {
+                    val japanese = call.argument<String>("language") == "ja"
+                    if (AppLanguage.japanese != japanese) {
+                        AppLanguage.japanese = japanese
+                        try { applyPipParams() } catch (_: Exception) {}
+                        PlaybackService.refreshLanguage()
+                    }
+                    result.success(true)
+                }
                 "setAutoPiP" -> {
                     autoPipEnabled = call.argument<Boolean>("enabled") ?: false
                     isPlaylist = call.argument<Boolean>("isPlaylist") ?: false
@@ -331,7 +340,7 @@ class MainActivity : FlutterActivity() {
                 }
                 "startPlaybackService" -> {
                     ensureNotificationPermission()
-                    val title = call.argument<String>("title") ?: "再生中"
+                    val title = call.argument<String>("title") ?: AppLanguage.tr("再生中", "Playing")
                     val playing = call.argument<Boolean>("playing") ?: true
                     val thumbPath = call.argument<String>("thumbnailPath")
                     val intent = Intent(this, PlaybackService::class.java)
@@ -347,7 +356,7 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "updatePlaybackService" -> {
-                    val title = call.argument<String>("title") ?: "再生中"
+                    val title = call.argument<String>("title") ?: AppLanguage.tr("再生中", "Playing")
                     val playing = call.argument<Boolean>("playing") ?: true
                     val thumbPath = call.argument<String>("thumbnailPath")
                     val intent = Intent(this, PlaybackService::class.java)
@@ -408,7 +417,7 @@ class MainActivity : FlutterActivity() {
                             return@setMethodCallHandler
                         }
                         if (regionJoin != null) {
-                            result.success(mapOf("success" to false, "error" to "ほかの書き出しの途中です"))
+                            result.success(mapOf("success" to false, "error" to AppLanguage.tr("ほかの書き出しの途中です", "Another export is in progress")))
                             return@setMethodCallHandler
                         }
                         startRegionJoin(
@@ -564,7 +573,7 @@ class MainActivity : FlutterActivity() {
             audioEx.setDataSource(audioPath)
 
             val videoTrack = firstTrackOfType(videoEx, "video/")
-            if (videoTrack < 0) throw Exception("映像トラックが見つかりません")
+            if (videoTrack < 0) throw Exception(AppLanguage.tr("映像トラックが見つかりません", "No video track found"))
             val audioTrack = firstTrackOfType(audioEx, "audio/")
 
             java.io.File(outputPath).parentFile?.mkdirs()
@@ -761,9 +770,12 @@ class MainActivity : FlutterActivity() {
                 val file = java.io.File(path)
                 if (!file.exists()) {
                     throw Exception(
-                        "ファイルが見つかりません\n" +
-                        "${file.name}\n" +
-                        "キャッシュが削除された可能性があります。動画を再登録してください"
+                        AppLanguage.tr(
+                            "ファイルが見つかりません\n${file.name}\n" +
+                                "キャッシュが削除された可能性があります。動画を再登録してください",
+                            "File not found\n${file.name}\n" +
+                                "The cache may have been deleted. Please add the video again",
+                        )
                     )
                 }
                 // FileInputStreamで確実にアクセス
@@ -774,9 +786,10 @@ class MainActivity : FlutterActivity() {
                     fis.close()
                     Log.e("Export", "setDataSource failed for local file: ${e.message}")
                     throw Exception(
-                        "ファイルを読み取れません\n" +
-                        "${file.name}\n" +
-                        "理由: ${e.message ?: "不明なエラー"}"
+                        AppLanguage.tr(
+                            "ファイルを読み取れません\n${file.name}\n理由: ${e.message ?: "不明なエラー"}",
+                            "Can't read the file\n${file.name}\nReason: ${e.message ?: "unknown error"}",
+                        )
                     )
                 } finally {
                     try { fis.close() } catch (_: Exception) {}
@@ -790,9 +803,14 @@ class MainActivity : FlutterActivity() {
 
             if (extractor.trackCount == 0) {
                 throw Exception(
-                    "この動画形式はMediaExtractorで読み取れません\n" +
-                    "ファイル名: ${inputUri.substringAfterLast("/")}\n" +
-                    "VP9/AV1等のコーデックは書き出し非対応です"
+                    AppLanguage.tr(
+                        "この動画形式はMediaExtractorで読み取れません\n" +
+                            "ファイル名: ${inputUri.substringAfterLast("/")}\n" +
+                            "VP9/AV1等のコーデックは書き出し非対応です",
+                        "Can't read this video format\n" +
+                            "File: ${inputUri.substringAfterLast("/")}\n" +
+                            "Codecs such as VP9 and AV1 can't be exported",
+                    )
                 )
             }
 
@@ -828,9 +846,14 @@ class MainActivity : FlutterActivity() {
                     extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) ?: "?"
                 }
                 throw Exception(
-                    "この動画形式は書き出しに対応していません\n" +
-                    "トラック: ${allMimes.joinToString(", ")}\n" +
-                    "MP4互換のコーデック(H.264/AAC)が必要です"
+                    AppLanguage.tr(
+                        "この動画形式は書き出しに対応していません\n" +
+                            "トラック: ${allMimes.joinToString(", ")}\n" +
+                            "MP4互換のコーデック(H.264/AAC)が必要です",
+                        "This video format can't be exported\n" +
+                            "Tracks: ${allMimes.joinToString(", ")}\n" +
+                            "An MP4-compatible codec (H.264/AAC) is required",
+                    )
                 )
             }
 
@@ -920,11 +943,11 @@ class MainActivity : FlutterActivity() {
             put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(collection, values)
-            ?: throw Exception("ギャラリーへの登録に失敗しました")
+            ?: throw Exception(AppLanguage.tr("ギャラリーへの登録に失敗しました", "Couldn't add it to the gallery"))
         try {
             resolver.openOutputStream(uri)?.use { out ->
                 tempFile.inputStream().use { it.copyTo(out) }
-            } ?: throw Exception("出力ストリームを開けませんでした")
+            } ?: throw Exception(AppLanguage.tr("出力ストリームを開けませんでした", "Couldn't open the output file"))
             val done = android.content.ContentValues().apply {
                 put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
             }

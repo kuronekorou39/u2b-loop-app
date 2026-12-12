@@ -447,9 +447,6 @@ class SfxLevelNotifier extends PersistedSetting<int> {
         _ => L10n.current.sfxHigh,
       };
 
-  /// 「曲より 6dB 小さい」のような説明
-  static String describe(int db) => db >= 0 ? '曲と同じ大きさ' : '曲より ${-db}dB 小さい';
-
   SfxLevelNotifier() : super(SettingsKeys.sfxLevelDb, defaultDb);
 }
 
@@ -465,10 +462,6 @@ class SfxOffsetNotifier extends PersistedSetting<int> {
   /// 「+20ms」「−20ms」「0ms」
   static String label(int ms) =>
       ms == 0 ? '0ms' : '${ms > 0 ? '+' : '−'}${ms.abs()}ms';
-
-  /// 「効果音を 20ms 遅く」。補正なしなら null
-  static String? describe(int ms) =>
-      ms == 0 ? null : '効果音を ${ms.abs()}ms ${ms > 0 ? '遅く' : '早く'}';
 
   SfxOffsetNotifier() : super(SettingsKeys.sfxOffsetMs, 0);
 

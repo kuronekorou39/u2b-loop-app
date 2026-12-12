@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../models/loop_item.dart';
 import '../models/loop_region.dart';
@@ -69,10 +70,10 @@ class BackupService {
     try {
       root = jsonDecode(json);
     } on FormatException {
-      throw const FormatException('バックアップファイルを読み取れません（JSONではありません）');
+      throw FormatException(L10n.current.backupNotJson);
     }
     if (root is! Map<String, dynamic>) {
-      throw const FormatException('バックアップファイルの形式が違います');
+      throw FormatException(L10n.current.backupBadFormat);
     }
     try {
       return BackupData(
@@ -82,7 +83,7 @@ class BackupService {
       );
     } on TypeError catch (e) {
       // 必須項目の欠落や型違い。どの項目かはメッセージに出す
-      throw FormatException('バックアップの中身が壊れています: $e');
+      throw FormatException(L10n.current.backupBroken('$e'));
     }
   }
 

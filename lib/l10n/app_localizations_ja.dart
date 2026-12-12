@@ -2252,4 +2252,439 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get selectAllShort => '全選択';
+
+  @override
+  String get saveTargetOffline => 'アプリ内';
+
+  @override
+  String get saveTargetDevice => '端末に書き出し';
+
+  @override
+  String get bulkStopped => 'やめました。';
+
+  @override
+  String bulkSaved(int count) {
+    return '$count 曲を保存しました';
+  }
+
+  @override
+  String bulkExported(int count) {
+    return '$count 曲を書き出しました';
+  }
+
+  @override
+  String bulkFailed(int count, String names) {
+    return '。失敗 $count 曲: $names';
+  }
+
+  @override
+  String bulkFailedMore(int count, String names) {
+    return '。失敗 $count 曲: $names ほか';
+  }
+
+  @override
+  String get exportQuality360 => '360p（そのまま・速い）';
+
+  @override
+  String get saveAudioOnly => '音声のみ';
+
+  @override
+  String deleteAllReallyMessage(int items, int playlists, int tags) {
+    return '$items件のアイテム、$playlists件のプレイリスト、$tags件のタグが完全に失われます。';
+  }
+
+  @override
+  String backupRestoreMessage(int items, int playlists, int tags) {
+    return 'アイテム $items件・プレイリスト $playlists件・タグ $tags件で、今のデータをすべて置き換えます。';
+  }
+
+  @override
+  String offlineVideosDeleteMessage(int count) {
+    return '$count件の保存済み動画と字幕を削除します。曲の登録やAB区間はそのまま残ります。';
+  }
+
+  @override
+  String get deleteAllDataMessage => 'アイテム・プレイリスト・タグがすべて削除されます。\nこの操作は元に戻せません。';
+
+  @override
+  String exportFailed(String error) {
+    return '書き出しに失敗しました: $error';
+  }
+
+  @override
+  String loadFailedWith(String error) {
+    return '読み込みに失敗しました: $error';
+  }
+
+  @override
+  String restoreFailed(String error) {
+    return '復元に失敗しました: $error';
+  }
+
+  @override
+  String get autoCacheClearMessage => '次に再生したときにまた取得します。オフライン保存した曲は消えません。';
+
+  @override
+  String offlineVideosDeleted(int count) {
+    return '$count件のオフライン動画を削除しました';
+  }
+
+  @override
+  String remainingCount(int count) {
+    return '残り $count 件';
+  }
+
+  @override
+  String get waveformsDeleteMessage => '次に再生したときに音声を取得して作り直します。';
+
+  @override
+  String get appliesToNewSaves => 'これから保存する動画から適用されます';
+
+  @override
+  String get autoCacheCleared => '自動キャッシュを空にしました';
+
+  @override
+  String get deletedAllData => 'すべてのデータを削除しました';
+
+  @override
+  String get offlineVideosNone => 'オフライン動画はありません';
+
+  @override
+  String get offlineVideosDeleteAll => 'オフライン動画をすべて削除';
+
+  @override
+  String get autoCacheClear => '自動キャッシュを空にする';
+
+  @override
+  String get backupExport => 'バックアップを書き出す';
+
+  @override
+  String get backupRestore => 'バックアップから復元';
+
+  @override
+  String get autoCacheLimit => '自動キャッシュの上限';
+
+  @override
+  String get waveformsDelete => '保存済みの波形を削除';
+
+  @override
+  String get deleteAllData => 'すべてのデータを削除';
+
+  @override
+  String get deleteAllReallyTitle => '本当に削除しますか？';
+
+  @override
+  String get backupSaveTitle => 'バックアップを保存';
+
+  @override
+  String get waveformsDeleted => '波形を削除しました';
+
+  @override
+  String get exported => '書き出しました';
+
+  @override
+  String get offlineVideos => 'オフライン動画';
+
+  @override
+  String get autoCache => '自動キャッシュ';
+
+  @override
+  String get restored => '復元しました';
+
+  @override
+  String get backup => 'バックアップ';
+
+  @override
+  String get replaceVerb => '置き換える';
+
+  @override
+  String get deletePermanently => '完全に削除';
+
+  @override
+  String get pausedState => '一時停止中';
+
+  @override
+  String get keepOnDevice => '端末に残す';
+
+  @override
+  String get thumbnails => 'サムネイル';
+
+  @override
+  String get clearVerb => '空にする';
+
+  @override
+  String get calculating => '計算中…';
+
+  @override
+  String get unlimited => '無制限';
+
+  @override
+  String get storageUsed => '使用量';
+
+  @override
+  String get gettingState => '取得中';
+
+  @override
+  String get notFetched => '未取得';
+
+  @override
+  String get resume => '再開';
+
+  @override
+  String get debugPerfOverlay => 'パフォーマンスオーバーレイ';
+
+  @override
+  String get debugExit => 'デバッグモードを終了';
+
+  @override
+  String get debugBetaUpdates => 'テスト版も受け取る';
+
+  @override
+  String get debugBeatError => '拍ずれの表示';
+
+  @override
+  String get backupNotJson => 'バックアップファイルを読み取れません（JSONではありません）';
+
+  @override
+  String backupBroken(String error) {
+    return 'バックアップの中身が壊れています: $error';
+  }
+
+  @override
+  String get backupBadFormat => 'バックアップファイルの形式が違います';
+
+  @override
+  String get noMuxedStream => '保存可能な音声付きストリームがありません（高解像度のみの動画）';
+
+  @override
+  String mergeFailedReason(String reason) {
+    return '映像と音声の結合に失敗しました（$reason）';
+  }
+
+  @override
+  String get qualityStreamFailed => 'この画質のストリームを取得できませんでした';
+
+  @override
+  String get videoDownloadFailed => '映像のダウンロードに失敗しました';
+
+  @override
+  String get audioDownloadFailed => '音声のダウンロードに失敗しました';
+
+  @override
+  String get mergeFailed => '映像と音声の結合に失敗しました';
+
+  @override
+  String get audioGetFailed => '音声を取得できませんでした';
+
+  @override
+  String get downloadFailed => 'ダウンロードに失敗しました';
+
+  @override
+  String shareFailed(String error) {
+    return '共有に失敗しました: $error';
+  }
+
+  @override
+  String exportFailedShort(String error) {
+    return '書き出し失敗: $error';
+  }
+
+  @override
+  String get exportEmptyRange => '書き出す区間の長さがありません';
+
+  @override
+  String get savedToPhotos => 'フォトに保存しました';
+
+  @override
+  String get exporting => '書き出し中...';
+
+  @override
+  String get saved => '保存しました';
+
+  @override
+  String get exportNoResult => '結果が返されませんでした';
+
+  @override
+  String gettingVideoQuality(String quality) {
+    return '映像（$quality）を取得中...';
+  }
+
+  @override
+  String get exportFallbackAudio => '高音質の音声を取れなかったので 96kbps で書き出します';
+
+  @override
+  String get exportFallbackHd => '高画質で取れなかったので 360p で書き出します';
+
+  @override
+  String get exportFallbackNoHd => '高画質の映像が無いので 360p で書き出します';
+
+  @override
+  String get exportFallbackNoAudio => '音声を取れなかったので 360p で書き出します';
+
+  @override
+  String get exportFallbackNoVideo => '映像を取れなかったので 360p で書き出します';
+
+  @override
+  String get exportFallbackMerge => '結合に失敗したので 360p で書き出します';
+
+  @override
+  String get videoAudioPrepareFailed => '映像と音声を用意できませんでした';
+
+  @override
+  String get gettingHqAudio => '高音質の音声を取得中...';
+
+  @override
+  String get gettingVideoInfo => '映像の情報を取得中...';
+
+  @override
+  String get mergingVideoAudio => '映像と音声を結合中...';
+
+  @override
+  String videoGetFailed(String error) {
+    return '動画の取得に失敗しました: $error';
+  }
+
+  @override
+  String qualityGetFailed(String error) {
+    return '画質の取得に失敗しました: $error';
+  }
+
+  @override
+  String joinedTitle(String title, int count) {
+    return '$title ($count区間)';
+  }
+
+  @override
+  String get saveInAppYoutubeOnly => 'アプリ内に保存できるのは YouTube の曲だけです';
+
+  @override
+  String savedInAppSubtitles(String detail) {
+    return 'アプリ内に保存しました（$detail・字幕付き）';
+  }
+
+  @override
+  String sectionRange(String range) {
+    return '区間 $range';
+  }
+
+  @override
+  String saveFailed(String error) {
+    return '保存失敗: $error';
+  }
+
+  @override
+  String savedInApp(String detail) {
+    return 'アプリ内に保存しました（$detail）';
+  }
+
+  @override
+  String get bulkNothing => '保存する曲がありません（すべて保存済み）';
+
+  @override
+  String get exportNoSource => '書き出せる動画ソースがありません';
+
+  @override
+  String get qualityNone => '保存できる画質が見つかりません';
+
+  @override
+  String get standardQualityFast => '標準（96kbps・速い）';
+
+  @override
+  String get bulkSaving => 'まとめて保存中...';
+
+  @override
+  String get preparingVideo => '動画を準備中...';
+
+  @override
+  String get saveInApp => 'アプリ内に保存';
+
+  @override
+  String get saving => '保存中...';
+
+  @override
+  String get saveTo => '保存先';
+
+  @override
+  String get highQuality => '高音質';
+
+  @override
+  String get allRegionsJoined => '全区間';
+
+  @override
+  String get saveKind => '種類';
+
+  @override
+  String get videoQuality => '画質';
+
+  @override
+  String get audioQuality => '音質';
+
+  @override
+  String get saveRange => '範囲';
+
+  @override
+  String updateMessageBeta(String version) {
+    return 'v$version（テスト版）が利用可能です。\nダウンロードしてインストールしますか？';
+  }
+
+  @override
+  String updateMessage(String version) {
+    return 'v$version が利用可能です。\nダウンロードしてインストールしますか？';
+  }
+
+  @override
+  String updateLatest(String version) {
+    return '最新版です（v$version）';
+  }
+
+  @override
+  String get updateCheckFailed => '更新を確認できませんでした';
+
+  @override
+  String get updateAvailable => 'アップデートがあります';
+
+  @override
+  String get download => 'ダウンロード';
+
+  @override
+  String get later => 'あとで';
+
+  @override
+  String get noPlayableStream => '再生可能なストリームがありません';
+
+  @override
+  String get preparing => '準備中...';
+
+  @override
+  String get loadingOffline => 'オフラインキャッシュを読み込み中...';
+
+  @override
+  String get loadingFromCache => 'キャッシュから読み込み中...';
+
+  @override
+  String get loadingStreamInfo => 'ストリーム情報を解析中...';
+
+  @override
+  String get preparingPlayer => 'プレーヤーを準備中...';
+
+  @override
+  String get loadingMetadata => 'メタデータを取得中...';
+
+  @override
+  String get playingNow => '再生中';
+
+  @override
+  String get loadDone => '読み込み完了';
+
+  @override
+  String get loadingTapCancel => '読込中...（タップでキャンセル）';
+
+  @override
+  String get loadTimeout => '読込タイムアウト。操作可能です。';
+
+  @override
+  String get waveformFailedShort => '波形取得失敗';
+
+  @override
+  String get wholeSongRange => '曲全体';
 }

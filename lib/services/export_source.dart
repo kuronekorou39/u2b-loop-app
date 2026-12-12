@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../core/l10n.dart';
 import '../models/loop_item.dart';
 import 'cache_service.dart';
 import 'export_service.dart';
@@ -16,15 +17,16 @@ import 'youtube_service.dart';
 /// 書き出しの解像度。YouTube の一体型は 360p しか無いので、それ以上は
 /// 映像専用ストリームを落として高音質の音声と結合してから切り出す
 enum ExportQuality {
-  p1080(1080, '1080p'),
-  p720(720, '720p'),
-  p480(480, '480p'),
-  p360(360, '360p（そのまま・速い）');
+  p1080(1080),
+  p720(720),
+  p480(480),
+  p360(360);
 
-  const ExportQuality(this.height, this.label);
+  const ExportQuality(this.height);
 
   final int height;
-  final String label;
+  String get label =>
+      this == p360 ? L10n.current.exportQuality360 : '${height}p';
 
   /// 結合が要るか（360p は再生に使っている一体型をそのまま切り出す）
   bool get needsMerge => this != p360;
@@ -109,24 +111,24 @@ class ExportSource {
     }
     try {
       if (format == ExportFormat.audioOnly) {
-        onStatus?.call('高音質の音声を取得中...');
+        onStatus?.call(L10n.current.gettingHqAudio);
         final hq = await HqAudio.fetch(videoId);
         if (hq != null && hq.endsWith('.mp4')) return ExportInput(hq);
-        if (silent) throw Exception('音声を取得できませんでした');
+        if (silent) throw Exception(L10n.current.audioGetFailed);
         return ExportInput(fallbackUri,
-            note: hq == null ? '高音質の音声を取れなかったので 96kbps で書き出します' : null);
+            note: hq == null ? L10n.current.exportFallbackAudio : null);
       }
       if (!quality.needsMerge && !silent) return ExportInput(fallbackUri);
       final input =
           await _prepareMerged(videoId, quality, fallbackUri, onStatus);
       if (silent && input.path == fallbackUri) {
-        throw Exception('映像と音声を用意できませんでした');
+        throw Exception(L10n.current.videoAudioPrepareFailed);
       }
       return input;
     } catch (e) {
       if (silent) rethrow;
       debugPrint('[ExportSource] 高画質の準備に失敗: $e');
-      return ExportInput(fallbackUri, note: '高画質で取れなかったので 360p で書き出します');
+      return ExportInput(fallbackUri, note: L10n.current.exportFallbackHd);
     }
   }
 
@@ -147,7 +149,7 @@ class ExportSource {
       return ExportInput(fallbackUri, note: note);
     }
 
-    onStatus?.call('映像の情報を取得中...');
+    onStatus?.call(L10n.current.gettingVideoInfo);
     final yt = newYoutubeExplode();
     final StreamManifest manifest;
     try {
@@ -165,33 +167,33 @@ class ExportSource {
             v.videoCodec.startsWith('avc'))
         .toList();
     final height = pickHeight(videos.map((v) => v.videoResolution.height), quality.height);
-    if (height == null) return fallback('高画質の映像が無いので 360p で書き出します');
+    if (height == null) return fallback(L10n.current.exportFallbackNoHd);
     final video = videos.firstWhere((v) => v.videoResolution.height == height);
 
     // 音声: 再生用に落としてある高音質（mp4/AAC）。webm しか無ければ mp4 を取り直す
-    onStatus?.call('高音質の音声を取得中...');
+    onStatus?.call(L10n.current.gettingHqAudio);
     var audioPath = await HqAudio.fetch(videoId, manifest: manifest);
     if (audioPath == null || !audioPath.endsWith('.mp4')) {
       final mp4Audio = manifest.audioOnly
           .where((a) => a.container == StreamContainer.mp4)
           .toList();
-      if (mp4Audio.isEmpty) return fallback('音声を取れなかったので 360p で書き出します');
+      if (mp4Audio.isEmpty) return fallback(L10n.current.exportFallbackNoAudio);
       final a = mp4Audio.withHighestBitrate();
       final f = File('${dir.path}/${videoId}_a.mp4');
       temps.add(f);
       final st = await RangedDownloader.download(a.url.toString(), a.size.totalBytes, f);
-      if (st != DownloadState.ok) return fallback('音声を取れなかったので 360p で書き出します');
+      if (st != DownloadState.ok) return fallback(L10n.current.exportFallbackNoAudio);
       audioPath = f.path;
     }
 
-    onStatus?.call('映像（${video.qualityLabel}）を取得中...');
+    onStatus?.call(L10n.current.gettingVideoQuality(video.qualityLabel));
     final videoFile = File('${dir.path}/${videoId}_v.mp4');
     temps.add(videoFile);
     final st = await RangedDownloader.download(
         video.url.toString(), video.size.totalBytes, videoFile);
-    if (st != DownloadState.ok) return fallback('映像を取れなかったので 360p で書き出します');
+    if (st != DownloadState.ok) return fallback(L10n.current.exportFallbackNoVideo);
 
-    onStatus?.call('映像と音声を結合中...');
+    onStatus?.call(L10n.current.mergingVideoAudio);
     final merged = File('${dir.path}/${videoId}_${height}p.mp4');
     temps.add(merged);
     final ok = await ExportService().muxVideoAudio(
@@ -199,7 +201,7 @@ class ExportSource {
       audioPath: audioPath,
       outputPath: merged.path,
     );
-    if (!ok) return fallback('結合に失敗したので 360p で書き出します');
+    if (!ok) return fallback(L10n.current.exportFallbackMerge);
     // 結合済みがあれば映像の一時ファイルはもう要らない
     try {
       await videoFile.delete();

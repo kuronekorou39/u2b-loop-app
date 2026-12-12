@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/l10n.dart';
 import '../../core/ui/app_snack_bar.dart';
 import '../../models/loop_item.dart';
 import '../../models/loop_state.dart';
@@ -373,7 +374,7 @@ class PlaylistTransportController {
       if (!host.mounted) return;
       cancelLoadingState();
       AppToast.instance.show(
-        AppSnackBar.info('読込タイムアウト。操作可能です。'),
+        AppSnackBar.info(L10n.current.loadTimeout),
       );
     });
   }
@@ -391,8 +392,8 @@ class PlaylistTransportController {
     if (_trackLoading || _isPreloading) {
       // 同じ通知が出ている間は出し直さない
       if (!identical(AppToast.instance.current.value, _loadingToast)) {
-        _loadingToast = AppSnackBar.action('読込中...（タップでキャンセル）',
-            label: 'キャンセル', onPressed: cancelLoadingState);
+        _loadingToast = AppSnackBar.action(L10n.current.loadingTapCancel,
+            label: L10n.current.cancel, onPressed: cancelLoadingState);
         AppToast.instance.show(_loadingToast!);
       }
       return true;

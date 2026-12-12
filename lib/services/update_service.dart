@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/ui/app_snack_bar.dart';
 import '../core/utils/app_version.dart';
@@ -55,7 +56,7 @@ class UpdateService {
       final offer = pickUpdate(releases, current, includeBeta: beta);
       if (offer == null) {
         if (manual) {
-          AppToast.instance.show(AppSnackBar.info('最新版です（v${info.version}）'));
+          AppToast.instance.show(AppSnackBar.info(L10n.current.updateLatest(info.version)));
         }
         return;
       }
@@ -65,7 +66,7 @@ class UpdateService {
     } catch (_) {
       // 起動時の確認は黙って諦める
       if (manual) {
-        AppToast.instance.show(AppSnackBar.error('更新を確認できませんでした'));
+        AppToast.instance.show(AppSnackBar.error(context.l10n.updateCheckFailed));
       }
     }
   }
@@ -121,16 +122,17 @@ class UpdateService {
   }
 
   static void _showUpdateDialog(BuildContext context, UpdateOffer offer) {
-    final kind = offer.version.isPrerelease ? '（テスト版）' : '';
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('アップデートがあります'),
-        content: Text('v${offer.tag}$kind が利用可能です。\nダウンロードしてインストールしますか？'),
+        title: Text(context.l10n.updateAvailable),
+        content: Text(offer.version.isPrerelease
+            ? context.l10n.updateMessageBeta(offer.tag)
+            : context.l10n.updateMessage(offer.tag)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('あとで'),
+            child: Text(context.l10n.later),
           ),
           FilledButton(
             onPressed: () {
@@ -138,7 +140,7 @@ class UpdateService {
               launchUrl(Uri.parse(offer.apkUrl),
                   mode: LaunchMode.externalApplication);
             },
-            child: const Text('ダウンロード'),
+            child: Text(context.l10n.download),
           ),
         ],
       ),

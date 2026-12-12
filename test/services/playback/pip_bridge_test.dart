@@ -31,6 +31,16 @@ void main() {
   });
   tearDown(() => messenger.setMockMethodCallHandler(NativeChannels.pip, null));
 
+  test('setLanguage: 言語が変わったときだけ送る', () async {
+    await PipBridge.setLanguage('en');
+    await PipBridge.setLanguage('en');
+    await PipBridge.setLanguage('ja');
+    expect([for (final c in sent) c.arguments], [
+      {'language': 'en'},
+      {'language': 'ja'},
+    ]);
+  });
+
   test('setAutoPiP: 有効のときだけサムネとプレイリストかを添える', () async {
     await PipBridge.setAutoPiP(enabled: true, isPlaylist: true, item: item);
     await PipBridge.setAutoPiP(enabled: false);

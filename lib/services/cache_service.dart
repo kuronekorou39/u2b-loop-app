@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../core/l10n.dart';
 import '../models/loop_item.dart';
 import 'export_service.dart';
 import 'playback/hq_audio.dart';
@@ -59,9 +60,6 @@ class CacheQuality {
     this.approxBytes = 0,
   });
 
-  /// 概算サイズの表示（例: '約 120 MB'）
-  String get sizeLabel =>
-      approxBytes > 0 ? '約 ${(approxBytes / 1024 / 1024).toStringAsFixed(0)} MB' : '';
 }
 
 /// YouTube動画と字幕をアプリ内にダウンロード保存し、オフライン再生を可能にするサービス。
@@ -195,7 +193,7 @@ class CacheService {
             .where((a) => a.container == StreamContainer.mp4)
             .toList();
         if (vCands.isEmpty || aCands.isEmpty) {
-          return const OfflineCacheResult(error: 'この画質のストリームを取得できませんでした');
+          return OfflineCacheResult(error: L10n.current.qualityStreamFailed);
         }
         final targetH = _resValue(quality.label);
         final vInfo = vCands.firstWhere((v) => v.tag == quality.videoTag,
@@ -221,7 +219,7 @@ class CacheService {
           await _safeDelete(tmpV);
           return okV == DownloadState.cancelled
               ? const OfflineCacheResult(cancelled: true)
-              : const OfflineCacheResult(error: '映像のダウンロードに失敗しました');
+              : OfflineCacheResult(error: L10n.current.videoDownloadFailed);
         }
 
         // 音声は再生用に落とした高音質（mp4/AAC）があればそれを使う（同じもの・取り直さない）
@@ -238,7 +236,7 @@ class CacheService {
           await _safeDelete(tmpA);
           return okA == DownloadState.cancelled
               ? const OfflineCacheResult(cancelled: true)
-              : const OfflineCacheResult(error: '音声のダウンロードに失敗しました');
+              : OfflineCacheResult(error: L10n.current.audioDownloadFailed);
         }
 
         final exporter = ExportService();
@@ -253,7 +251,9 @@ class CacheService {
           await _safeDelete(videoFile);
           final reason = exporter.lastMuxError;
           return OfflineCacheResult(
-              error: '映像と音声の結合に失敗しました${reason == null ? '' : '（$reason）'}');
+              error: reason == null
+                  ? L10n.current.mergeFailed
+                  : L10n.current.mergeFailedReason(reason));
         }
         onProgress?.call(1.0);
       } else {
@@ -261,8 +261,8 @@ class CacheService {
         final manifest = await service.getManifestWithFallback(videoId);
         final muxedList = manifest.muxed.sortByVideoQuality();
         if (muxedList.isEmpty) {
-          return const OfflineCacheResult(
-              error: '保存可能な音声付きストリームがありません（高解像度のみの動画）');
+          return OfflineCacheResult(
+              error: L10n.current.noMuxedStream);
         }
         final info = quality != null
             ? muxedList.firstWhere((m) => m.tag == quality.videoTag,
@@ -281,7 +281,7 @@ class CacheService {
           await _safeDelete(videoFile);
           return ok == DownloadState.cancelled
               ? const OfflineCacheResult(cancelled: true)
-              : const OfflineCacheResult(error: 'ダウンロードに失敗しました');
+              : OfflineCacheResult(error: L10n.current.downloadFailed);
         }
         await _upgradeAudio(videoFile, videoId);
         onProgress?.call(1.0);
@@ -318,7 +318,7 @@ class CacheService {
         return const OfflineCacheResult(cancelled: true);
       }
       if (hq == null) {
-        return const OfflineCacheResult(error: '音声を取得できませんでした');
+        return OfflineCacheResult(error: L10n.current.audioGetFailed);
       }
       // 自動キャッシュの置き場から、消されない保存先へ写す（拡張子は取れた形式のまま）
       final ext = hq.split('.').last;

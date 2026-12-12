@@ -1,0 +1,3 @@
+"NSPhotoLibraryUsageDescription" = "写真アプリに保存されている動画を選んで、区間ループ再生するために使います。";
+"NSCameraUsageDescription" = "U2B Loop はカメラを使いません。ファイルを選ぶ部品が求めるため記載しています。";
+"NSLocationWhenInUseUsageDescription" = "U2B Loop は位置情報を使いません。ファイルを選ぶ部品が求めるため記載しています。";

@@ -1,0 +1,3 @@
+"NSPhotoLibraryUsageDescription" = "Used to pick videos saved in your Photos library and loop sections of them.";
+"NSCameraUsageDescription" = "U2B Loop doesn't use the camera. This text is required by the file picker component.";
+"NSLocationWhenInUseUsageDescription" = "U2B Loop doesn't use your location. This text is required by the file picker component.";

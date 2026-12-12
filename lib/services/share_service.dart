@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../core/l10n.dart';
 import '../core/constants.dart';
 import '../models/loop_item.dart';
 import '../models/loop_region.dart';
@@ -104,7 +105,7 @@ class ShareService {
               if (r is! Map<String, dynamic>) return null;
               return ShareRegion(
                 name: _sanitize(
-                    r['n'] as String? ?? '区間', AppLimits.regionNameMaxLength),
+                    r['n'] as String? ?? L10n.current.regionShort, AppLimits.regionNameMaxLength),
                 pointAMs: r['a'] as int?,
                 pointBMs: r['b'] as int?,
               );

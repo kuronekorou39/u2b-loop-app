@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import '../core/l10n.dart';
 import '../core/native_channels.dart';
 import '../core/ui/share_origin.dart';
 
@@ -29,7 +30,7 @@ class ExportResult {
 
   factory ExportResult.fromNative(Map? result) {
     if (result == null) {
-      return const ExportResult(success: false, error: '結果が返されませんでした');
+      return ExportResult(success: false, error: L10n.current.exportNoResult);
     }
     return ExportResult(
       success: result['success'] as bool? ?? false,

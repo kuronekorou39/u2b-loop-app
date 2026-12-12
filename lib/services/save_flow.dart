@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/build_flavor.dart';
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/theme/app_theme.dart';
 import '../core/ui/app_sheets.dart';
@@ -17,11 +18,13 @@ import 'youtube_service.dart';
 
 /// 保存先: アプリ内（オフライン再生用）/ 端末へ書き出し（フォト・ミュージック）
 enum SaveTarget {
-  offline('アプリ内'),
-  device('端末に書き出し');
+  offline,
+  device;
 
-  const SaveTarget(this.label);
-  final String label;
+  String get label => switch (this) {
+        offline => L10n.current.saveTargetOffline,
+        device => L10n.current.saveTargetDevice,
+      };
 }
 
 /// 保存シートで決まったこと
@@ -128,13 +131,13 @@ class SaveFlow {
     } catch (e) {
       messenger.hide();
       messenger.show(
-        AppSnackBar.error('動画の取得に失敗しました: ${AppErrors.describe(e)}'),
+        AppSnackBar.error(L10n.current.videoGetFailed(AppErrors.describe(e))),
       );
       return;
     }
     messenger.hide();
     if (input == null) {
-      messenger.show(AppSnackBar.info('書き出せる動画ソースがありません'));
+      messenger.show(AppSnackBar.info(L10n.current.exportNoSource));
       return;
     }
     if (!context.mounted) return;
@@ -159,10 +162,10 @@ class SaveFlow {
     String? playingUri,
   }) async {
     final exportChoice = choice.exportChoice;
-    final title = '${item.title} (${ranges.length}区間)';
+    final title = context.l10n.joinedTitle(item.title, ranges.length);
     final service = ExportService();
     final progress = _BulkProgress(total: 1)..label = title;
-    final dialog = _showProgress(context, '書き出し中...', progress);
+    final dialog = _showProgress(context, context.l10n.exporting, progress);
     ExportResult? result;
     try {
       final fallback = await _inputFor(
@@ -171,8 +174,8 @@ class SaveFlow {
         playingUri: playingUri,
       );
       if (fallback == null) {
-        result = const ExportResult(
-            success: false, error: '書き出せる動画ソースがありません');
+        result = ExportResult(
+            success: false, error: L10n.current.exportNoSource);
       } else if (!progress.cancelled) {
         final input = await ExportSource.prepare(
           item,
@@ -229,7 +232,7 @@ class SaveFlow {
     }
     final videoId = item.videoId;
     if (videoId == null) return null;
-    onStatus?.call('動画を準備中...');
+    onStatus?.call(L10n.current.preparingVideo);
     final service = YouTubeService();
     try {
       return (await service.getVideoSource(videoId)).uri;
@@ -246,11 +249,11 @@ class SaveFlow {
     SaveChoice choice,
   ) async {
     if (!canSaveOffline(item)) {
-      AppToast.instance.show(AppSnackBar.info('アプリ内に保存できるのは YouTube の曲だけです'));
+      AppToast.instance.show(AppSnackBar.info(context.l10n.saveInAppYoutubeOnly));
       return;
     }
     final progress = _BulkProgress(total: 1)..label = item.title;
-    final dialog = _showProgress(context, '保存中...', progress);
+    final dialog = _showProgress(context, context.l10n.saving, progress);
     final result = await _saveOffline(ref, item, choice, progress);
     if (progress.cancelled) {
       progress.dispose();
@@ -263,15 +266,20 @@ class SaveFlow {
     final messenger = AppToast.instance;
     if (result.success) {
       final mb = (result.sizeBytes / 1024 / 1024).toStringAsFixed(1);
-      final subMsg = result.subtitlePath != null ? '・字幕付き' : '';
+      final size = result.resolution == LoopItem.audioOnlyResolution
+          ? L10n.current.saveAudioOnly
+          : result.resolution ?? '';
+      final detail = '$size ${mb}MB';
       messenger.show(
         AppSnackBar.success(
-          'アプリ内に保存しました（${result.resolution ?? ''} ${mb}MB$subMsg）',
+          result.subtitlePath != null
+              ? context.l10n.savedInAppSubtitles(detail)
+              : context.l10n.savedInApp(detail),
           duration: const Duration(seconds: 4),
         ),
       );
     } else if (!result.cancelled) {
-      messenger.show(AppSnackBar.error('保存失敗: ${result.error}'));
+      messenger.show(AppSnackBar.error(context.l10n.saveFailed(result.error ?? '')));
     }
   }
 
@@ -302,11 +310,11 @@ class SaveFlow {
         );
       } catch (e) {
         return OfflineCacheResult(
-          error: '画質の取得に失敗しました: ${AppErrors.describe(e)}',
+          error: L10n.current.qualityGetFailed(AppErrors.describe(e)),
         );
       }
       if (quality == null) {
-        return const OfflineCacheResult(error: '保存できる画質が見つかりません');
+        return OfflineCacheResult(error: L10n.current.qualityNone);
       }
       result = await cache.downloadForOffline(
         item.id,
@@ -366,11 +374,11 @@ class SaveFlow {
         : items;
     final messenger = AppToast.instance;
     if (targets.isEmpty) {
-      messenger.show(AppSnackBar.info('保存する曲がありません（すべて保存済み）'));
+      messenger.show(AppSnackBar.info(context.l10n.bulkNothing));
       return;
     }
     final progress = _BulkProgress(total: targets.length);
-    final dialog = _showProgress(context, 'まとめて保存中...', progress);
+    final dialog = _showProgress(context, context.l10n.bulkSaving, progress);
     var done = 0;
     final failed = <String>[];
     for (final item in targets) {
@@ -394,16 +402,20 @@ class SaveFlow {
     if (!cancelled && context.mounted) Navigator.of(context).pop();
     await dialog;
     progress.dispose();
-    final head = cancelled ? 'やめました。' : '';
-    final verb = choice.target == SaveTarget.offline ? '保存' : '書き出し';
-    messenger.show(
-      failed.isEmpty
-          ? AppSnackBar.success('$head$done 曲を$verbしました')
-          : AppSnackBar.error(
-              '$head$done 曲を$verbしました。失敗 ${failed.length} 曲: ${failed.take(3).join('、')}'
-              '${failed.length > 3 ? ' ほか' : ''}',
-            ),
-    );
+    final l10n = L10n.current;
+    final head = cancelled ? l10n.bulkStopped : '';
+    final result = choice.target == SaveTarget.offline
+        ? l10n.bulkSaved(done)
+        : l10n.bulkExported(done);
+    if (failed.isEmpty) {
+      messenger.show(AppSnackBar.success('$head$result'));
+      return;
+    }
+    final names = failed.take(3).join(l10n.listSeparator);
+    final failure = failed.length > 3
+        ? l10n.bulkFailedMore(failed.length, names)
+        : l10n.bulkFailed(failed.length, names);
+    messenger.show(AppSnackBar.error('$head$result$failure'));
   }
 
   /// 1 曲を端末に書き出す（スナックバーを出さない。一括用）
@@ -460,7 +472,7 @@ class SaveFlow {
                 children: [
                   if (progress.total > 1)
                     Text(
-                      '${progress.index + 1} / ${progress.total} 曲',
+                      context.l10n.songsProgress(progress.index + 1, progress.total),
                       style: textTheme.labelMedium,
                     ),
                   Text(
@@ -481,7 +493,7 @@ class SaveFlow {
                 progress.cancel();
                 Navigator.pop(ctx);
               },
-              child: const Text('キャンセル'),
+              child: Text(context.l10n.cancel),
             ),
           ],
         ),
@@ -627,11 +639,11 @@ class _SaveSheetState extends State<_SaveSheet> {
             if (!offline && _range == _SaveRange.joined)
               Text(widget.joinedText!, style: textTheme.labelSmall)
             else if (widget.rangeText != null && !offline)
-              Text('区間 ${widget.rangeText}', style: textTheme.labelSmall),
+              Text(context.l10n.sectionRange(widget.rangeText!), style: textTheme.labelSmall),
             const SizedBox(height: AppSpacing.md),
             if (widget.offlineAllowed)
               row(
-                '保存先',
+                context.l10n.saveTo,
                 SegmentedButton<SaveTarget>(
                   showSelectedIcon: false,
                   segments: [
@@ -643,19 +655,19 @@ class _SaveSheetState extends State<_SaveSheet> {
                 ),
               ),
             row(
-              '種類',
+              context.l10n.saveKind,
               SegmentedButton<bool>(
                 showSelectedIcon: false,
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: true,
                     icon: Icon(Icons.audiotrack, size: AppIconSizes.s),
-                    label: Text('音声のみ'),
+                    label: Text(context.l10n.saveAudioOnly),
                   ),
                   ButtonSegment(
                     value: false,
                     icon: Icon(Icons.videocam, size: AppIconSizes.s),
-                    label: Text('動画'),
+                    label: Text(context.l10n.video),
                   ),
                 ],
                 selected: {_audioOnly},
@@ -664,7 +676,7 @@ class _SaveSheetState extends State<_SaveSheet> {
             ),
             if (!_audioOnly)
               row(
-                '画質',
+                context.l10n.videoQuality,
                 DropdownButton<ExportQuality>(
                   value: _quality,
                   underline: const SizedBox.shrink(),
@@ -678,15 +690,15 @@ class _SaveSheetState extends State<_SaveSheet> {
             // 動画の音声は 360p 超なら高音質、アプリ内の音声のみも高音質。選べるのは書き出しの音声のみだけ
             if (_audioOnly && !offline)
               row(
-                '音質',
+                context.l10n.audioQuality,
                 DropdownButton<bool>(
                   value: _hqAudio,
                   underline: const SizedBox.shrink(),
-                  items: const [
-                    DropdownMenuItem(value: true, child: Text('高音質')),
+                  items: [
+                    DropdownMenuItem(value: true, child: Text(context.l10n.highQuality)),
                     DropdownMenuItem(
                       value: false,
-                      child: Text('標準（96kbps・速い）'),
+                      child: Text(context.l10n.standardQualityFast),
                     ),
                   ],
                   onChanged: (v) => setState(() => _hqAudio = v ?? _hqAudio),
@@ -695,18 +707,18 @@ class _SaveSheetState extends State<_SaveSheet> {
             if ((widget.rangeText != null || widget.joinedText != null) &&
                 !offline)
               row(
-                '範囲',
+                context.l10n.saveRange,
                 SegmentedButton<_SaveRange>(
                   showSelectedIcon: false,
                   segments: [
                     if (widget.rangeText != null)
-                      const ButtonSegment(
-                          value: _SaveRange.region, label: Text('区間')),
+                      ButtonSegment(
+                          value: _SaveRange.region, label: Text(context.l10n.regionShort)),
                     if (widget.joinedText != null)
-                      const ButtonSegment(
-                          value: _SaveRange.joined, label: Text('全区間')),
-                    const ButtonSegment(
-                        value: _SaveRange.whole, label: Text('曲全体')),
+                      ButtonSegment(
+                          value: _SaveRange.joined, label: Text(context.l10n.allRegionsJoined)),
+                    ButtonSegment(
+                        value: _SaveRange.whole, label: Text(context.l10n.wholeSongRange)),
                   ],
                   selected: {_range},
                   onSelectionChanged: (s) => setState(() => _range = s.first),
@@ -721,7 +733,7 @@ class _SaveSheetState extends State<_SaveSheet> {
                   offline ? Icons.download_outlined : Icons.ios_share,
                   size: AppIconSizes.sm,
                 ),
-                label: Text(offline ? 'アプリ内に保存' : '書き出し'),
+                label: Text(offline ? context.l10n.saveInApp : context.l10n.export),
               ),
             ),
           ],

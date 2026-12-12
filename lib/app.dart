@@ -52,7 +52,9 @@ class App extends ConsumerWidget {
       ],
       builder: (context, child) {
         // 画面の外（通知・エラー文・サービス）で使う言葉も、表示中の言語にそろえる
-        if (L10n.use(Localizations.localeOf(context))) {
+        final locale = Localizations.localeOf(context);
+        PipBridge.setLanguage(locale.languageCode);
+        if (L10n.use(locale)) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) L10n.rebuildAll(context);
           });

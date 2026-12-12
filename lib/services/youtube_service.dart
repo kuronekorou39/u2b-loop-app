@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import '../core/l10n.dart';
 import '../models/video_source.dart';
 import 'youtube_client_info.dart';
 import 'youtube_http.dart';
@@ -119,7 +120,7 @@ class YouTubeService {
           avc: v.videoCodec.startsWith('avc'),
         ),
     ]);
-    if (i < 0) throw Exception('再生可能なストリームがありません');
+    if (i < 0) throw Exception(L10n.current.noPlayableStream);
     return list[i].url.toString();
   }
 

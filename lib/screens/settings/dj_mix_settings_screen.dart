@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/glass_scaffold.dart';
 import '../../widgets/player/dj_mix_controls.dart';
@@ -18,7 +19,7 @@ class DjMixSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return GlassScaffold(
-      title: Text('ミックス', style: textTheme.titleMedium),
+      title: Text(context.l10n.settingsMix, style: textTheme.titleMedium),
       bodyBuilder: (context) {
         final padding = MediaQuery.paddingOf(context);
         final viewPadding = MediaQuery.viewPaddingOf(context);

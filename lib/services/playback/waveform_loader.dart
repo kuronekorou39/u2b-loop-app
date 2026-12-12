@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../../core/l10n.dart';
 import '../../core/utils/app_errors.dart';
 import '../../models/loop_item.dart';
 import '../../models/video_source.dart';
@@ -30,7 +31,7 @@ class WaveformLoader {
   /// 先読みした音声の一時ファイル。[generate] が使って消す
   String? _prefetchedAudioPath;
 
-  static const failedMessage = '波形取得失敗';
+  static String get failedMessage => L10n.current.waveformFailedShort;
 
   /// 音量正規化がオンで、曲の大きさがまだ無い（保存済みの波形からは分からない）
   bool _needLoudness(LoopItem item) =>
