@@ -1574,7 +1574,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editAbTime => 'Edit A-B times';
 
   @override
-  String get similarSongs => 'Songs that mix well';
+  String get similarSongs => 'Good matches';
 
   @override
   String get playlistName => 'Playlist name';
@@ -2078,7 +2078,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePlaylist => 'Delete playlist';
 
   @override
-  String get sortByMatch => 'Sort by how well songs mix';
+  String get sortByMatch => 'Sort for mixing';
 
   @override
   String get pickThumbLong => 'Pick thumbnail';
