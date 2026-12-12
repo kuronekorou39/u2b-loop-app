@@ -1,0 +1,35 @@
+{
+  "@@locale": "ja",
+  "settingsTitle": "設定",
+  "settingsMix": "ミックス",
+  "settingsDisplayPlayback": "表示・再生",
+  "settingsData": "データ",
+  "settingsDebug": "デバッグ",
+  "settingsDebugEnabled": "デバッグモードをオンにしました",
+  "settingsToLight": "ライトモードにする",
+  "settingsToDark": "ダークモードにする",
+  "settingsCounts": "曲 {songs} · プレイリスト {playlists} · タグ {tags}",
+  "@settingsCounts": {
+    "placeholders": {
+      "songs": {
+        "type": "int"
+      },
+      "playlists": {
+        "type": "int"
+      },
+      "tags": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCheckUpdate": "更新を確認",
+  "settingsCheckingUpdate": "最新版を確認中...",
+  "settingsGroupDisplay": "表示",
+  "settingsGroupPlayback": "再生",
+  "settingsLanguageSystem": "端末に合わせる",
+  "settingsFrostedGlass": "すりガラス効果",
+  "settingsTagThumbs": "タグのサムネ",
+  "settingsHqAudio": "YouTube を高音質で再生",
+  "settingsVolumeNorm": "音量の正規化",
+  "settingsSkipSilence": "曲の後の無音を飛ばす"
+}

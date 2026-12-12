@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "settingsTitle": "Settings",
+  "settingsMix": "Mix",
+  "settingsDisplayPlayback": "Display & Playback",
+  "settingsData": "Data",
+  "settingsDebug": "Debug",
+  "settingsDebugEnabled": "Debug mode is on",
+  "settingsToLight": "Switch to light mode",
+  "settingsToDark": "Switch to dark mode",
+  "settingsCounts": "Songs {songs} · Playlists {playlists} · Tags {tags}",
+  "settingsCheckUpdate": "Check for updates",
+  "settingsCheckingUpdate": "Checking for updates...",
+  "settingsGroupDisplay": "Display",
+  "settingsGroupPlayback": "Playback",
+  "settingsLanguageSystem": "System default",
+  "settingsFrostedGlass": "Frosted glass effect",
+  "settingsTagThumbs": "Tag thumbnails",
+  "settingsHqAudio": "High-quality YouTube audio",
+  "settingsVolumeNorm": "Normalize volume",
+  "settingsSkipSilence": "Skip silence after songs"
+}

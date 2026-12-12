@@ -41,6 +41,7 @@ class SettingsKeys {
   SettingsKeys._();
 
   static const darkMode = 'dark_mode';
+  static const appLanguage = 'app_language';
   static const seekStep = 'seek_step';
   static const crossfadeSeconds = 'crossfade_seconds'; // v1.94 まで（秒）。拍への移行判定にだけ使う
   static const crossfadeBeats = 'crossfade_beats';

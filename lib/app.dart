@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/app_navigation.dart';
+import 'core/l10n.dart';
 import 'core/theme/app_theme.dart';
+import 'l10n/app_localizations.dart';
 import 'providers/data_provider.dart';
+import 'providers/language_provider.dart';
 import 'providers/perf_overlay_provider.dart';
 import 'providers/mini_player_provider.dart';
 import 'providers/theme_provider.dart';
@@ -38,14 +41,18 @@ class App extends ConsumerWidget {
       theme: isDark ? AppTheme.dark : AppTheme.light,
       home: const _Home(),
       debugShowCheckedModeBanner: false,
-      locale: const Locale('ja', 'JP'),
-      supportedLocales: const [Locale('ja', 'JP')],
+      locale: ref.watch(languageProvider).locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: (locales, _) => L10n.resolve(locales),
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) {
+        // 画面の外（通知・エラー文・サービス）で使う言葉も、表示中の言語にそろえる
+        L10n.use(Localizations.localeOf(context));
         // PiP中はActivityの内容がそのまま縮小されて映るので、
         // どの画面にいてもルートで映像だけに差し替える。
         // 画面側で切り替えると、一覧画面などからPiPに入ったときに

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/build_flavor.dart';
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/theme/app_theme.dart';
 import '../core/ui/app_snack_bar.dart';
@@ -80,12 +81,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (_versionTapCount < 5) return false;
     _versionTapCount = 0;
     ref.read(debugModeProvider.notifier).enable();
-    _toast(AppSnackBar.success('デバッグモードをオンにしました'));
+    _toast(AppSnackBar.success(context.l10n.settingsDebugEnabled));
     return true;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = ref.watch(themeProvider);
     final textTheme = Theme.of(context).textTheme;
     final items = AppBoxes.loopItems.length;
@@ -97,29 +99,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final tiles = <Widget>[
       MoreTile(
         icon: Icons.multitrack_audio,
-        label: 'ミックス',
+        label: l10n.settingsMix,
         onTap: () => _push(const DjMixSettingsScreen()),
       ),
       MoreTile(
         icon: Icons.tune,
-        label: AdvancedSettingsScreen.title,
+        label: AdvancedSettingsScreen.titleOf(l10n),
         onTap: () => _push(const AdvancedSettingsScreen()),
       ),
       MoreTile(
         icon: Icons.sd_storage,
-        label: DataSettingsScreen.title,
+        label: l10n.settingsData,
         onTap: () => _push(const DataSettingsScreen()),
       ),
       if (!BuildFlavor.store && ref.watch(debugModeProvider))
         MoreTile(
           icon: Icons.bug_report_outlined,
-          label: 'デバッグ',
+          label: l10n.settingsDebug,
           onTap: () => _push(const DebugSettingsScreen()),
         ),
     ];
 
     return GlassScaffold(
-      title: Text('設定', style: textTheme.titleMedium),
+      title: Text(l10n.settingsTitle, style: textTheme.titleMedium),
       // ダーク / ライトの切り替えは右上に（ボタンの並びには入れない。ラベルなし）。
       // スキップ秒数は再生画面の ±N 秒ボタンの長押しで選ぶ
       actions: [
@@ -128,7 +130,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           padding: const EdgeInsets.only(right: AppSpacing.lg),
           child: IconButton(
             icon: Icon(isDark ? Icons.dark_mode : Icons.light_mode),
-            tooltip: isDark ? 'ライトモードにする' : 'ダークモードにする',
+            tooltip: isDark ? l10n.settingsToLight : l10n.settingsToDark,
             onPressed: () => ref.read(themeProvider.notifier).value = !isDark,
           ),
         ),
@@ -175,7 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           Text(
-                            '曲 $items · プレイリスト $playlists · タグ $tags',
+                            l10n.settingsCounts(items, playlists, tags),
                             style: textTheme.titleSmall,
                           ),
                           const SizedBox(height: AppSpacing.md),
@@ -211,7 +213,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: InkWell(
           onTap: () {
             if (_onVersionTap() || !UpdateService.supported) return;
-            _toast(AppSnackBar.info('最新版を確認中...'));
+            _toast(AppSnackBar.info(context.l10n.settingsCheckingUpdate));
             UpdateService.checkForUpdate(context, manual: true);
           },
           child: Padding(
@@ -235,7 +237,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 if (UpdateService.supported)
-                  Text('  ·  更新を確認', style: textTheme.labelMedium),
+                  Text('  ·  ${context.l10n.settingsCheckUpdate}',
+                      style: textTheme.labelMedium),
               ],
             ),
           ),

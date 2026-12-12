@@ -1,0 +1,6 @@
+# 画面の文字の翻訳（flutter gen-l10n）。日本語が元で、英語はキーがそろっているかをテストで見る
+arb-dir: lib/l10n
+template-arb-file: app_ja.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: true
