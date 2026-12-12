@@ -107,6 +107,9 @@ class MediaOpener {
     final quality = _read(audioQualityProvider.notifier);
     // 高音質の音声（音声専用ストリーム）。開くのと並行して落とし、メタデータ確定後に付ける
     Future<String?>? hqAudio;
+    // 一体型が無い動画の音声専用ストリーム。映像に音が無いので、必ず何かを付ける
+    AudioOnlyStreamInfo? soleAudio;
+    var silentVideo = false;
     final OpenedMedia media;
     final offline = CacheService.offlineVideoPath(item);
     if (offline != null) {
@@ -134,7 +137,10 @@ class MediaOpener {
         await _yieldFrame();
         if (isCancelled()) return null;
       }
-      if (HqAudio.enabled) {
+      silentVideo =
+          manifest != null && YouTubeService.needsSeparateAudio(manifest);
+      if (silentVideo) soleAudio = HqAudio.pickAudio(manifest.audioOnly);
+      if (HqAudio.enabled || silentVideo) {
         // 開くのと並行して落とす。波形の先読みも同じファイルを使う（HqAudio が 1 回にまとめる）
         HqAudio.log('$logTag: 取得を依頼');
         hqAudio = HqAudio.fetch(videoId,
@@ -181,7 +187,8 @@ class MediaOpener {
       if (isCancelled()) return null;
     }
     if (hqAudio != null) {
-      await _attachHqAudio(player, hqAudio, hqAudioWait, quality);
+      await _attachHqAudio(player, hqAudio, hqAudioWait, quality,
+          silentVideo: silentVideo, soleAudio: soleAudio);
       if (isCancelled()) return null;
     }
 
@@ -218,9 +225,12 @@ class MediaOpener {
   /// 高音質の音声が [wait] までに落ちていれば付ける。
   /// 間に合わなければ一体型の音声で始め、落ち次第まだ同じ曲を開いていれば途中で付け替える
   /// （一瞬途切れるが、その回ずっと 96kbps で聴くよりよい）。
+  /// 一体型が無い動画（[silentVideo]）は待つ間が無音になるので、間に合わなければ
+  /// 音声専用ストリーム [soleAudio] をそのまま付ける（後から付け替えない）。
   /// [quality] は先に受け取っておく（後から付けるときは画面が無くて ref を読めないことがある）
   Future<void> _attachHqAudio(Player player, Future<String?> hqAudio,
-      Duration wait, AudioQualityNotifier quality) async {
+      Duration wait, AudioQualityNotifier quality,
+      {required bool silentVideo, AudioOnlyStreamInfo? soleAudio}) async {
     _step(0.95, '高音質の音声を取得中...');
     var timedOut = false;
     final path = await hqAudio.timeout(wait, onTimeout: () {
@@ -229,6 +239,16 @@ class MediaOpener {
     });
     if (isCancelled()) {
       HqAudio.log('$logTag: 曲が変わったので付けない');
+      return;
+    }
+    if (silentVideo && path == null) {
+      HqAudio.log('$logTag: 映像に音が無いので音声のストリームを付ける');
+      final label = soleAudio == null ? '' : HqAudio.labelOf(soleAudio);
+      final ok = soleAudio != null &&
+          await HqAudio.attach(player, soleAudio.url.toString(),
+              streamLabel: label);
+      quality.set(player, ok ? AudioQuality.hq(label) : AudioQuality.missing);
+      await _yieldFrame();
       return;
     }
     if (timedOut) {

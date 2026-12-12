@@ -310,7 +310,8 @@ class WaveformService {
     YouTubeService ytService, {
     required String videoId,
   }) async {
-    if (HqAudio.enabled) {
+    // 一体型が無い動画は、設定がオフでも音声専用を使うしかない
+    if (HqAudio.enabled || YouTubeService.needsSeparateAudio(manifest)) {
       HqAudio.log('波形: 取得を依頼');
       final hq = await HqAudio.fetch(videoId, manifest: manifest);
       if (hq != null) return hq;

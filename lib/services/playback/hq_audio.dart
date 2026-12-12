@@ -134,6 +134,11 @@ class HqAudio {
     return '$codec ${m.group(3)}kbps';
   }
 
+  /// ストリームのまま付けるときの素性（[labelFor] と同じ形）
+  static String labelOf(AudioOnlyStreamInfo info) =>
+      '${info.container == StreamContainer.mp4 ? 'AAC' : 'Opus'} '
+      '${info.bitrate.kiloBitsPerSecond.round()}kbps';
+
   /// 落としてあればそのパス（通信なし）。無ければ null
   static Future<String?> existing(String videoId) async {
     final dir = await MediaCache.dir();
@@ -187,6 +192,8 @@ class HqAudio {
 
       // VISIONOS が本命（ANDROID 系の音声専用 URL は先頭 1MB で 403 になる。
       // [YouTubeClientInfo.visionOs] 参照）。念のため再生用マニフェストと androidVr も残す
+      // 一体型が無い動画は、低いビットレートでもこれが唯一の音声
+      final onlyAudio = manifest != null && manifest.muxed.isEmpty;
       final candidates = <(String, Future<AudioOnlyStreamInfo?> Function())>[
         ('VISIONOS', () => _pickFromClient(videoId, YouTubeClientInfo.visionOs)),
         if (manifest != null)
@@ -206,7 +213,7 @@ class HqAudio {
         _log('$videoId: $name → itag ${info.tag} '
             '${info.bitrate.kiloBitsPerSecond.round()}kbps '
             '${info.size.totalMegaBytes.toStringAsFixed(1)}MB');
-        if (!isWorthIt(info)) {
+        if (!onlyAudio && !isWorthIt(info)) {
           _log('$videoId: 一体型（${muxedAudioKbps}kbps）と同等以下なので付けない');
           continue;
         }
@@ -277,14 +284,18 @@ class HqAudio {
   /// 落とした音声を [player] の音声トラックとして付ける（ファイルを開いた後に呼ぶ）。
   /// media_kit は mpv のエラーを返さないので、トラック一覧に現れるまで待って
   /// 本当に付いたときだけ true（付かなければ一体型の音声のまま鳴る）
-  static Future<bool> attach(Player player, String path) async {
+  ///
+  /// [path] は落としたファイルか、音声専用ストリームの URL（[streamLabel] にその素性）
+  static Future<bool> attach(Player player, String path,
+      {String? streamLabel}) async {
+    final label = streamLabel ?? labelFor(path);
     var filters = false;
     try {
       int size = -1;
       try {
         size = await File(path).length();
       } catch (_) {}
-      _log('取り付け開始 ${labelFor(path)} ${size ~/ 1024}KB '
+      _log('取り付け開始 $label ${size ~/ 1024}KB '
           '（今のトラック: ${_audioTrackSummary(player)}）');
       // 音声チェーンが作り直されるので、その間は音声フィルタの列を外しておく
       // （作れない列を持ち込むと新しい音声トラックが無効になる）
@@ -299,7 +310,7 @@ class HqAudio {
       }
       if (filters) await AudioFilters.resume(player);
       if (attached) {
-        _log('取り付け完了 ${labelFor(path)}');
+        _log('取り付け完了 $label');
         return true;
       }
       _log('取り付け未確認（トラック一覧: ${_audioTrackSummary(player)}）');

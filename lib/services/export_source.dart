@@ -11,6 +11,7 @@ import 'playback/hq_audio.dart';
 import 'ranged_downloader.dart';
 import 'youtube_client_info.dart';
 import 'youtube_http.dart';
+import 'youtube_service.dart';
 
 /// 書き出しの解像度。YouTube の一体型は 360p しか無いので、それ以上は
 /// 映像専用ストリームを落として高音質の音声と結合してから切り出す
@@ -99,8 +100,11 @@ class ExportSource {
     if (!item.isYouTube || videoId == null || usesOffline(item, format)) {
       return ExportInput(fallbackUri);
     }
+    // 一体型が無い動画は [fallbackUri] に音が無い。360p でも結合し、失敗したら無音で
+    // 書き出さずに例外にする
+    final silent = YouTubeService.isVideoOnlyUrl(fallbackUri);
     // 音質「標準」: 一体型（96kbps）からそのまま切り出す
-    if (format == ExportFormat.audioOnly && !hqAudio) {
+    if (format == ExportFormat.audioOnly && !hqAudio && !silent) {
       return ExportInput(fallbackUri);
     }
     try {
@@ -108,12 +112,19 @@ class ExportSource {
         onStatus?.call('高音質の音声を取得中...');
         final hq = await HqAudio.fetch(videoId);
         if (hq != null && hq.endsWith('.mp4')) return ExportInput(hq);
+        if (silent) throw Exception('音声を取得できませんでした');
         return ExportInput(fallbackUri,
             note: hq == null ? '高音質の音声を取れなかったので 96kbps で書き出します' : null);
       }
-      if (!quality.needsMerge) return ExportInput(fallbackUri);
-      return await _prepareMerged(videoId, quality, fallbackUri, onStatus);
+      if (!quality.needsMerge && !silent) return ExportInput(fallbackUri);
+      final input =
+          await _prepareMerged(videoId, quality, fallbackUri, onStatus);
+      if (silent && input.path == fallbackUri) {
+        throw Exception('映像と音声を用意できませんでした');
+      }
+      return input;
     } catch (e) {
+      if (silent) rethrow;
       debugPrint('[ExportSource] 高画質の準備に失敗: $e');
       return ExportInput(fallbackUri, note: '高画質で取れなかったので 360p で書き出します');
     }

@@ -14,7 +14,8 @@ class YouTubeClientInfo {
   /// （PO トークン要求）。yt-dlp 2026.08 が既定で使う VISIONOS はこの制限が無く、n パラメータの
   /// 復号も要らない。bot 判定を避けるのに visitorData が要るが、youtube_explode_dart が
   /// watch ページから自動で付ける（requireWatchPage 既定 true）。
-  /// 一体型（muxed）は返さないので、映像の土台には使わない
+  /// 一体型（muxed）は返さない。一体型が配られない動画では、映像の土台もここから取り、
+  /// 音声専用を必ず付ける（YouTubeService.resolveManifest）
   static const visionOs = YoutubeApiClient({
     'context': {
       'client': {

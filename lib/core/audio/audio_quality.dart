@@ -15,6 +15,10 @@ class AudioQuality {
   /// YouTube の一体型ストリーム（360p、AAC 約 96kbps）
   static const standard = AudioQuality(AudioQualityKind.standard, '標準 96kbps');
 
+  /// 一体型が無く、音声専用も付けられなかった（映像だけで音が出ない）
+  static const missing =
+      AudioQuality(AudioQualityKind.standard, '音声を取得できません');
+
   /// オフライン保存したファイル（保存時の画質で音声も決まる）
   static const offline = AudioQuality(AudioQualityKind.offline, 'オフライン');
 

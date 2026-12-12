@@ -795,6 +795,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
               try { await tempFile.delete(); } catch (_) {}
             }
           }
+        } else if (item.videoId != null) {
+          // 一体型が無い動画: 音声専用を落として使う
+          final path = await service.prefetchAudio(
+              manifest, ref.read(youtubeServiceProvider),
+              videoId: item.videoId!);
+          if (path != null) {
+            waveform = await service.generateFromCachedAudio(path, onPcm: onPcm);
+          }
         }
       }
 

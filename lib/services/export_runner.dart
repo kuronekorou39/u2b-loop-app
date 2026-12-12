@@ -43,14 +43,21 @@ Future<void> runItemExportFlow(
     messenger.show(AppSnackBar.progress(text));
   }
 
-  final input = await ExportSource.prepare(
-    item,
-    format: choice.format,
-    quality: choice.quality,
-    fallbackUri: fallbackUri,
-    hqAudio: choice.hqAudio,
-    onStatus: status,
-  );
+  final ExportInput input;
+  try {
+    input = await ExportSource.prepare(
+      item,
+      format: choice.format,
+      quality: choice.quality,
+      fallbackUri: fallbackUri,
+      hqAudio: choice.hqAudio,
+      onStatus: status,
+    );
+  } catch (e) {
+    messenger.hide();
+    messenger.show(AppSnackBar.error('書き出し失敗: ${AppErrors.describe(e)}'));
+    return;
+  }
   messenger.hide();
   if (input.note != null) {
     messenger.show(AppSnackBar.info(input.note!));
