@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/l10n.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/time_utils.dart';
 import '../models/loop_item.dart';
@@ -157,12 +158,12 @@ class _PlaylistItemPickerScreenState extends State<PlaylistItemPickerScreen> {
         selectable.every((i) => _selections.containsKey(i.id));
 
     return GlassScaffold(
-      title: Text('曲を選択', style: textTheme.titleMedium),
+      title: Text(context.l10n.selectSongs, style: textTheme.titleMedium),
       actions: [
         IconButton(
           icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
           // 表示中（検索・タグで絞った）の曲が対象。ほかの一覧の「全選択」と同じアイコン
-          tooltip: allSelected ? '全解除' : '全選択',
+          tooltip: allSelected ? context.l10n.deselectAll : context.l10n.selectAll,
           onPressed:
               selectable.isEmpty ? null : () => _toggleSelectAll(items),
         ),
@@ -171,7 +172,7 @@ class _PlaylistItemPickerScreenState extends State<PlaylistItemPickerScreen> {
           child: Center(
             child: GreenButton(
               icon: Icons.playlist_add,
-              label: '追加 ($_selectedCount)',
+              label: context.l10n.addCount(_selectedCount),
               size: 36,
               onPressed: _selectedCount == 0 ? null : _submit,
             ),
@@ -205,7 +206,7 @@ class _PlaylistItemPickerScreenState extends State<PlaylistItemPickerScreen> {
             child: items.isEmpty
                 ? Center(
                     child: Text(
-                      widget.items.isEmpty ? '追加できる曲がありません' : '該当する曲がありません',
+                      widget.items.isEmpty ? context.l10n.noSongsToAdd : context.l10n.noSongMatch,
                       style: textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context)
                               .colorScheme
@@ -305,9 +306,9 @@ class _PlaylistItemPickerScreenState extends State<PlaylistItemPickerScreen> {
             style: textTheme.bodyLarge?.copyWith(color: alreadyIn ? dim : null),
           ),
           subtitle: alreadyIn
-              ? Text('追加済み', style: textTheme.labelSmall)
+              ? Text(context.l10n.alreadyIn, style: textTheme.labelSmall)
               : hasRegions
-                  ? Text('${regions.length + 1} 区間（全体含む）',
+                  ? Text(context.l10n.regionsInclWhole(regions.length + 1),
                       style: textTheme.labelSmall)
                   : null,
           trailing: Row(
@@ -319,7 +320,7 @@ class _PlaylistItemPickerScreenState extends State<PlaylistItemPickerScreen> {
                       isExpanded ? Icons.expand_less : Icons.expand_more,
                       size: AppIconSizes.lg,
                       color: dim),
-                  tooltip: isExpanded ? '区間を閉じる' : '区間を開く',
+                  tooltip: isExpanded ? context.l10n.regionsCollapse : context.l10n.regionsExpand,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => setState(() {
                     if (!_expanded.remove(item.id)) _expanded.add(item.id);
@@ -336,8 +337,8 @@ class _PlaylistItemPickerScreenState extends State<PlaylistItemPickerScreen> {
         ),
         if (isExpanded && hasRegions && !alreadyIn) ...[
           _RegionRow(
-            name: '全体',
-            time: '区間を使わず全体を再生',
+            name: context.l10n.wholeSong,
+            time: context.l10n.playWholeHint,
             value: selectedRegions?.contains(
                     PlaylistItemPickerScreen.fullTrackId) ??
                 false,
@@ -375,7 +376,7 @@ Future<PlaylistAddChoice?> showPlaylistAddDialog(BuildContext context) {
   return showDialog<PlaylistAddChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('曲を追加', style: textTheme.displaySmall),
+      title: Text(context.l10n.addSong, style: textTheme.displaySmall),
       contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       content: SizedBox(
         width: double.maxFinite,
@@ -384,16 +385,16 @@ Future<PlaylistAddChoice?> showPlaylistAddDialog(BuildContext context) {
           children: [
             ListTile(
               leading: const Icon(Icons.checklist, color: AppTheme.accentGreen),
-              title: Text('一覧から選択', style: textTheme.bodyLarge),
-              subtitle: Text('検索・タグで絞り込んで曲ごとに選ぶ',
+              title: Text(context.l10n.pickFromList, style: textTheme.bodyLarge),
+              subtitle: Text(context.l10n.pickFromListHint,
                   style: textTheme.bodySmall),
               onTap: () => Navigator.pop(ctx, PlaylistAddChoice.pick),
             ),
             ListTile(
               leading:
                   const Icon(Icons.label_outline, color: AppTheme.accentGreen),
-              title: Text('タグで自動追加', style: textTheme.bodyLarge),
-              subtitle: Text('タグの付いた曲が入り、後からタグを付けた曲も入る',
+              title: Text(context.l10n.autoAddByTag, style: textTheme.bodyLarge),
+              subtitle: Text(context.l10n.autoAddByTagHint,
                   style: textTheme.bodySmall),
               onTap: () => Navigator.pop(ctx, PlaylistAddChoice.byTag),
             ),
@@ -494,7 +495,7 @@ class _PlaylistTagsDialogState extends State<_PlaylistTagsDialog> {
                 style: textTheme.bodyLarge),
           ),
           const SizedBox(width: AppSpacing.md),
-          Text('${widget.countOf(tag)} 曲', style: textTheme.labelSmall),
+          Text(context.l10n.songCount(widget.countOf(tag)), style: textTheme.labelSmall),
         ],
       ),
     );
@@ -521,7 +522,7 @@ class _PlaylistTagsDialogState extends State<_PlaylistTagsDialog> {
     if (widget.tags.isEmpty) {
       content = Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Text('タグがありません',
+        child: Text(context.l10n.tagsEmpty,
             style: textTheme.bodyMedium?.copyWith(color: dim)),
       );
     } else if (wide) {
@@ -529,7 +530,7 @@ class _PlaylistTagsDialogState extends State<_PlaylistTagsDialog> {
       Widget column(List<Tag> tags) => tags.isEmpty
           ? Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Text('選択なし',
+              child: Text(context.l10n.nothingSelected,
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(color: dim)),
             )
@@ -555,11 +556,11 @@ class _PlaylistTagsDialogState extends State<_PlaylistTagsDialog> {
       );
     }
 
-    final title = Text('タグで自動追加', style: textTheme.displaySmall);
+    final title = Text(context.l10n.autoAddByTag, style: textTheme.displaySmall);
     final actions = [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('キャンセル'),
+        child: Text(context.l10n.cancel),
       ),
       TextButton(
         // タグ一覧の並びで保存

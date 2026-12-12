@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_dialogs.dart';
@@ -51,7 +52,7 @@ class YouTubeImportFlow {
           if (data != null && _mounted) {
             showShareImportDialog(context, ref, data);
           } else {
-            _snack(AppSnackBar.info('無効な共有URLです'));
+            _snack(AppSnackBar.info(context.l10n.invalidShareUrl));
           }
         case AddInputPlaylist(:final playlistId):
           Navigator.pop(dialogCtx);
@@ -63,7 +64,7 @@ class YouTubeImportFlow {
           Navigator.pop(dialogCtx);
           _addVideo(videoId, url);
         case AddInputInvalid():
-          _snack(AppSnackBar.info('無効なYouTube URLです'));
+          _snack(AppSnackBar.info(context.l10n.invalidYoutubeUrl));
       }
     }
 
@@ -77,8 +78,8 @@ class YouTubeImportFlow {
           controller: urlController,
           autofocus: true,
           maxLength: AppLimits.urlMaxLength,
-          decoration: const InputDecoration(
-            hintText: 'YouTube URL / 共有URL',
+          decoration: InputDecoration(
+            hintText: context.l10n.urlHint,
             prefixIcon: Icon(Icons.link, size: AppIconSizes.sm),
             isDense: true,
             border: OutlineInputBorder(),
@@ -94,7 +95,7 @@ class YouTubeImportFlow {
           icon: const Icon(Icons.play_circle_fill),
           iconSize: 40,
           color: Theme.of(ctx).colorScheme.primary,
-          tooltip: '追加',
+          tooltip: context.l10n.add,
         );
         Widget localPick(IconData icon, String label, {bool fromPhotos = false}) =>
             OutlinedButton.icon(
@@ -111,19 +112,19 @@ class YouTubeImportFlow {
             ? Row(
                 mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
                 children: [
-                  fill(localPick(Icons.photo_library_outlined, '写真',
+                  fill(localPick(Icons.photo_library_outlined, context.l10n.photos,
                       fromPhotos: true)),
                   const SizedBox(width: AppSpacing.sm),
-                  fill(localPick(Icons.folder_open, 'ファイル')),
+                  fill(localPick(Icons.folder_open, context.l10n.files)),
                 ],
               )
-            : localPick(Icons.folder_open, 'ローカルファイルを選択');
+            : localPick(Icons.folder_open, context.l10n.pickLocalFile);
         return AppFormDialog(
-          title: '追加',
+          title: context.l10n.add,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('キャンセル'),
+              child: Text(context.l10n.cancel),
             ),
           ],
           content: Column(
@@ -151,7 +152,7 @@ class YouTubeImportFlow {
                         Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.lg),
-                          child: Text('または',
+                          child: Text(context.l10n.or,
                               style: Theme.of(ctx)
                                   .textTheme
                                   .labelMedium
@@ -175,7 +176,7 @@ class YouTubeImportFlow {
 
   void _addVideo(String videoId, String url) {
     ref.read(loopItemsProvider.notifier).addYouTubeAndFetch(videoId, url);
-    _snack(AppSnackBar.success('追加しました（情報を取得中...）'));
+    _snack(AppSnackBar.success(context.l10n.addedFetching));
   }
 
   // --- ローカルファイル ---
@@ -191,7 +192,7 @@ class YouTubeImportFlow {
       showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => const PopScope(
+        builder: (_) => PopScope(
           canPop: false,
           child: Center(
             child: Card(
@@ -206,7 +207,7 @@ class YouTubeImportFlow {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     SizedBox(width: AppSpacing.xl),
-                    Text('ファイルを読み込み中...'),
+                    Text(context.l10n.loadingFile),
                   ],
                 ),
               ),
@@ -251,7 +252,7 @@ class YouTubeImportFlow {
 
     final count = ref.read(loopItemsProvider.notifier).addLocalFilesSync(files);
     if (count > 0) {
-      _snack(AppSnackBar.success('$count件追加しました（サムネイル取得中...）'));
+      _snack(AppSnackBar.success(L10n.current.addedThumbs(count)));
     }
   }
 
@@ -325,7 +326,7 @@ class YouTubeImportFlow {
     );
 
     _snack(AppSnackBar.success(
-        '「$playlistTitle」から${addedIds.length}曲を追加しました'));
+        L10n.current.addedFrom(playlistTitle, addedIds.length)));
 
     // サムネイルは取得係の列へ（下の帯に進み具合。一時停止・再開もできる）
     if (addedIds.isNotEmpty) {

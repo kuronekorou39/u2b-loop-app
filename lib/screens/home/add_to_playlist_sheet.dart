@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/ui/app_dialogs.dart';
 import '../../core/ui/app_sheets.dart';
@@ -25,16 +26,16 @@ Future<void> showAddItemsToPlaylistSheet(
     onAdded?.call();
     if (context.mounted) {
       AppToast.instance.show(
-        AppSnackBar.success('${itemIds.length}件を「${pl.name}」に追加しました'),
+        AppSnackBar.success(context.l10n.addedCountTo(itemIds.length, pl.name)),
       );
     }
   }
 
   Future<void> addToNew() async {
     final name = await AppDialogs.prompt(context,
-        title: '新しいプレイリスト',
-        hintText: 'プレイリスト名',
-        confirmLabel: '作成',
+        title: context.l10n.newPlaylist,
+        hintText: context.l10n.playlistName,
+        confirmLabel: context.l10n.create,
         maxLength: AppLimits.playlistNameMaxLength);
     if (name == null) return;
     final pl = Playlist(id: IdGenerator.next(), name: name);
@@ -44,12 +45,12 @@ Future<void> showAddItemsToPlaylistSheet(
 
   return AppSheets.actions(
     context,
-    title: 'プレイリストに追加（${itemIds.length}件）',
-    note: playlists.isEmpty ? 'プレイリストがありません' : null,
+    title: context.l10n.addToPlaylistCount(itemIds.length),
+    note: playlists.isEmpty ? context.l10n.playlistsEmpty : null,
     actions: [
       SheetAction(
         icon: Icons.playlist_add,
-        label: '新しいプレイリストを作って追加',
+        label: context.l10n.addToNewPlaylist,
         onTap: addToNew,
       ),
       for (final pl in playlists)
@@ -57,7 +58,7 @@ Future<void> showAddItemsToPlaylistSheet(
           icon: Icons.playlist_play,
           label: pl.name,
           subtitle:
-              '${pl.itemIds.where((id) => allItems.any((i) => i.id == id)).length} 曲',
+              context.l10n.songCount(pl.itemIds.where((id) => allItems.any((i) => i.id == id)).length),
           onTap: () => addTo(pl),
         ),
     ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_dialogs.dart';
 
@@ -9,22 +10,22 @@ class BackupExportDialog extends StatelessWidget {
   const BackupExportDialog({super.key});
 
   /// ファイルに入るもの（BackupService の書き出す項目を変えたら合わせる）
-  static const savedLabels = [
-    '曲の一覧',
-    'プレイリスト',
-    'タグ',
-    'AB 区間・1番',
-    'メモ・再生速度',
-    '再生回数',
-    'BPM・キーなどの解析結果',
+  static List<String> get savedLabels => [
+    L10n.current.backupSongs,
+    L10n.current.playlists,
+    L10n.current.tags,
+    L10n.current.backupRegions,
+    L10n.current.backupMemo,
+    L10n.current.sortPlayCount,
+    L10n.current.backupAnalysis,
   ];
 
   /// ファイルに入らないもの
-  static const notSavedLabels = [
-    '動画・音声・字幕',
-    'サムネイル画像',
-    '波形',
-    'アプリの設定',
+  static List<String> get notSavedLabels => [
+    L10n.current.backupMedia,
+    L10n.current.backupThumbs,
+    L10n.current.waveform,
+    L10n.current.appSettings,
   ];
 
   /// 書き出すなら true
@@ -37,38 +38,38 @@ class BackupExportDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const saved =
-        _ContentList(title: '保存する', labels: savedLabels, included: true);
-    const notSaved =
-        _ContentList(title: '保存しない', labels: notSavedLabels, included: false);
+    final saved =
+        _ContentList(title: context.l10n.backupIncluded, labels: savedLabels, included: true);
+    final notSaved =
+        _ContentList(title: context.l10n.backupExcluded, labels: notSavedLabels, included: false);
     return AppFormDialog(
-      title: 'バックアップの中身',
+      title: context.l10n.backupContents,
       content: AppFormDialog.compactIn(context)
-          ? const Row(
+          ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: saved),
-                SizedBox(width: AppSpacing.xxl),
+                const SizedBox(width: AppSpacing.xxl),
                 Expanded(child: notSaved),
               ],
             )
-          : const Column(
+          : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 saved,
-                SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xl),
                 notSaved,
               ],
             ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('キャンセル'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('書き出す'),
+          child: Text(context.l10n.exportVerb),
         ),
       ],
     );

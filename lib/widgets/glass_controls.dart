@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/l10n.dart';
 import '../core/theme/app_theme.dart';
 import 'glass_panel.dart';
 
@@ -11,7 +12,7 @@ class GlassSearchField extends StatelessWidget {
     super.key,
     required this.controller,
     this.focusNode,
-    this.hintText = '検索',
+    this.hintText,
     this.onChanged,
     this.onClear,
     this.height = 40,
@@ -19,7 +20,7 @@ class GlassSearchField extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode? focusNode;
-  final String hintText;
+  final String? hintText;
   final ValueChanged<String>? onChanged;
 
   /// 入力があるときに出す × のタップ
@@ -38,7 +39,7 @@ class GlassSearchField extends StatelessWidget {
         style: theme.textTheme.bodyMedium,
         onChanged: onChanged,
         decoration: InputDecoration(
-          hintText: hintText,
+          hintText: hintText ?? context.l10n.search,
           hintStyle: theme.textTheme.bodyMedium!
               .copyWith(color: onSurface.withValues(alpha: 0.5)),
           prefixIcon: Icon(Icons.search,
@@ -47,7 +48,7 @@ class GlassSearchField extends StatelessWidget {
               ? IconButton(
                   icon: const Icon(Icons.close, size: AppIconSizes.sm),
                   onPressed: onClear,
-                  tooltip: 'クリア',
+                  tooltip: context.l10n.clear,
                 )
               : null,
           isDense: true,

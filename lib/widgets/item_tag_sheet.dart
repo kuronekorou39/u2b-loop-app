@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/constants.dart';
 import '../core/theme/app_theme.dart';
 import '../models/loop_item.dart';
@@ -74,9 +75,9 @@ class _ItemTagSheetState extends State<ItemTagSheet> {
 
   void _createNew() async {
     final name = await AppDialogs.prompt(context,
-        title: '新しいタグ',
-        hintText: 'タグ名',
-        confirmLabel: '作成して追加',
+        title: context.l10n.newTag,
+        hintText: context.l10n.tagName,
+        confirmLabel: context.l10n.createAndAdd,
         maxLength: AppLimits.tagNameMaxLength);
     if (name != null) {
       final tag = await widget.onCreateAndAdd(name);
@@ -100,13 +101,13 @@ class _ItemTagSheetState extends State<ItemTagSheet> {
             Padding(
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xl, vertical: AppSpacing.md),
-              child: Text('タグを選択', style: textTheme.titleMedium),
+              child: Text(context.l10n.selectTags, style: textTheme.titleMedium),
             ),
             const Divider(height: 1),
             if (_tags.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Text('タグがありません', style: textTheme.bodyMedium!
+                child: Text(context.l10n.tagsEmpty, style: textTheme.bodyMedium!
                     .copyWith(color: textTheme.bodySmall!.color)),
               ),
             Flexible(
@@ -132,7 +133,7 @@ class _ItemTagSheetState extends State<ItemTagSheet> {
               child: OutlinedButton.icon(
                 onPressed: _createNew,
                 icon: const Icon(Icons.add, size: AppIconSizes.sm),
-                label: const Text('新しいタグを作成して追加'),
+                label: Text(context.l10n.newTagAdd),
               ),
             ),
             const SizedBox(height: AppSpacing.md),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/storage/app_boxes.dart';
 import '../../core/theme/app_theme.dart';
@@ -22,14 +23,18 @@ import 'home_parts.dart';
 
 /// タグ一覧の表示: リスト / グリッド大 / グリッド小（小は並べ替え向け。列数は幅で決まる）
 enum TagViewMode {
-  list(Icons.view_list, 'リスト'),
-  grid2(Icons.grid_view, 'グリッド大'),
-  grid4(Icons.apps, 'グリッド小');
+  list(Icons.view_list),
+  grid2(Icons.grid_view),
+  grid4(Icons.apps);
 
-  const TagViewMode(this.icon, this.label);
+  const TagViewMode(this.icon);
 
   final IconData icon;
-  final String label;
+  String get label => switch (this) {
+        list => L10n.current.viewList,
+        grid2 => L10n.current.viewGridLarge,
+        grid4 => L10n.current.viewGridSmall,
+      };
 
   /// 保存した名前から戻す。無ければ旧設定（グリッドかどうか）から
   static TagViewMode fromName(String? name, {bool legacyGrid = false}) =>
@@ -72,9 +77,9 @@ class TagManagerTab extends ConsumerWidget {
   /// FAB の「タグを作成」
   static Future<void> createTag(BuildContext context, WidgetRef ref) async {
     final name = await AppDialogs.prompt(context,
-        title: 'タグを作成',
-        hintText: 'タグ名',
-        confirmLabel: '作成',
+        title: context.l10n.createTag,
+        hintText: context.l10n.tagName,
+        confirmLabel: context.l10n.create,
         maxLength: AppLimits.tagNameMaxLength);
     if (name == null) return;
     await ref.read(tagsProvider.notifier).create(name);
@@ -87,12 +92,12 @@ class TagManagerTab extends ConsumerWidget {
     final items = ref.read(loopItemsProvider);
     final ids = tags.map((t) => t.id).toSet();
     final used = items.where((i) => i.tagIds.any(ids.contains)).length;
-    final name = tags.length == 1 ? 'タグ「${tags.first.name}」' : 'タグ ${tags.length} 件';
+    final name = tags.length == 1 ? context.l10n.tagQuoted(tags.first.name) : context.l10n.tagsCount(tags.length);
     final ok = await AppDialogs.confirmDelete(context,
-        title: 'タグを削除',
+        title: context.l10n.deleteTag,
         message: used == 0
-            ? '$nameを削除しますか？'
-            : '$nameを削除しますか？\n$used 曲からこのタグが外れます（曲は残ります）');
+            ? context.l10n.deleteConfirm(name)
+            : context.l10n.tagsDeleteUsedConfirm(name, used));
     if (!ok) return false;
     ref.read(tagFilterProvider.notifier).update(
         (s) => Map<String, bool>.from(s)..removeWhere((k, _) => ids.contains(k)));
@@ -163,7 +168,7 @@ class TagManagerTab extends ConsumerWidget {
     if (tags.isEmpty) return;
     final same = tags.every((t) => t.colorIndex == tags.first.colorIndex);
     final picked = await pickColor(context,
-        title: tags.length == 1 ? '「${tags.first.name}」の色' : '${tags.length} 件の色',
+        title: tags.length == 1 ? context.l10n.colorOf(tags.first.name) : context.l10n.colorOfCount(tags.length),
         current: same ? tags.first.colorIndex : null);
     if (picked == null) return;
     for (final tag in tags) {
@@ -177,8 +182,8 @@ class TagManagerTab extends ConsumerWidget {
     final allItems = ref.watch(loopItemsProvider);
 
     if (tags.isEmpty) {
-      return const EmptyHint(
-          icon: Icons.label_outline, title: 'タグがありません', subtitle: '＋ ボタンで作成');
+      return EmptyHint(
+          icon: Icons.label_outline, title: context.l10n.tagsEmpty, subtitle: context.l10n.plusToCreate2);
     }
 
     int countOf(Tag tag) =>
@@ -257,7 +262,7 @@ class TagManagerTab extends ConsumerWidget {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${countOf(tag)} 曲', style: textTheme.bodySmall),
+                Text(context.l10n.songCount(countOf(tag)), style: textTheme.bodySmall),
                 // 選択の印はメニューの場所に（隠すだけで場所は残す）。
                 // 並べ替えモードは同じ場所が ≡
                 SelectionTrailing(
@@ -274,7 +279,7 @@ class TagManagerTab extends ConsumerWidget {
                           child: IconButton(
                             icon: const Icon(Icons.more_vert,
                                 size: AppIconSizes.md),
-                            tooltip: 'メニュー',
+                            tooltip: context.l10n.menu,
                             onPressed: () =>
                                 _showMenu(rowContext, ref, tag, allItems),
                           ),
@@ -316,29 +321,29 @@ class TagManagerTab extends ConsumerWidget {
         if (ref.read(tagThumbsProvider) && withThumb.isNotEmpty)
           SheetAction(
             icon: Icons.image_outlined,
-            label: 'サムネを選ぶ',
+            label: context.l10n.pickThumb,
             onTap: () => ThumbPickerSheet.show(
               context,
               items: withThumb,
               currentId: tag.thumbItemOf(allItems)?.id,
               custom: tag.thumbItemId != null,
-              resetLabel: '自動に戻す（よく再生する曲）',
+              resetLabel: context.l10n.thumbAuto,
               onPick: (id) => ref.read(tagsProvider.notifier).setThumb(tag.id, id),
             ),
           ),
         SheetAction(
           icon: Icons.edit,
-          label: '名前を変更',
+          label: context.l10n.rename,
           onTap: () => _rename(context, ref, tag),
         ),
         SheetAction(
           icon: Icons.palette_outlined,
-          label: '色を変更',
+          label: context.l10n.changeColor,
           onTap: () => recolorTags(context, ref, [tag]),
         ),
         SheetAction(
           icon: Icons.delete_outline,
-          label: '削除',
+          label: context.l10n.delete,
           destructive: true,
           onTap: () => deleteTags(context, ref, [tag]),
         ),
@@ -348,9 +353,9 @@ class TagManagerTab extends ConsumerWidget {
 
   Future<void> _rename(BuildContext context, WidgetRef ref, Tag tag) async {
     final name = await AppDialogs.prompt(context,
-        title: 'タグ名変更',
+        title: context.l10n.renameTag,
         initialValue: tag.name,
-        hintText: 'タグ名',
+        hintText: context.l10n.tagName,
         maxLength: AppLimits.tagNameMaxLength);
     if (name == null) return;
     ref.read(tagsProvider.notifier).rename(tag.id, name);
@@ -370,10 +375,10 @@ class _TagOrderHintState extends State<_TagOrderHint> {
   bool _seen = AppBoxes.settings
       .get(SettingsKeys.tagOrderHintSeen, defaultValue: false) as bool;
 
-  static final _examples = [
-    Tag(id: '_ex_genre', name: 'ジャンル', colorIndex: 4),
-    Tag(id: '_ex_artist', name: 'アーティスト', colorIndex: 5),
-    Tag(id: '_ex_album', name: 'アルバム', colorIndex: 2),
+  static List<Tag> get _examples => [
+    Tag(id: '_ex_genre', name: L10n.current.exampleGenre, colorIndex: 4),
+    Tag(id: '_ex_artist', name: L10n.current.exampleArtist, colorIndex: 5),
+    Tag(id: '_ex_album', name: L10n.current.exampleAlbum, colorIndex: 2),
   ];
 
   @override
@@ -394,7 +399,7 @@ class _TagOrderHintState extends State<_TagOrderHint> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('上から並べた順に、曲のタグも並びます',
+                  Text(context.l10n.tagOrderHint,
                       style: textTheme.labelMedium
                           ?.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: AppSpacing.sm),
@@ -413,14 +418,14 @@ class _TagOrderHintState extends State<_TagOrderHint> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text('タップか長押しで選択。並べ替えは右上の ⇅ から',
+                  Text(context.l10n.tagSelectHint,
                       style: textTheme.labelSmall),
                 ],
               ),
             ),
             IconButton(
               icon: const Icon(Icons.close, size: AppIconSizes.md),
-              tooltip: '閉じる',
+              tooltip: context.l10n.close,
               onPressed: () {
                 setState(() => _seen = true);
                 AppBoxes.settings.put(SettingsKeys.tagOrderHintSeen, true);
@@ -563,7 +568,7 @@ class _TagGrid extends StatelessWidget {
               const SizedBox(width: 3),
             ],
             Flexible(
-              child: Text('${countOf(tag)} 曲',
+              child: Text(context.l10n.songCount(countOf(tag)),
                   maxLines: 1,
                   style: textTheme.labelSmall?.copyWith(color: countColor)),
             ),

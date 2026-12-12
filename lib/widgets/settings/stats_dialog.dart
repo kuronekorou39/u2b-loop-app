@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/storage/app_boxes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/loop_item.dart';
@@ -40,25 +41,25 @@ class StatsDialog {
               ),
             );
         return AlertDialog(
-          title: Text('統計', style: textTheme.titleMedium),
+          title: Text(context.l10n.stats, style: textTheme.titleMedium),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                line('登録曲数',
-                    '${items.length} 曲（YouTube: $youtubeCount / ローカル: $localCount）'),
-                line('プレイリスト', '${AppBoxes.playlists.length} 個'),
-                line('タグ', '${AppBoxes.tags.length} 個'),
-                line('AB区間', '$totalRegions 個'),
-                line('総再生回数', '$totalPlayCount 回'),
-                line('推定練習時間',
-                    '約${estimatedMinutes ~/ 60}時間${estimatedMinutes % 60}分'),
+                line(context.l10n.statsSongs,
+                    context.l10n.statsSongsValue(items.length, youtubeCount, localCount)),
+                line(context.l10n.playlists, context.l10n.countUnit(AppBoxes.playlists.length)),
+                line(context.l10n.tags, context.l10n.countUnit(AppBoxes.tags.length)),
+                line(context.l10n.abRegions, context.l10n.countUnit(totalRegions)),
+                line(context.l10n.statsPlays, context.l10n.timesUnit(totalPlayCount)),
+                line(context.l10n.statsTime,
+                    context.l10n.etaHours(estimatedMinutes ~/ 60, estimatedMinutes % 60)),
                 if (mostPlayed != null && mostPlayed.playCount > 0)
-                  line('最多リピート',
-                      '${mostPlayed.title}（${mostPlayed.playCount}回）'),
+                  line(context.l10n.statsMost,
+                      context.l10n.statsMostValue(mostPlayed.title, mostPlayed.playCount)),
                 if (oldest != null)
-                  line('最古の登録',
+                  line(context.l10n.statsOldest,
                       '${oldest.createdAt.year}/${oldest.createdAt.month}/${oldest.createdAt.day}'),
               ],
             ),
@@ -66,7 +67,7 @@ class StatsDialog {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('閉じる'),
+              child: Text(context.l10n.close),
             ),
           ],
         );

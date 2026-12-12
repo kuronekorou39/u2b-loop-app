@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../core/l10n.dart';
 import '../core/app_navigation.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/theme/app_theme.dart';
@@ -119,7 +120,7 @@ class MiniPlayerBar extends ConsumerWidget {
                   playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   size: AppIconSizes.xl,
                 ),
-                tooltip: playing ? '一時停止' : '再生',
+                tooltip: playing ? context.l10n.pause : context.l10n.play,
                 onPressed: () => ref.read(playerProvider).playOrPause(),
               ),
               // 閉じる
@@ -130,7 +131,7 @@ class MiniPlayerBar extends ConsumerWidget {
                         .colorScheme
                         .onSurface
                         .withValues(alpha: 0.6)),
-                tooltip: '閉じる',
+                tooltip: context.l10n.close,
                 onPressed: () {
                   ref.read(playerProvider).stop();
                   ref.read(miniPlayerProvider.notifier).deactivate();

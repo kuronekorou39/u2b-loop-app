@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
 import '../../models/loop_item.dart';
@@ -16,18 +17,23 @@ import '../../core/utils/rate_label.dart';
 /// 候補が 4 つなので、AppBar では押して回すのではなくプルダウンで選ぶ
 enum ItemViewMode {
   /// 曲名を 3 行まで + 情報 + タグ（保存名は旧「曲名」のまま）
-  titles(Icons.view_list, 'リスト大'),
+  titles(Icons.view_list),
 
   /// 曲名 1 行だけ（情報もタグも出さず、たくさん並べる）
-  list(Icons.view_headline, 'リスト小'),
-  grid2(Icons.grid_view, 'グリッド大'),
-  grid4(Icons.apps, 'グリッド小');
+  list(Icons.view_headline),
+  grid2(Icons.grid_view),
+  grid4(Icons.apps);
 
-  const ItemViewMode(this.icon, this.label);
+  const ItemViewMode(this.icon);
 
   /// AppBar のボタン・プルダウンに出すアイコン
   final IconData icon;
-  final String label;
+  String get label => switch (this) {
+        titles => L10n.current.viewListLarge,
+        list => L10n.current.viewListSmall,
+        grid2 => L10n.current.viewGridLarge,
+        grid4 => L10n.current.viewGridSmall,
+      };
 
   /// 保存した名前から戻す（知らない値なら 2 列）
   static ItemViewMode fromName(String? name) =>
@@ -251,7 +257,7 @@ class ItemCollectionView extends StatelessWidget {
     final withPoints = item.effectiveRegions.where((r) => r.hasPoints).length;
     final parts = <String>[
       ...item.musicInfoParts,
-      if (withPoints > 0) '区間 $withPoints',
+      if (withPoints > 0) L10n.current.regionsCount(withPoints),
     ];
     if (parts.isNotEmpty) return parts.join('  ·  ');
     if (item.memo != null && item.memo!.isNotEmpty) return item.memo;
@@ -342,7 +348,7 @@ class ItemCollectionView extends StatelessWidget {
             ),
           ),
       title: Text(
-        item.isFetching ? 'データ取得中...' : item.title,
+        item.isFetching ? context.l10n.fetchingData : item.title,
         maxLines: titleLines,
         overflow: TextOverflow.ellipsis,
         style: item.isFetching
@@ -358,7 +364,7 @@ class ItemCollectionView extends StatelessWidget {
         child: ItemInnerButtons(
           child: IconButton(
             icon: const Icon(Icons.more_vert, size: AppIconSizes.md),
-            tooltip: 'メニュー',
+            tooltip: context.l10n.menu,
             onPressed: () => onMenu(item, context),
           ),
         ),
@@ -378,7 +384,7 @@ class ItemCollectionView extends StatelessWidget {
     if (!first.isDefaultFirstName && regions.length > 1) parts.add(first.name);
     parts.add(
         'A ${TimeUtils.formatShortMs(first.pointAMs)} - B ${TimeUtils.formatShortMs(first.pointBMs)}');
-    if (regions.length > 1) parts.add('他${regions.length - 1}件');
+    if (regions.length > 1) parts.add(L10n.current.othersCount(regions.length - 1));
     return parts.join('  ');
   }
 
@@ -386,15 +392,15 @@ class ItemCollectionView extends StatelessWidget {
       {required bool detailed}) {
     final textTheme = Theme.of(context).textTheme;
     if (item.isFetching) {
-      return Text('情報を取得中...',
+      return Text(context.l10n.fetchingInfo,
           style: textTheme.labelSmall?.copyWith(color: AppTheme.muted(context)));
     }
     if (item.hasError) {
-      return Text('取得失敗（タップで操作）',
+      return Text(context.l10n.fetchFailedTap,
           style: textTheme.labelSmall?.copyWith(color: Colors.orange.shade300));
     }
     if (item.isUnplayable) {
-      return Text('再生できない（${item.unplayableReason}）',
+      return Text(context.l10n.unplayableWith(item.unplayableReason!),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: textTheme.labelSmall?.copyWith(color: Colors.orange.shade300));
@@ -404,7 +410,7 @@ class ItemCollectionView extends StatelessWidget {
     final info = <String>[
       ?regionInfoText(item),
       if (item.speed != 1.0) rateLabel(item.speed),
-      if (item.playCount > 0) '${item.playCount}回',
+      if (item.playCount > 0) context.l10n.playCountShort(item.playCount),
       ...item.musicInfoParts,
       if (item.memo != null && item.memo!.isNotEmpty) item.memo!,
     ];
@@ -453,7 +459,7 @@ class _StatusOverlay extends StatelessWidget {
                         strokeWidth: 2, color: Colors.white),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text('取得中...',
+                  Text(context.l10n.fetching,
                       style: textTheme.labelSmall?.copyWith(color: Colors.white)),
                 ],
               )
@@ -463,7 +469,7 @@ class _StatusOverlay extends StatelessWidget {
                   const Icon(Icons.error_outline,
                       color: Colors.orange, size: AppIconSizes.xl),
                   const SizedBox(height: AppSpacing.xs),
-                  Text('取得失敗',
+                  Text(context.l10n.fetchFailed,
                       style: textTheme.labelSmall
                           ?.copyWith(color: Colors.orange.shade300)),
                 ],

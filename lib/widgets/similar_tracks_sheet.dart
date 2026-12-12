@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/l10n.dart';
 import '../core/audio/musical_key.dart';
 import '../core/audio/track_compatibility.dart';
 import '../core/theme/app_theme.dart';
@@ -58,10 +59,10 @@ class SimilarTracksSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('つなぎやすい曲', style: textTheme.titleMedium),
+                  Text(context.l10n.similarSongs, style: textTheme.titleMedium),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    '基準: ${[
+                    '${context.l10n.baseLabel}: ${[
                       ?target.bpmLabel,
                       if (target.musicalKey != null)
                         MusicalKey.display(target.musicalKey)!,
@@ -73,9 +74,9 @@ class SimilarTracksSheet extends StatelessWidget {
             ),
             const Divider(height: 1),
             if (candidates.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(AppSpacing.xxl),
-                child: Text('解析済みの曲が他にありません'),
+                child: Text(context.l10n.similarEmpty),
               )
             else
               Flexible(

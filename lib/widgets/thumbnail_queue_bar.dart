@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/theme/app_theme.dart';
 import '../providers/thumbnail_queue_provider.dart';
 import 'glass_panel.dart';
@@ -18,15 +19,15 @@ class ThumbnailQueueBar extends ConsumerWidget {
 
   /// 残り時間の表示
   static String etaLabel(Duration d) {
-    if (d.inHours > 0) return '約${d.inHours}時間${d.inMinutes % 60}分';
-    if (d.inMinutes > 0) return '約${d.inMinutes}分';
-    return '1分未満';
+    if (d.inHours > 0) return L10n.current.etaHours(d.inHours, d.inMinutes % 60);
+    if (d.inMinutes > 0) return L10n.current.etaMinutes(d.inMinutes);
+    return L10n.current.etaUnderMinute;
   }
 
   /// 件数と残り時間（データ画面の行でも使う）
   static String progressLabel(ThumbnailQueueState s) =>
       '${s.done} / ${s.total}'
-      '${s.remaining == null ? '' : ' · 残り ${etaLabel(s.remaining!)}'}';
+      '${s.remaining == null ? '' : ' · ${L10n.current.remaining(etaLabel(s.remaining!))}'}';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,7 +51,7 @@ class ThumbnailQueueBar extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'サムネイルを取得中',
+                          context.l10n.thumbsGetting,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.labelMedium
@@ -72,7 +73,7 @@ class ThumbnailQueueBar extends ConsumerWidget {
             const SizedBox(width: AppSpacing.xs),
             IconButton(
               icon: const Icon(Icons.pause),
-              tooltip: '一時停止',
+              tooltip: context.l10n.pause,
               onPressed: () => ref.read(thumbnailQueueProvider.notifier).pause(),
             ),
           ],

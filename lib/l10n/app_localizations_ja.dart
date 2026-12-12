@@ -1231,4 +1231,1010 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get beatMatchShort => '拍合わせ';
+
+  @override
+  String analysisDoneUnsteady(String key) {
+    return '解析完了: テンポ不定（一定の拍がない曲）$key';
+  }
+
+  @override
+  String analysisDoneWith(String result) {
+    return '解析完了: $result';
+  }
+
+  @override
+  String offlineDeleteConfirm(String title) {
+    return '「$title」のオフライン保存した動画と字幕を削除しますか？\n（曲の設定は残ります）';
+  }
+
+  @override
+  String get sortedByMatch => '相性順に並べ替えました';
+
+  @override
+  String sortedByMatchUnknown(int count) {
+    return '相性順に並べ替えました（未解析の $count 曲は末尾）';
+  }
+
+  @override
+  String quoted(String name) {
+    return '「$name」';
+  }
+
+  @override
+  String get song => '曲';
+
+  @override
+  String get playlist => 'プレイリスト';
+
+  @override
+  String get playlists => 'プレイリスト';
+
+  @override
+  String get songs => '曲';
+
+  @override
+  String get tags => 'タグ';
+
+  @override
+  String removedFromPlaylist(String what) {
+    return '$whatをプレイリストから外しました';
+  }
+
+  @override
+  String viewLabel(String name) {
+    return '表示: $name';
+  }
+
+  @override
+  String songsSelected(int count) {
+    return '$count 曲を選択';
+  }
+
+  @override
+  String get newPlaylist => '新しいプレイリスト';
+
+  @override
+  String get nameSeparator => '・';
+
+  @override
+  String playlistsCount(int count) {
+    return 'プレイリスト $count 件';
+  }
+
+  @override
+  String playlistsDeleteConfirm(String name) {
+    return '$nameを削除しますか？（曲は残ります）';
+  }
+
+  @override
+  String tagQuoted(String name) {
+    return 'タグ「$name」';
+  }
+
+  @override
+  String tagsCount(int count) {
+    return 'タグ $count 件';
+  }
+
+  @override
+  String deleteConfirm(String name) {
+    return '$nameを削除しますか？';
+  }
+
+  @override
+  String tagsDeleteUsedConfirm(String name, int count) {
+    return '$nameを削除しますか？\n$count 曲からこのタグが外れます（曲は残ります）';
+  }
+
+  @override
+  String colorOf(String name) {
+    return '「$name」の色';
+  }
+
+  @override
+  String colorOfCount(int count) {
+    return '$count 件の色';
+  }
+
+  @override
+  String get viewList => 'リスト';
+
+  @override
+  String get viewGridLarge => 'グリッド大';
+
+  @override
+  String get viewGridSmall => 'グリッド小';
+
+  @override
+  String get viewListLarge => 'リスト大';
+
+  @override
+  String get viewListSmall => 'リスト小';
+
+  @override
+  String etaHours(int h, int m) {
+    return '約$h時間$m分';
+  }
+
+  @override
+  String etaMinutes(int m) {
+    return '約$m分';
+  }
+
+  @override
+  String get etaUnderMinute => '1分未満';
+
+  @override
+  String remaining(String time) {
+    return '残り $time';
+  }
+
+  @override
+  String get baseLabel => '基準';
+
+  @override
+  String get search => '検索';
+
+  @override
+  String get invalidShareUrl => '無効な共有URLです';
+
+  @override
+  String analyzeTooLong(int min) {
+    return '$min 分以上の曲は解析しません。タップして手入力できます';
+  }
+
+  @override
+  String get analyzeNotMusic => '曲ではないと判定しました（拍が見つかりません）。タップして手入力できます';
+
+  @override
+  String get analyzeNotDetected => 'テンポ/キーを検出できませんでした。タップして手入力できます';
+
+  @override
+  String get unplayableSkipped => '再生できない動画（プレイリストでは飛ばします）';
+
+  @override
+  String get analyzeAfterThumb => 'サムネイルの取得が終わってから解析してください';
+
+  @override
+  String deleteTitleConfirm(String title) {
+    return '「$title」を削除しますか？';
+  }
+
+  @override
+  String abTimeOf(String name) {
+    return '$name の AB 時間';
+  }
+
+  @override
+  String playCountPlays(int count) {
+    return '$count 回再生';
+  }
+
+  @override
+  String tagRemoved(String name) {
+    return 'タグ「$name」を外しました';
+  }
+
+  @override
+  String get exportRegionHint => 'この区間を音声 / 動画で端末に書き出す';
+
+  @override
+  String addedTo(String name) {
+    return '「$name」に追加しました';
+  }
+
+  @override
+  String saveOf(String name) {
+    return '$name を保存';
+  }
+
+  @override
+  String get analyzeFailed => 'テンポ/キーを解析できませんでした';
+
+  @override
+  String createdAndAdded(String name) {
+    return '「$name」を作って追加しました';
+  }
+
+  @override
+  String get needBothAb => 'A・B両方の地点を設定してください';
+
+  @override
+  String get thumbGetFailed => 'サムネイルを取得できませんでした';
+
+  @override
+  String get analyzingInBulk => 'まとめて解析でこの曲を解析中です';
+
+  @override
+  String get savedTapToDelete => 'アプリ内に保存済み。タップで削除';
+
+  @override
+  String get urlCopyTip => 'URL をコピー（長押しで開く）';
+
+  @override
+  String get discardMessage => '保存していない変更があります。';
+
+  @override
+  String get addToNewPlaylist => '新しいプレイリストを作って追加';
+
+  @override
+  String get offlineDeleted => 'オフラインデータを削除しました';
+
+  @override
+  String get playlistsEmpty => 'プレイリストがありません';
+
+  @override
+  String get offlineDelete => 'オフラインデータを削除';
+
+  @override
+  String get urlCopied => 'URLをコピーしました';
+
+  @override
+  String get dataNotFound => 'データが見つかりません';
+
+  @override
+  String get discardTitle => '変更を破棄しますか？';
+
+  @override
+  String get removeInAppSave => 'アプリ内の保存を削除';
+
+  @override
+  String get addToPlaylist => 'プレイリストに追加';
+
+  @override
+  String get thumbGet => 'サムネイルを取得';
+
+  @override
+  String get editAbTime => 'AB 時間を編集';
+
+  @override
+  String get similarSongs => 'つなぎやすい曲';
+
+  @override
+  String get playlistName => 'プレイリスト名';
+
+  @override
+  String get saveExport => '保存・書き出し';
+
+  @override
+  String get plusTag => '+ タグを追加';
+
+  @override
+  String get tryAgain => 'もう一度試す';
+
+  @override
+  String get duplicated => '複製しました';
+
+  @override
+  String get memoHint => '練習メモなど';
+
+  @override
+  String get notDetected => '検出できず';
+
+  @override
+  String get notMusic => '曲ではない';
+
+  @override
+  String get analyzing => '解析中…';
+
+  @override
+  String get revert => '元に戻す';
+
+  @override
+  String get plusAdd => '+ 追加';
+
+  @override
+  String get notAnalyzed => '未解析';
+
+  @override
+  String get discard => '破棄';
+
+  @override
+  String get create => '作成';
+
+  @override
+  String get details => '詳細';
+
+  @override
+  String get duplicate => '複製';
+
+  @override
+  String get memo => 'メモ';
+
+  @override
+  String addedCountTo(int count, String name) {
+    return '$count件を「$name」に追加しました';
+  }
+
+  @override
+  String addToPlaylistCount(int count) {
+    return 'プレイリストに追加（$count件）';
+  }
+
+  @override
+  String unplayableWith(String reason) {
+    return '再生できない（$reason）';
+  }
+
+  @override
+  String othersCount(int count) {
+    return '他$count件';
+  }
+
+  @override
+  String playCountShort(int count) {
+    return '$count回';
+  }
+
+  @override
+  String regionsCount(int count) {
+    return '区間 $count';
+  }
+
+  @override
+  String get fetchFailedTap => '取得失敗（タップで操作）';
+
+  @override
+  String get fetchingData => 'データ取得中...';
+
+  @override
+  String get fetchingInfo => '情報を取得中...';
+
+  @override
+  String get fetching => '取得中...';
+
+  @override
+  String get fetchFailed => '取得失敗';
+
+  @override
+  String get tag => 'タグ';
+
+  @override
+  String songCountDup(int count, int dup) {
+    return '$count 曲 · $dup 曲は登録済み';
+  }
+
+  @override
+  String get importMixFailed => 'ミックスリストを取得できませんでした（YouTube 側の制限の可能性）';
+
+  @override
+  String importFailed(String error) {
+    return '取得に失敗しました: $error';
+  }
+
+  @override
+  String addSongs(int count) {
+    return '追加（$count 曲）';
+  }
+
+  @override
+  String importNewOnly(int count) {
+    return '新規のみ $count';
+  }
+
+  @override
+  String loadingCount(int count) {
+    return '読み込み中… $count 曲';
+  }
+
+  @override
+  String importAll(int count) {
+    return 'すべて $count';
+  }
+
+  @override
+  String get importEmpty => 'プレイリストに動画がありません';
+
+  @override
+  String get importPlaylist => 'プレイリストを追加';
+
+  @override
+  String get importWhole => 'プレイリスト全体';
+
+  @override
+  String get loading => '読み込み中…';
+
+  @override
+  String get importWhat => '追加するもの';
+
+  @override
+  String get importVideoOnly => 'この動画だけ';
+
+  @override
+  String get otherTag => 'ほかのタグ…';
+
+  @override
+  String get importSongs => '追加する曲';
+
+  @override
+  String get pickTag => 'タグを選ぶ';
+
+  @override
+  String get pickSongs => '曲を選ぶ';
+
+  @override
+  String get noTag => '付けない';
+
+  @override
+  String get pickEllipsis => '選ぶ…';
+
+  @override
+  String duplicatedCount(int count) {
+    return '$count 件を複製しました';
+  }
+
+  @override
+  String get plusToCreate => '＋ ボタンで新規作成';
+
+  @override
+  String get createPlaylist => 'プレイリストを作成';
+
+  @override
+  String get tagsEmpty => 'タグがありません';
+
+  @override
+  String get createFromTags => 'タグから作る';
+
+  @override
+  String get createEmpty => '空で作る';
+
+  @override
+  String selectedOf(int total, int count) {
+    return '$total件中 $count件選択';
+  }
+
+  @override
+  String addCount(int count) {
+    return '追加 ($count)';
+  }
+
+  @override
+  String get selectAllLong => 'すべて選択';
+
+  @override
+  String get clearAll => 'すべて解除';
+
+  @override
+  String get alreadyAdded => '登録済み';
+
+  @override
+  String get tagFilter => 'タグフィルター';
+
+  @override
+  String get filterByTag => 'タグで絞り込み';
+
+  @override
+  String get untagged => '未分類';
+
+  @override
+  String get filterInclude => '含む';
+
+  @override
+  String get filterExclude => '除外';
+
+  @override
+  String get tagSelectHint => 'タップか長押しで選択。並べ替えは右上の ⇅ から';
+
+  @override
+  String get tagOrderHint => '上から並べた順に、曲のタグも並びます';
+
+  @override
+  String get thumbAuto => '自動に戻す（よく再生する曲）';
+
+  @override
+  String get plusToCreate2 => '＋ ボタンで作成';
+
+  @override
+  String get pickThumb => 'サムネを選ぶ';
+
+  @override
+  String get exampleArtist => 'アーティスト';
+
+  @override
+  String get createTag => 'タグを作成';
+
+  @override
+  String get deleteTag => 'タグを削除';
+
+  @override
+  String get renameTag => 'タグ名変更';
+
+  @override
+  String get changeColor => '色を変更';
+
+  @override
+  String get exampleGenre => 'ジャンル';
+
+  @override
+  String get exampleAlbum => 'アルバム';
+
+  @override
+  String get tagName => 'タグ名';
+
+  @override
+  String addedFrom(String title, int count) {
+    return '「$title」から$count曲を追加しました';
+  }
+
+  @override
+  String addedThumbs(int count) {
+    return '$count件追加しました（サムネイル取得中...）';
+  }
+
+  @override
+  String get urlHint => 'YouTube URL / 共有URL';
+
+  @override
+  String get addedFetching => '追加しました（情報を取得中...）';
+
+  @override
+  String get invalidYoutubeUrl => '無効なYouTube URLです';
+
+  @override
+  String get loadingFile => 'ファイルを読み込み中...';
+
+  @override
+  String get pickLocalFile => 'ローカルファイルを選択';
+
+  @override
+  String get files => 'ファイル';
+
+  @override
+  String get or => 'または';
+
+  @override
+  String get photos => '写真';
+
+  @override
+  String selectedCount(int count) {
+    return '$count 件選択';
+  }
+
+  @override
+  String deleteSelectedConfirm(int count) {
+    return '選択した $count 件を削除しますか？';
+  }
+
+  @override
+  String get changeFilter => 'フィルターを変更してください';
+
+  @override
+  String get infoFailed => '情報を取得できませんでした';
+
+  @override
+  String get noMatch => '該当するデータがありません';
+
+  @override
+  String get stillFetching => 'データ取得中です...';
+
+  @override
+  String get noData => 'データがありません';
+
+  @override
+  String get plusToAdd => '＋ ボタンで追加';
+
+  @override
+  String get reorderDone => '並べ替えを終える';
+
+  @override
+  String get changeView => '表示の切り替え';
+
+  @override
+  String get toGridView => 'グリッド表示へ';
+
+  @override
+  String get toListView => 'リスト表示へ';
+
+  @override
+  String get searchClose => '検索を閉じる';
+
+  @override
+  String get selectionClear => '選択をやめる';
+
+  @override
+  String get sort => '並び替え';
+
+  @override
+  String get reorder => '並べ替え';
+
+  @override
+  String get addToPlShort => 'PL追加';
+
+  @override
+  String get selectAll => '全選択';
+
+  @override
+  String get order => '順序';
+
+  @override
+  String get ascending => '昇順';
+
+  @override
+  String get descending => '降順';
+
+  @override
+  String get color => '色';
+
+  @override
+  String get stop => '中止';
+
+  @override
+  String shareTooLarge(int count, int chars) {
+    return '共有データが大きすぎます（$count曲/$chars文字）。目安150曲以下に減らしてください。';
+  }
+
+  @override
+  String regionsOf(int count, int total) {
+    return '$count/$total 区間';
+  }
+
+  @override
+  String savePlaylist(String name, int count) {
+    return '$name（$count 曲）を保存';
+  }
+
+  @override
+  String analyzingProgress(int done, int total) {
+    return '解析中 $done / $total';
+  }
+
+  @override
+  String analyzeAllHint(int count) {
+    return '未解析・要更新 $count 曲を順に解析';
+  }
+
+  @override
+  String trackIncluded(String title) {
+    return '「$title」を再生に含めます';
+  }
+
+  @override
+  String trackSkipped(String title) {
+    return '「$title」をスキップします';
+  }
+
+  @override
+  String regionsSkipped(int total) {
+    return '0/$total 区間（スキップ）';
+  }
+
+  @override
+  String addedCount(int count) {
+    return '$count件を追加しました';
+  }
+
+  @override
+  String get trackSkipHint => 'プレイリストには残したまま飛ばします';
+
+  @override
+  String get saveAllHint => 'アプリ内に保存 / 端末に書き出し';
+
+  @override
+  String get sortByMatchHint => 'テンポとキーが近い曲が続くように';
+
+  @override
+  String get analyzingOther => 'ほかのプレイリストを解析中です';
+
+  @override
+  String get needTwoAnalyzed => '解析済みの曲が2曲以上必要です';
+
+  @override
+  String get noYoutube => 'YouTube動画がありません';
+
+  @override
+  String get busyThumbs => 'サムネイルの取得中は使えません';
+
+  @override
+  String get autoTagOff => 'タグでの自動追加をやめました';
+
+  @override
+  String songsJoined(int count) {
+    return '$count 曲が入りました';
+  }
+
+  @override
+  String get playlistNotFound => 'プレイリストが見つかりません';
+
+  @override
+  String get thumbDefault => 'デフォルトに戻す（1曲目）';
+
+  @override
+  String get analyzeAll => 'テンポ/キーをまとめて解析';
+
+  @override
+  String get unplayableWillSkip => '再生できないので飛ばします';
+
+  @override
+  String get trackSkip => '再生から外す（スキップ）';
+
+  @override
+  String get analyzingTempoKey => 'テンポ/キーを解析中…';
+
+  @override
+  String get playWholeHint => '区間を使わず全体を再生';
+
+  @override
+  String get takeOutOfPlaylist => 'プレイリストから外す';
+
+  @override
+  String get analyzingTempoKey2 => 'テンポ/キーを解析中';
+
+  @override
+  String get renamePlaylist => 'プレイリスト名変更';
+
+  @override
+  String get allAnalyzedMsg => 'すべて解析済みです';
+
+  @override
+  String get tagsSet => 'タグを設定しました';
+
+  @override
+  String get deletePlaylist => 'プレイリストを削除';
+
+  @override
+  String get sortByMatch => '相性順に並べ替え';
+
+  @override
+  String get pickThumbLong => 'サムネイルを選ぶ';
+
+  @override
+  String get stoppingAfterThis => 'この曲で止めます';
+
+  @override
+  String get allAnalyzed => 'すべて解析済み';
+
+  @override
+  String get linkTags => 'タグを紐づける';
+
+  @override
+  String get songsEmpty => '曲がありません';
+
+  @override
+  String get trackInclude => '再生に含める';
+
+  @override
+  String get saveAll => 'まとめて保存';
+
+  @override
+  String get hasAb => 'AB設定あり';
+
+  @override
+  String get moveToTop => '先頭に移動';
+
+  @override
+  String get pickRegions => '区間を選択';
+
+  @override
+  String get addSong => '曲を追加';
+
+  @override
+  String get change => '変更';
+
+  @override
+  String get share => '共有';
+
+  @override
+  String regionsInclWhole(int count) {
+    return '$count 区間（全体含む）';
+  }
+
+  @override
+  String get autoAddByTagHint => 'タグの付いた曲が入り、後からタグを付けた曲も入る';
+
+  @override
+  String get pickFromListHint => '検索・タグで絞り込んで曲ごとに選ぶ';
+
+  @override
+  String get noSongsToAdd => '追加できる曲がありません';
+
+  @override
+  String get noSongMatch => '該当する曲がありません';
+
+  @override
+  String get autoAddByTag => 'タグで自動追加';
+
+  @override
+  String get regionsCollapse => '区間を閉じる';
+
+  @override
+  String get pickFromList => '一覧から選択';
+
+  @override
+  String get regionsExpand => '区間を開く';
+
+  @override
+  String get selectSongs => '曲を選択';
+
+  @override
+  String get alreadyIn => '追加済み';
+
+  @override
+  String get nothingSelected => '選択なし';
+
+  @override
+  String get deselectAll => '全解除';
+
+  @override
+  String tagsClearAllConfirm(int count) {
+    return '選んだ $count 件からタグをすべて外しますか？';
+  }
+
+  @override
+  String tagsApplyTo(int count) {
+    return 'タグ（$count件に適用）';
+  }
+
+  @override
+  String get tagsClearAll => 'タグをすべて解除';
+
+  @override
+  String get newTagCreate => '新しいタグを作成';
+
+  @override
+  String get newTag => '新しいタグ';
+
+  @override
+  String get remove => '解除';
+
+  @override
+  String get newTagAdd => '新しいタグを作成して追加';
+
+  @override
+  String get createAndAdd => '作成して追加';
+
+  @override
+  String get selectTags => 'タグを選択';
+
+  @override
+  String get localFile => 'ローカルファイル';
+
+  @override
+  String get backupAnalysis => 'BPM・キーなどの解析結果';
+
+  @override
+  String get backupContents => 'バックアップの中身';
+
+  @override
+  String get backupRegions => 'AB 区間・1番';
+
+  @override
+  String get backupMedia => '動画・音声・字幕';
+
+  @override
+  String get backupMemo => 'メモ・再生速度';
+
+  @override
+  String get backupThumbs => 'サムネイル画像';
+
+  @override
+  String get appSettings => 'アプリの設定';
+
+  @override
+  String get backupExcluded => '保存しない';
+
+  @override
+  String get backupSongs => '曲の一覧';
+
+  @override
+  String get backupIncluded => '保存する';
+
+  @override
+  String get exportVerb => '書き出す';
+
+  @override
+  String get waveform => '波形';
+
+  @override
+  String get hqLogEmpty => 'まだ記録がありません。YouTube の曲を再生してから見てください';
+
+  @override
+  String get logCopied => 'ログをコピーしました';
+
+  @override
+  String get hqLog => '高音質のログ';
+
+  @override
+  String get copy => 'コピー';
+
+  @override
+  String statsSongsValue(int count, int yt, int local) {
+    return '$count 曲（YouTube: $yt / ローカル: $local）';
+  }
+
+  @override
+  String statsMostValue(String title, int count) {
+    return '$title（$count回）';
+  }
+
+  @override
+  String countUnit(int count) {
+    return '$count 個';
+  }
+
+  @override
+  String timesUnit(int count) {
+    return '$count 回';
+  }
+
+  @override
+  String get statsTime => '推定練習時間';
+
+  @override
+  String get statsMost => '最多リピート';
+
+  @override
+  String get statsPlays => '総再生回数';
+
+  @override
+  String get statsOldest => '最古の登録';
+
+  @override
+  String get statsSongs => '登録曲数';
+
+  @override
+  String get stats => '統計';
+
+  @override
+  String imported(String name, int count) {
+    return '「$name」をインポートしました（$count曲）';
+  }
+
+  @override
+  String abCount(int count) {
+    return '$count 個のAB区間';
+  }
+
+  @override
+  String get shareReceived => 'プレイリストを受信';
+
+  @override
+  String get import => 'インポート';
+
+  @override
+  String get urlCopied2 => 'URL をコピーしました';
+
+  @override
+  String get qrCode => 'QR コード';
+
+  @override
+  String get send => '送る';
+
+  @override
+  String get similarEmpty => '解析済みの曲が他にありません';
+
+  @override
+  String get tempoKeyHint => '自動検出は倍/半分のテンポや、長調/短調を取り違えることがあります。';
+
+  @override
+  String get numberPositive => '1 以上の数字を入れてください';
+
+  @override
+  String get numberRequired => '数字を入れてください';
+
+  @override
+  String get tempoKey => 'テンポ / キー';
+
+  @override
+  String get tempoSections => 'テンポの区切り';
+
+  @override
+  String get emptyIsUnset => '空欄で未設定';
+
+  @override
+  String get keySections => 'キーの区切り';
+
+  @override
+  String get reanalyze => '再解析';
+
+  @override
+  String get key => 'キー';
+
+  @override
+  String get thumbSelect => 'サムネイル選択';
+
+  @override
+  String get thumbsGetting => 'サムネイルを取得中';
+
+  @override
+  String get selectAllShort => '全選択';
 }

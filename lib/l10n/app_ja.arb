@@ -845,5 +845,794 @@
     }
   },
   "rangeMark": "〜",
-  "beatMatchShort": "拍合わせ"
+  "beatMatchShort": "拍合わせ",
+  "analysisDoneUnsteady": "解析完了: テンポ不定（一定の拍がない曲）{key}",
+  "@analysisDoneUnsteady": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisDoneWith": "解析完了: {result}",
+  "@analysisDoneWith": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineDeleteConfirm": "「{title}」のオフライン保存した動画と字幕を削除しますか？\n（曲の設定は残ります）",
+  "@offlineDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sortedByMatch": "相性順に並べ替えました",
+  "sortedByMatchUnknown": "相性順に並べ替えました（未解析の {count} 曲は末尾）",
+  "@sortedByMatchUnknown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quoted": "「{name}」",
+  "@quoted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "song": "曲",
+  "playlist": "プレイリスト",
+  "playlists": "プレイリスト",
+  "songs": "曲",
+  "tags": "タグ",
+  "removedFromPlaylist": "{what}をプレイリストから外しました",
+  "@removedFromPlaylist": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "viewLabel": "表示: {name}",
+  "@viewLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "songsSelected": "{count} 曲を選択",
+  "@songsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newPlaylist": "新しいプレイリスト",
+  "nameSeparator": "・",
+  "playlistsCount": "プレイリスト {count} 件",
+  "@playlistsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsDeleteConfirm": "{name}を削除しますか？（曲は残ります）",
+  "@playlistsDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagQuoted": "タグ「{name}」",
+  "@tagQuoted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsCount": "タグ {count} 件",
+  "@tagsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirm": "{name}を削除しますか？",
+  "@deleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsDeleteUsedConfirm": "{name}を削除しますか？\n{count} 曲からこのタグが外れます（曲は残ります）",
+  "@tagsDeleteUsedConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "colorOf": "「{name}」の色",
+  "@colorOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colorOfCount": "{count} 件の色",
+  "@colorOfCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewList": "リスト",
+  "viewGridLarge": "グリッド大",
+  "viewGridSmall": "グリッド小",
+  "viewListLarge": "リスト大",
+  "viewListSmall": "リスト小",
+  "etaHours": "約{h}時間{m}分",
+  "@etaHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "etaMinutes": "約{m}分",
+  "@etaMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "etaUnderMinute": "1分未満",
+  "remaining": "残り {time}",
+  "@remaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "baseLabel": "基準",
+  "search": "検索",
+  "invalidShareUrl": "無効な共有URLです",
+  "analyzeTooLong": "{min} 分以上の曲は解析しません。タップして手入力できます",
+  "@analyzeTooLong": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "analyzeNotMusic": "曲ではないと判定しました（拍が見つかりません）。タップして手入力できます",
+  "analyzeNotDetected": "テンポ/キーを検出できませんでした。タップして手入力できます",
+  "unplayableSkipped": "再生できない動画（プレイリストでは飛ばします）",
+  "analyzeAfterThumb": "サムネイルの取得が終わってから解析してください",
+  "deleteTitleConfirm": "「{title}」を削除しますか？",
+  "@deleteTitleConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "abTimeOf": "{name} の AB 時間",
+  "@abTimeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playCountPlays": "{count} 回再生",
+  "@playCountPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRemoved": "タグ「{name}」を外しました",
+  "@tagRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportRegionHint": "この区間を音声 / 動画で端末に書き出す",
+  "addedTo": "「{name}」に追加しました",
+  "@addedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveOf": "{name} を保存",
+  "@saveOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analyzeFailed": "テンポ/キーを解析できませんでした",
+  "createdAndAdded": "「{name}」を作って追加しました",
+  "@createdAndAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "needBothAb": "A・B両方の地点を設定してください",
+  "thumbGetFailed": "サムネイルを取得できませんでした",
+  "analyzingInBulk": "まとめて解析でこの曲を解析中です",
+  "savedTapToDelete": "アプリ内に保存済み。タップで削除",
+  "urlCopyTip": "URL をコピー（長押しで開く）",
+  "discardMessage": "保存していない変更があります。",
+  "addToNewPlaylist": "新しいプレイリストを作って追加",
+  "offlineDeleted": "オフラインデータを削除しました",
+  "playlistsEmpty": "プレイリストがありません",
+  "offlineDelete": "オフラインデータを削除",
+  "urlCopied": "URLをコピーしました",
+  "dataNotFound": "データが見つかりません",
+  "discardTitle": "変更を破棄しますか？",
+  "removeInAppSave": "アプリ内の保存を削除",
+  "addToPlaylist": "プレイリストに追加",
+  "thumbGet": "サムネイルを取得",
+  "editAbTime": "AB 時間を編集",
+  "similarSongs": "つなぎやすい曲",
+  "playlistName": "プレイリスト名",
+  "saveExport": "保存・書き出し",
+  "plusTag": "+ タグを追加",
+  "tryAgain": "もう一度試す",
+  "duplicated": "複製しました",
+  "memoHint": "練習メモなど",
+  "notDetected": "検出できず",
+  "notMusic": "曲ではない",
+  "analyzing": "解析中…",
+  "revert": "元に戻す",
+  "plusAdd": "+ 追加",
+  "notAnalyzed": "未解析",
+  "discard": "破棄",
+  "create": "作成",
+  "details": "詳細",
+  "duplicate": "複製",
+  "memo": "メモ",
+  "addedCountTo": "{count}件を「{name}」に追加しました",
+  "@addedCountTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addToPlaylistCount": "プレイリストに追加（{count}件）",
+  "@addToPlaylistCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unplayableWith": "再生できない（{reason}）",
+  "@unplayableWith": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "othersCount": "他{count}件",
+  "@othersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playCountShort": "{count}回",
+  "@playCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "regionsCount": "区間 {count}",
+  "@regionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fetchFailedTap": "取得失敗（タップで操作）",
+  "fetchingData": "データ取得中...",
+  "fetchingInfo": "情報を取得中...",
+  "fetching": "取得中...",
+  "fetchFailed": "取得失敗",
+  "tag": "タグ",
+  "songCountDup": "{count} 曲 · {dup} 曲は登録済み",
+  "@songCountDup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "dup": {
+        "type": "int"
+      }
+    }
+  },
+  "importMixFailed": "ミックスリストを取得できませんでした（YouTube 側の制限の可能性）",
+  "importFailed": "取得に失敗しました: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "addSongs": "追加（{count} 曲）",
+  "@addSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNewOnly": "新規のみ {count}",
+  "@importNewOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingCount": "読み込み中… {count} 曲",
+  "@loadingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAll": "すべて {count}",
+  "@importAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importEmpty": "プレイリストに動画がありません",
+  "importPlaylist": "プレイリストを追加",
+  "importWhole": "プレイリスト全体",
+  "loading": "読み込み中…",
+  "importWhat": "追加するもの",
+  "importVideoOnly": "この動画だけ",
+  "otherTag": "ほかのタグ…",
+  "importSongs": "追加する曲",
+  "pickTag": "タグを選ぶ",
+  "pickSongs": "曲を選ぶ",
+  "noTag": "付けない",
+  "pickEllipsis": "選ぶ…",
+  "duplicatedCount": "{count} 件を複製しました",
+  "@duplicatedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plusToCreate": "＋ ボタンで新規作成",
+  "createPlaylist": "プレイリストを作成",
+  "tagsEmpty": "タグがありません",
+  "createFromTags": "タグから作る",
+  "createEmpty": "空で作る",
+  "selectedOf": "{total}件中 {count}件選択",
+  "@selectedOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addCount": "追加 ({count})",
+  "@addCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAllLong": "すべて選択",
+  "clearAll": "すべて解除",
+  "alreadyAdded": "登録済み",
+  "tagFilter": "タグフィルター",
+  "filterByTag": "タグで絞り込み",
+  "untagged": "未分類",
+  "filterInclude": "含む",
+  "filterExclude": "除外",
+  "tagSelectHint": "タップか長押しで選択。並べ替えは右上の ⇅ から",
+  "tagOrderHint": "上から並べた順に、曲のタグも並びます",
+  "thumbAuto": "自動に戻す（よく再生する曲）",
+  "plusToCreate2": "＋ ボタンで作成",
+  "pickThumb": "サムネを選ぶ",
+  "exampleArtist": "アーティスト",
+  "createTag": "タグを作成",
+  "deleteTag": "タグを削除",
+  "renameTag": "タグ名変更",
+  "changeColor": "色を変更",
+  "exampleGenre": "ジャンル",
+  "exampleAlbum": "アルバム",
+  "tagName": "タグ名",
+  "addedFrom": "「{title}」から{count}曲を追加しました",
+  "@addedFrom": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addedThumbs": "{count}件追加しました（サムネイル取得中...）",
+  "@addedThumbs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "urlHint": "YouTube URL / 共有URL",
+  "addedFetching": "追加しました（情報を取得中...）",
+  "invalidYoutubeUrl": "無効なYouTube URLです",
+  "loadingFile": "ファイルを読み込み中...",
+  "pickLocalFile": "ローカルファイルを選択",
+  "files": "ファイル",
+  "or": "または",
+  "photos": "写真",
+  "selectedCount": "{count} 件選択",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSelectedConfirm": "選択した {count} 件を削除しますか？",
+  "@deleteSelectedConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changeFilter": "フィルターを変更してください",
+  "infoFailed": "情報を取得できませんでした",
+  "noMatch": "該当するデータがありません",
+  "stillFetching": "データ取得中です...",
+  "noData": "データがありません",
+  "plusToAdd": "＋ ボタンで追加",
+  "reorderDone": "並べ替えを終える",
+  "changeView": "表示の切り替え",
+  "toGridView": "グリッド表示へ",
+  "toListView": "リスト表示へ",
+  "searchClose": "検索を閉じる",
+  "selectionClear": "選択をやめる",
+  "sort": "並び替え",
+  "reorder": "並べ替え",
+  "addToPlShort": "PL追加",
+  "selectAll": "全選択",
+  "order": "順序",
+  "ascending": "昇順",
+  "descending": "降順",
+  "color": "色",
+  "stop": "中止",
+  "shareTooLarge": "共有データが大きすぎます（{count}曲/{chars}文字）。目安150曲以下に減らしてください。",
+  "@shareTooLarge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "chars": {
+        "type": "int"
+      }
+    }
+  },
+  "regionsOf": "{count}/{total} 区間",
+  "@regionsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "savePlaylist": "{name}（{count} 曲）を保存",
+  "@savePlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyzingProgress": "解析中 {done} / {total}",
+  "@analyzingProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyzeAllHint": "未解析・要更新 {count} 曲を順に解析",
+  "@analyzeAllHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackIncluded": "「{title}」を再生に含めます",
+  "@trackIncluded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackSkipped": "「{title}」をスキップします",
+  "@trackSkipped": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "regionsSkipped": "0/{total} 区間（スキップ）",
+  "@regionsSkipped": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addedCount": "{count}件を追加しました",
+  "@addedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackSkipHint": "プレイリストには残したまま飛ばします",
+  "saveAllHint": "アプリ内に保存 / 端末に書き出し",
+  "sortByMatchHint": "テンポとキーが近い曲が続くように",
+  "analyzingOther": "ほかのプレイリストを解析中です",
+  "needTwoAnalyzed": "解析済みの曲が2曲以上必要です",
+  "noYoutube": "YouTube動画がありません",
+  "busyThumbs": "サムネイルの取得中は使えません",
+  "autoTagOff": "タグでの自動追加をやめました",
+  "songsJoined": "{count} 曲が入りました",
+  "@songsJoined": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistNotFound": "プレイリストが見つかりません",
+  "thumbDefault": "デフォルトに戻す（1曲目）",
+  "analyzeAll": "テンポ/キーをまとめて解析",
+  "unplayableWillSkip": "再生できないので飛ばします",
+  "trackSkip": "再生から外す（スキップ）",
+  "analyzingTempoKey": "テンポ/キーを解析中…",
+  "playWholeHint": "区間を使わず全体を再生",
+  "takeOutOfPlaylist": "プレイリストから外す",
+  "analyzingTempoKey2": "テンポ/キーを解析中",
+  "renamePlaylist": "プレイリスト名変更",
+  "allAnalyzedMsg": "すべて解析済みです",
+  "tagsSet": "タグを設定しました",
+  "deletePlaylist": "プレイリストを削除",
+  "sortByMatch": "相性順に並べ替え",
+  "pickThumbLong": "サムネイルを選ぶ",
+  "stoppingAfterThis": "この曲で止めます",
+  "allAnalyzed": "すべて解析済み",
+  "linkTags": "タグを紐づける",
+  "songsEmpty": "曲がありません",
+  "trackInclude": "再生に含める",
+  "saveAll": "まとめて保存",
+  "hasAb": "AB設定あり",
+  "moveToTop": "先頭に移動",
+  "pickRegions": "区間を選択",
+  "addSong": "曲を追加",
+  "change": "変更",
+  "share": "共有",
+  "regionsInclWhole": "{count} 区間（全体含む）",
+  "@regionsInclWhole": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoAddByTagHint": "タグの付いた曲が入り、後からタグを付けた曲も入る",
+  "pickFromListHint": "検索・タグで絞り込んで曲ごとに選ぶ",
+  "noSongsToAdd": "追加できる曲がありません",
+  "noSongMatch": "該当する曲がありません",
+  "autoAddByTag": "タグで自動追加",
+  "regionsCollapse": "区間を閉じる",
+  "pickFromList": "一覧から選択",
+  "regionsExpand": "区間を開く",
+  "selectSongs": "曲を選択",
+  "alreadyIn": "追加済み",
+  "nothingSelected": "選択なし",
+  "deselectAll": "全解除",
+  "tagsClearAllConfirm": "選んだ {count} 件からタグをすべて外しますか？",
+  "@tagsClearAllConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsApplyTo": "タグ（{count}件に適用）",
+  "@tagsApplyTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsClearAll": "タグをすべて解除",
+  "newTagCreate": "新しいタグを作成",
+  "newTag": "新しいタグ",
+  "remove": "解除",
+  "newTagAdd": "新しいタグを作成して追加",
+  "createAndAdd": "作成して追加",
+  "selectTags": "タグを選択",
+  "localFile": "ローカルファイル",
+  "backupAnalysis": "BPM・キーなどの解析結果",
+  "backupContents": "バックアップの中身",
+  "backupRegions": "AB 区間・1番",
+  "backupMedia": "動画・音声・字幕",
+  "backupMemo": "メモ・再生速度",
+  "backupThumbs": "サムネイル画像",
+  "appSettings": "アプリの設定",
+  "backupExcluded": "保存しない",
+  "backupSongs": "曲の一覧",
+  "backupIncluded": "保存する",
+  "exportVerb": "書き出す",
+  "waveform": "波形",
+  "hqLogEmpty": "まだ記録がありません。YouTube の曲を再生してから見てください",
+  "logCopied": "ログをコピーしました",
+  "hqLog": "高音質のログ",
+  "copy": "コピー",
+  "statsSongsValue": "{count} 曲（YouTube: {yt} / ローカル: {local}）",
+  "@statsSongsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "yt": {
+        "type": "int"
+      },
+      "local": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMostValue": "{title}（{count}回）",
+  "@statsMostValue": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countUnit": "{count} 個",
+  "@countUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timesUnit": "{count} 回",
+  "@timesUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTime": "推定練習時間",
+  "statsMost": "最多リピート",
+  "statsPlays": "総再生回数",
+  "statsOldest": "最古の登録",
+  "statsSongs": "登録曲数",
+  "stats": "統計",
+  "imported": "「{name}」をインポートしました（{count}曲）",
+  "@imported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abCount": "{count} 個のAB区間",
+  "@abCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareReceived": "プレイリストを受信",
+  "import": "インポート",
+  "urlCopied2": "URL をコピーしました",
+  "qrCode": "QR コード",
+  "send": "送る",
+  "similarEmpty": "解析済みの曲が他にありません",
+  "tempoKeyHint": "自動検出は倍/半分のテンポや、長調/短調を取り違えることがあります。",
+  "numberPositive": "1 以上の数字を入れてください",
+  "numberRequired": "数字を入れてください",
+  "tempoKey": "テンポ / キー",
+  "tempoSections": "テンポの区切り",
+  "emptyIsUnset": "空欄で未設定",
+  "keySections": "キーの区切り",
+  "reanalyze": "再解析",
+  "key": "キー",
+  "thumbSelect": "サムネイル選択",
+  "thumbsGetting": "サムネイルを取得中",
+  "selectAllShort": "全選択"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_snack_bar.dart';
 import '../../services/playback/hq_audio.dart';
@@ -20,7 +21,7 @@ class HqAudioLogDialog extends StatelessWidget {
         .labelSmall!
         .copyWith(fontFamily: 'monospace', height: 1.4);
     return AlertDialog(
-      title: const Text('高音質のログ'),
+      title: Text(context.l10n.hqLog),
       content: SizedBox(
         width: double.maxFinite,
         child: ValueListenableBuilder<int>(
@@ -28,7 +29,7 @@ class HqAudioLogDialog extends StatelessWidget {
           builder: (context, _, _) {
             final lines = HqAudio.recentLog;
             if (lines.isEmpty) {
-              return Text('まだ記録がありません。YouTube の曲を再生してから見てください',
+              return Text(context.l10n.hqLogEmpty,
                   style: TextStyle(color: AppTheme.muted(context)));
             }
             return SingleChildScrollView(
@@ -42,13 +43,13 @@ class HqAudioLogDialog extends StatelessWidget {
           onPressed: () {
             Clipboard.setData(ClipboardData(text: HqAudio.recentLog.join('\n')));
             AppToast.instance
-                .show(AppSnackBar.success('ログをコピーしました'));
+                .show(AppSnackBar.success(context.l10n.logCopied));
           },
-          child: const Text('コピー'),
+          child: Text(context.l10n.copy),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('閉じる'),
+          child: Text(context.l10n.close),
         ),
       ],
     );

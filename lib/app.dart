@@ -189,7 +189,7 @@ class _HomeState extends ConsumerState<_Home> with WidgetsBindingObserver {
     if (!mounted) return;
     final data = ShareService.decode(uri.toString());
     if (data == null) {
-      AppToast.instance.show(AppSnackBar.info('無効な共有URLです'));
+      AppToast.instance.show(AppSnackBar.info(context.l10n.invalidShareUrl));
       return;
     }
     showShareImportDialog(context, ref, data);

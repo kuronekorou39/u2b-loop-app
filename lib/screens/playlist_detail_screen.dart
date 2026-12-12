@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/audio/track_compatibility.dart';
 import '../core/constants.dart';
 import '../widgets/reorder_handle.dart';
@@ -77,9 +78,9 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
 
   void _renamePlaylist(Playlist pl) async {
     final newName = await AppDialogs.prompt(context,
-        title: 'プレイリスト名変更',
+        title: context.l10n.renamePlaylist,
         initialValue: pl.name,
-        confirmLabel: '変更',
+        confirmLabel: context.l10n.change,
         maxLength: AppLimits.playlistNameMaxLength);
     if (newName != null && newName != pl.name) {
       pl.name = newName;
@@ -89,7 +90,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
 
   Future<void> _deletePlaylist(Playlist pl) async {
     final confirmed = await AppDialogs.confirmDelete(context,
-        message: '「${pl.name}」を削除しますか？');
+        message: context.l10n.deleteTitleConfirm(pl.name));
     if (confirmed && mounted) {
       ref.read(playlistsProvider.notifier).delete(pl.id);
       Navigator.of(context).pop();
@@ -105,11 +106,11 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   void _analyzeUnanalyzed(Playlist pl, List<LoopItem> items) {
     final targets = AudioAnalysisService.unanalyzed(items);
     if (targets.isEmpty) {
-      _toast(AppSnackBar.info('すべて解析済みです'));
+      _toast(AppSnackBar.info(context.l10n.allAnalyzedMsg));
       return;
     }
     if (!ref.read(bulkAnalysisProvider.notifier).start(pl.id, targets)) {
-      _toast(AppSnackBar.info('ほかのプレイリストを解析中です'));
+      _toast(AppSnackBar.info(context.l10n.analyzingOther));
     }
   }
 
@@ -117,7 +118,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   void _sortByCompatibility(Playlist pl, List<LoopItem> items) {
     final unknown = items.where((i) => !TrackCompatibility.isAnalyzed(i)).length;
     if (items.length - unknown < 2) {
-      _toast(AppSnackBar.info('解析済みの曲が2曲以上必要です'));
+      _toast(AppSnackBar.info(context.l10n.needTwoAnalyzed));
       return;
     }
     final ids = TrackCompatibility.order(items).map((e) => e.id).toList();
@@ -126,7 +127,9 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     pl.itemIds = [...ids, ...orphans];
     ref.read(playlistsProvider.notifier).update(pl);
     _toast(AppSnackBar.success(
-        '相性順に並べ替えました${unknown > 0 ? '（未解析の $unknown 曲は末尾）' : ''}'));
+        unknown > 0
+            ? L10n.current.sortedByMatchUnknown(unknown)
+            : L10n.current.sortedByMatch));
   }
 
   void _sharePlaylist(Playlist pl, List<LoopItem> items) {
@@ -137,7 +140,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
 
     if (youtubeItems.isEmpty) {
       AppToast.instance.show(
-        AppSnackBar.info('YouTube動画がありません'),
+        AppSnackBar.info(context.l10n.noYoutube),
       );
       return;
     }
@@ -152,7 +155,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     if (url.length > maxShareLength) {
       AppToast.instance.show(
         AppSnackBar.error(
-            '共有データが大きすぎます（${youtubeItems.length}曲/${url.length}文字）。目安150曲以下に減らしてください。'),
+            context.l10n.shareTooLarge(youtubeItems.length, url.length)),
       );
       return;
     }
@@ -171,7 +174,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       items: items,
       currentId: pl.effectiveThumbnailItemId,
       custom: pl.thumbnailItemId != null,
-      resetLabel: 'デフォルトに戻す（1曲目）',
+      resetLabel: context.l10n.thumbDefault,
       onPick: (id) =>
           ref.read(playlistsProvider.notifier).setThumbnailItem(pl.id, id),
     );
@@ -191,10 +194,10 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
               .where((i) => i.id == ids.first)
               .firstOrNull
               ?.title ??
-          '曲';
-      what = '「$title」';
+          context.l10n.song;
+      what = context.l10n.quoted(title);
     } else {
-      what = '${ids.length} 曲';
+      what = context.l10n.songCount(ids.length);
     }
     final notifier = ref.read(playlistsProvider.notifier);
     for (final id in ids) {
@@ -203,8 +206,8 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     AppToast.instance
       ..hide()
       ..show(AppSnackBar.action(
-        '$whatをプレイリストから外しました',
-        label: '元に戻す',
+        L10n.current.removedFromPlaylist(what),
+        label: L10n.current.revert,
         onPressed: () {
           final current = ref
               .read(playlistsProvider)
@@ -233,7 +236,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         if (index > 0)
           SheetAction(
             icon: Icons.vertical_align_top,
-            label: '先頭に移動',
+            label: context.l10n.moveToTop,
             onTap: () {
               // 表示の index は孤児を除いた並びなので ID で動かす
               pl.itemIds.remove(item.id);
@@ -244,24 +247,24 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         if (_hasItemRegions(item))
           SheetAction(
             icon: Icons.tune,
-            label: '区間を選択',
+            label: context.l10n.pickRegions,
             onTap: () => _showRegionEditSheet(pl, item),
           ),
         SheetAction(
           icon: disabled ? Icons.play_circle_outline : Icons.block,
-          label: disabled ? '再生に含める' : '再生から外す（スキップ）',
-          subtitle: disabled ? null : 'プレイリストには残したまま飛ばします',
+          label: disabled ? context.l10n.trackInclude : context.l10n.trackSkip,
+          subtitle: disabled ? null : context.l10n.trackSkipHint,
           onTap: () {
             ref
                 .read(playlistsProvider.notifier)
                 .toggleItemEnabled(pl.id, item.id);
             AppToast.instance.show(AppSnackBar.success(
-                disabled ? '「${item.title}」を再生に含めます' : '「${item.title}」をスキップします'));
+                disabled ? context.l10n.trackIncluded(item.title) : context.l10n.trackSkipped(item.title)));
           },
         ),
         SheetAction(
           icon: Icons.playlist_remove,
-          label: 'プレイリストから外す',
+          label: context.l10n.takeOutOfPlaylist,
           destructive: true,
           // 確認は出さない（通知の「元に戻す」で戻せる）
           onTap: () => _removeItem(pl, item.id),
@@ -300,7 +303,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                 .read(playlistsProvider.notifier)
                 .addItems(pl.id, ids, regions: regions);
             AppToast.instance.show(
-              AppSnackBar.success('${ids.length}件を追加しました'),
+              AppSnackBar.success(context.l10n.addedCount(ids.length)),
             );
           },
         ),
@@ -314,7 +317,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         .where((i) => !pl.disabledItemIds.contains(i.id) && SaveFlow.canSave(i))
         .toList();
     final choice = await SaveFlow.showSheet(context,
-        title: '${pl.name}（${targets.length} 曲）を保存',
+        title: context.l10n.savePlaylist(pl.name, targets.length),
         offline: targets.any(SaveFlow.canSaveOffline));
     if (choice == null || !mounted) return;
     await SaveFlow.runBulk(context, ref, items: targets, choice: choice);
@@ -347,10 +350,10 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     final added = after - before;
     AppToast.instance.show(AppSnackBar.success(
         result.isEmpty
-            ? 'タグでの自動追加をやめました'
+            ? context.l10n.autoTagOff
             : added > 0
-                ? '$added 曲が入りました'
-                : 'タグを設定しました'));
+                ? context.l10n.songsJoined(added)
+                : context.l10n.tagsSet));
   }
 
   @override
@@ -362,9 +365,9 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     final tags = ref.watch(tagsProvider);
 
     if (pl == null) {
-      return const GlassScaffold(
-        title: Text('プレイリスト'),
-        body: Center(child: Text('プレイリストが見つかりません')),
+      return GlassScaffold(
+        title: Text(context.l10n.playlist),
+        body: Center(child: Text(context.l10n.playlistNotFound)),
       );
     }
 
@@ -395,19 +398,21 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         if (_selectedIds.contains(i.id)) i.id
     };
     final selecting = selectedIds.isNotEmpty;
-    final screenTitle = selecting ? '${selectedIds.length} 曲を選択' : 'プレイリスト';
+    final screenTitle = selecting
+        ? context.l10n.songsSelected(selectedIds.length)
+        : context.l10n.playlist;
     final actions = <Widget>[
       // 複数選択中は選択の操作だけ
       if (selecting) ...[
         IconButton(
           icon: const Icon(Icons.select_all),
-          tooltip: '全選択',
+          tooltip: context.l10n.selectAll,
           onPressed: () =>
               setState(() => _selectedIds.addAll(items.map((i) => i.id))),
         ),
         IconButton(
           icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent),
-          tooltip: 'プレイリストから外す',
+          tooltip: context.l10n.takeOutOfPlaylist,
           onPressed: () {
             setState(_selectedIds.clear);
             _removeItems(pl, selectedIds);
@@ -415,7 +420,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.close),
-          tooltip: '選択をやめる',
+          tooltip: context.l10n.selectionClear,
           onPressed: () => setState(_selectedIds.clear),
         ),
       ] else if (items.isNotEmpty) ...[
@@ -425,14 +430,15 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
           icon: Icon(
               (_compact ? ItemViewMode.list : ItemViewMode.titles).icon),
           tooltip:
-              '表示: ${(_compact ? ItemViewMode.list : ItemViewMode.titles).label}',
+              context.l10n.viewLabel(
+                  (_compact ? ItemViewMode.list : ItemViewMode.titles).label),
           onPressed: _toggleCompact,
         ),
         // 並べ替えモード（オンの間は緑。同じボタンで抜ける）
         IconButton(
           icon: const Icon(Icons.swap_vert),
           color: _reordering ? AppTheme.accentGreen : null,
-          tooltip: _reordering ? '並べ替えを終える' : '並べ替え',
+          tooltip: _reordering ? context.l10n.reorderDone : context.l10n.reorder,
           onPressed: () => setState(() => _reordering = !_reordering),
         ),
       ],
@@ -443,7 +449,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
           child: Builder(
             builder: (button) => IconButton(
               icon: const Icon(Icons.more_vert),
-              tooltip: 'その他',
+              tooltip: context.l10n.more,
               onPressed: () {
                 final unanalyzed =
                     AudioAnalysisService.unanalyzed(items).length;
@@ -457,40 +463,40 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                     if (items.isNotEmpty) ...[
                       SheetAction(
                         icon: Icons.share_outlined,
-                        label: '共有',
+                        label: context.l10n.share,
                         onTap: () => _sharePlaylist(pl, items),
                       ),
                       if (items.any(SaveFlow.canSave))
                         SheetAction(
                           icon: Icons.download_outlined,
-                          label: 'まとめて保存',
-                          subtitle: 'アプリ内に保存 / 端末に書き出し',
+                          label: context.l10n.saveAll,
+                          subtitle: context.l10n.saveAllHint,
                           onTap: () => _saveAll(pl, items),
                         ),
                       SheetAction(
                         icon: Icons.music_note,
-                        label: 'テンポ/キーをまとめて解析',
+                        label: context.l10n.analyzeAll,
                         subtitle: bulk != null
-                            ? '解析中 ${bulk.index} / ${bulk.total}'
+                            ? context.l10n.analyzingProgress(bulk.index, bulk.total)
                             : restoring
-                                ? 'サムネイルの取得中は使えません'
+                                ? context.l10n.busyThumbs
                                 : unanalyzed > 0
-                                    ? '未解析・要更新 $unanalyzed 曲を順に解析'
-                                    : 'すべて解析済み',
+                                    ? context.l10n.analyzeAllHint(unanalyzed)
+                                    : context.l10n.allAnalyzed,
                         // 動いている間は 2 つ目を始めない（音声のダウンロードが詰まる）
                         enabled: unanalyzed > 0 && bulk == null && !restoring,
                         onTap: () => _analyzeUnanalyzed(pl, items),
                       ),
                       SheetAction(
                         icon: Icons.join_inner,
-                        label: '相性順に並べ替え',
-                        subtitle: 'テンポとキーが近い曲が続くように',
+                        label: context.l10n.sortByMatch,
+                        subtitle: context.l10n.sortByMatchHint,
                         onTap: () => _sortByCompatibility(pl, items),
                       ),
                     ],
                     SheetAction(
                       icon: Icons.delete_outline,
-                      label: 'プレイリストを削除',
+                      label: context.l10n.deletePlaylist,
                       destructive: true,
                       onTap: () => _deletePlaylist(pl),
                     ),
@@ -530,7 +536,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                   hide: true,
                   child: IconButton(
                     onPressed: () => _selectThumbnail(pl, items),
-                    tooltip: 'サムネイルを選ぶ',
+                    tooltip: context.l10n.pickThumbLong,
                     visualDensity: VisualDensity.compact,
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.black54,
@@ -564,7 +570,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
             hide: true,
             child: IconButton(
               onPressed: () => _renamePlaylist(pl),
-              tooltip: '名前を変更',
+              tooltip: context.l10n.rename,
               visualDensity: VisualDensity.compact,
               icon: Icon(Icons.edit,
                   size: AppIconSizes.sm,
@@ -589,7 +595,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                 Icon(Icons.label_outline,
                     size: AppIconSizes.s, color: AppTheme.muted(context)),
                 const SizedBox(width: AppSpacing.xs),
-                Text('タグを紐づける',
+                Text(context.l10n.linkTags,
                     style: textTheme.labelSmall
                         ?.copyWith(color: AppTheme.muted(context))),
               ],
@@ -611,7 +617,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         if (items.isNotEmpty) ...[
           GreenButton(
             icon: Icons.play_arrow_rounded,
-            label: '再生',
+            label: context.l10n.play,
             size: _headerButtonHeight,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
@@ -706,11 +712,11 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
           progress: _BulkAnalysisCard(playlistId: pl.id),
           // トラック一覧（1 枚のガラス面）
           list: items.isEmpty
-                ? const EmptyHint(
+                ? EmptyHint(
                     icon: Icons.playlist_play,
                     iconSize: AppIconSizes.xxl,
-                    title: '曲がありません',
-                    subtitle: '＋ ボタンで追加',
+                    title: context.l10n.songsEmpty,
+                    subtitle: context.l10n.plusToAdd,
                   )
                 : GlassSurface(
               margin: EdgeInsets.fromLTRB(
@@ -816,7 +822,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                       // リスト小は曲名だけ（再生できない知らせは残す）
                       subtitle: _compact
                           ? (item.isUnplayable
-                              ? Text('再生できないので飛ばします',
+                              ? Text(context.l10n.unplayableWillSkip,
                                   style: textTheme.labelSmall)
                               : null)
                           : _buildSubtitle(item, itemTags, pl),
@@ -843,7 +849,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                                 child: IconButton(
                                   icon: const Icon(Icons.more_vert,
                                       size: AppIconSizes.md),
-                                  tooltip: 'メニュー',
+                                  tooltip: context.l10n.menu,
                                   visualDensity: VisualDensity.compact,
                                   onPressed: () =>
                                       _showItemMenu(pl, item, i, anchor: row),
@@ -885,7 +891,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
               child: GreenButton(
                 icon: Icons.playlist_add,
                 size: 56,
-                tooltip: '曲を追加',
+                tooltip: context.l10n.addSong,
                 onPressed: () => _showAddDialog(pl),
               ),
             ),
@@ -913,7 +919,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
 
   Widget? _buildSubtitle(LoopItem item, List<Tag> itemTags, Playlist pl) {
     final parts = <String>[];
-    if (item.isUnplayable) parts.add('再生できないので飛ばします');
+    if (item.isUnplayable) parts.add(context.l10n.unplayableWillSkip);
 
     // 区間選択情報（「全体」も1区間としてカウント）
     if (_hasItemRegions(item)) {
@@ -921,20 +927,20 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       final totalCount = allRegions.length + 1; // +1 for 全体
       final sel = pl.regionSelections[item.id];
       if (sel != null && sel.isEmpty) {
-        parts.add('0/$totalCount 区間（スキップ）');
+        parts.add(context.l10n.regionsSkipped(totalCount));
       } else if (sel != null && sel.isNotEmpty) {
-        parts.add('${sel.length}/$totalCount 区間');
+        parts.add(context.l10n.regionsOf(sel.length, totalCount));
       } else {
         // 未設定 = 全区間（全体は含まない）
-        parts.add('${allRegions.length}/$totalCount 区間');
+        parts.add(context.l10n.regionsOf(allRegions.length, totalCount));
       }
     } else if (item.pointAMs > 0 || item.pointBMs > 0) {
-      parts.add('AB設定あり');
+      parts.add(context.l10n.hasAb);
     }
 
     if (item.speed != 1.0) parts.add(rateLabel(item.speed));
     if (ref.watch(bulkAnalysisProvider)?.currentId == item.id) {
-      parts.add('テンポ/キーを解析中…');
+      parts.add(context.l10n.analyzingTempoKey);
     } else {
       parts.addAll(item.musicInfoParts);
     }
@@ -967,7 +973,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                     color: Theme.of(context).colorScheme.primary
                         .withValues(alpha: 0.6)),
                 const SizedBox(width: 3),
-                Text('区間を選択',
+                Text(context.l10n.pickRegions,
                     style: Theme.of(context).textTheme.labelSmall!.copyWith(
                         color: Theme.of(context).colorScheme.primary
                             .withValues(alpha: 0.6))),
@@ -1009,7 +1015,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('区間を選択',
+                      child: Text(context.l10n.pickRegions,
                           style: Theme.of(context).textTheme.titleMedium),
                     ),
                     TextButton(
@@ -1020,7 +1026,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                                 pl.id, item.id, selected.toList());
                         Navigator.pop(ctx);
                       },
-                      child: const Text('保存'),
+                      child: Text(context.l10n.save),
                     ),
                   ],
                 ),
@@ -1037,9 +1043,9 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                     }
                   });
                 },
-                title: Text('全体',
+                title: Text(context.l10n.wholeSong,
                     style: Theme.of(context).textTheme.bodyLarge),
-                subtitle: Text('区間を使わず全体を再生',
+                subtitle: Text(context.l10n.playWholeHint,
                     style: Theme.of(context).textTheme.bodySmall),
                 dense: true,
                 controlAffinity: ListTileControlAffinity.leading,
@@ -1164,7 +1170,7 @@ class _BulkAnalysisCard extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Text('テンポ/キーを解析中',
+                    Text(context.l10n.analyzingTempoKey2,
                         style: textTheme.labelMedium
                             ?.copyWith(fontWeight: FontWeight.w600)),
                     const Spacer(),
@@ -1187,7 +1193,7 @@ class _BulkAnalysisCard extends ConsumerWidget {
             onPressed: s.stopping
                 ? null
                 : () => ref.read(bulkAnalysisProvider.notifier).stop(),
-            child: Text(s.stopping ? 'この曲で止めます' : '中止'),
+            child: Text(s.stopping ? context.l10n.stoppingAfterThis : context.l10n.stop),
           ),
         ],
       ),

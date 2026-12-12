@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/l10n.dart';
 import '../core/ui/share_origin.dart';
 import '../core/constants.dart';
 import '../core/theme/app_theme.dart';
@@ -43,7 +44,7 @@ class SharePlaylistPopup extends StatelessWidget {
   void _copy(BuildContext context) {
     Navigator.pop(context);
     Clipboard.setData(ClipboardData(text: url));
-    AppToast.instance.show(AppSnackBar.success('URL をコピーしました'));
+    AppToast.instance.show(AppSnackBar.success(context.l10n.urlCopied2));
   }
 
   void _showQr(BuildContext context) {
@@ -75,14 +76,14 @@ class SharePlaylistPopup extends StatelessWidget {
                       overflow: TextOverflow.ellipsis),
                 ),
                 const SizedBox(width: AppSpacing.md),
-                Text('$songCount 曲', style: textTheme.bodySmall),
+                Text(context.l10n.songCount(songCount), style: textTheme.bodySmall),
               ],
             ),
           ),
           MoreTileGrid(tiles: [
             MoreTile(
               icon: Icons.share_outlined,
-              label: '送る',
+              label: context.l10n.send,
               onTap: () {
                 Navigator.pop(context);
                 Share.share(url, sharePositionOrigin: shareOrigin());
@@ -90,13 +91,13 @@ class SharePlaylistPopup extends StatelessWidget {
             ),
             MoreTile(
               icon: Icons.content_copy,
-              label: 'コピー',
+              label: context.l10n.copy,
               onTap: () => _copy(context),
             ),
             // 長すぎて QR にできないときも、場所は残して押せないだけにする
             MoreTile(
               icon: Icons.qr_code,
-              label: 'QR コード',
+              label: context.l10n.qrCode,
               enabled: url.length <= AppLimits.qrMaxLength,
               onTap: () => _showQr(context),
             ),

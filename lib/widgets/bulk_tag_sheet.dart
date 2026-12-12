@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/constants.dart';
 import '../core/theme/app_theme.dart';
 import '../core/ui/app_dialogs.dart';
@@ -80,9 +81,9 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
 
   void _showNewTagInput() async {
     final name = await AppDialogs.prompt(context,
-        title: '新しいタグ',
-        hintText: 'タグ名',
-        confirmLabel: '作成',
+        title: context.l10n.newTag,
+        hintText: context.l10n.tagName,
+        confirmLabel: context.l10n.create,
         maxLength: AppLimits.tagNameMaxLength);
     if (name == null) return;
     final tag = await widget.onCreateTag(name);
@@ -96,9 +97,9 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
 
   Future<void> _clearAll() async {
     final ok = await AppDialogs.confirm(context,
-        title: 'タグをすべて解除',
-        message: '選んだ ${widget.selectedItems.length} 件からタグをすべて外しますか？',
-        confirmLabel: '解除',
+        title: context.l10n.tagsClearAll,
+        message: context.l10n.tagsClearAllConfirm(widget.selectedItems.length),
+        confirmLabel: context.l10n.remove,
         destructive: true);
     if (!ok || !mounted) return;
     widget.onClearTags();
@@ -122,13 +123,13 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
                 AppSpacing.xl, AppSpacing.sm, AppSpacing.xl, AppSpacing.md),
             child: Row(
               children: [
-                Text('タグ（${widget.selectedItems.length}件に適用）',
+                Text(context.l10n.tagsApplyTo(widget.selectedItems.length),
                     style: textTheme.titleMedium),
                 const Spacer(),
                 if (_tags.isNotEmpty)
                   TextButton(
                     onPressed: _clearAll,
-                    child: Text('すべて解除', style: textTheme.labelMedium),
+                    child: Text(context.l10n.clearAll, style: textTheme.labelMedium),
                   ),
               ],
             ),
@@ -137,7 +138,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
           if (_tags.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Text('タグがありません',
+              child: Text(context.l10n.tagsEmpty,
                   style: textTheme.bodyMedium
                       ?.copyWith(color: AppTheme.muted(context))),
             ),
@@ -152,7 +153,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodyLarge),
                     subtitle: Text(
-                      '${widget.allItems.where((i) => i.tagIds.contains(tag.id)).length} 曲',
+                      context.l10n.songCount(widget.allItems.where((i) => i.tagIds.contains(tag.id)).length),
                       style: textTheme.labelSmall
                           ?.copyWith(color: AppTheme.muted(context)),
                     ),
@@ -178,7 +179,7 @@ class _BulkTagSheetState extends State<BulkTagSheet> {
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.add, size: AppIconSizes.md),
-            title: Text('新しいタグを作成', style: textTheme.bodyLarge),
+            title: Text(context.l10n.newTagCreate, style: textTheme.bodyLarge),
             onTap: _showNewTagInput,
           ),
           const SizedBox(height: AppSpacing.md),

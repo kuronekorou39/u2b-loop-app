@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/playlist_service.dart';
 import '../../widgets/item_thumbnail.dart';
@@ -65,7 +66,7 @@ class _PlaylistVideoSelectPageState extends State<PlaylistVideoSelectPage> {
                     widget.onConfirm(selected);
                     Navigator.pop(context);
                   },
-            child: Text('追加 ($selectedCount)'),
+            child: Text(context.l10n.addCount(selectedCount)),
           ),
           const SizedBox(width: AppSpacing.md),
         ],
@@ -78,18 +79,18 @@ class _PlaylistVideoSelectPageState extends State<PlaylistVideoSelectPage> {
                 horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
             child: Row(
               children: [
-                Text('${widget.videos.length}件中 $selectedCount件選択',
+                Text(context.l10n.selectedOf(widget.videos.length, selectedCount),
                     style: textTheme.bodySmall),
                 const Spacer(),
                 TextButton(
                   onPressed: () => setState(() {
                     _selected = widget.videos.map((v) => v.id).toSet();
                   }),
-                  child: Text('すべて選択', style: textTheme.labelMedium),
+                  child: Text(context.l10n.selectAllLong, style: textTheme.labelMedium),
                 ),
                 TextButton(
                   onPressed: () => setState(() => _selected.clear()),
-                  child: Text('すべて解除', style: textTheme.labelMedium),
+                  child: Text(context.l10n.clearAll, style: textTheme.labelMedium),
                 ),
               ],
             ),
@@ -128,7 +129,7 @@ class _PlaylistVideoSelectPageState extends State<PlaylistVideoSelectPage> {
                     style: textTheme.bodyMedium,
                   ),
                   subtitle: isDuplicate
-                      ? Text('登録済み',
+                      ? Text(context.l10n.alreadyAdded,
                           style: textTheme.labelSmall
                               ?.copyWith(color: Colors.orange))
                       : null,

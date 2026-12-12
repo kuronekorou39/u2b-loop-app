@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_dialogs.dart';
@@ -54,7 +55,7 @@ class PlaylistTab extends ConsumerWidget {
   static const double _handleColumnWidth = 72;
 
   /// 空で作ったときの名前（名前は後から変えられるので、作るときには聞かない）
-  static const newPlaylistName = '新しいプレイリスト';
+  static String get newPlaylistName => L10n.current.newPlaylist;
 
   /// FAB の「プレイリストを作成」。空で作るか、タグから作るかを選ぶ
   static Future<void> createPlaylist(BuildContext context, WidgetRef ref) async {
@@ -67,7 +68,7 @@ class PlaylistTab extends ConsumerWidget {
     }
     final tags = ref.read(tagsProvider);
     if (tags.isEmpty) {
-      AppToast.instance.show(AppSnackBar.info('タグがありません'));
+      AppToast.instance.show(AppSnackBar.info(context.l10n.tagsEmpty));
       return;
     }
     final allItems = ref.read(loopItemsProvider);
@@ -84,7 +85,7 @@ class PlaylistTab extends ConsumerWidget {
         [
           for (final t in tags)
             if (result.contains(t.id)) t.name
-        ].join('・'),
+        ].join(L10n.current.nameSeparator),
         AppLimits.playlistNameMaxLength);
     final id = IdGenerator.next();
     await notifier.add(Playlist(id: id, name: name));
@@ -97,7 +98,7 @@ class PlaylistTab extends ConsumerWidget {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('プレイリストを作成', style: textTheme.displaySmall),
+        title: Text(context.l10n.createPlaylist, style: textTheme.displaySmall),
         contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         content: SizedBox(
           width: double.maxFinite,
@@ -107,13 +108,13 @@ class PlaylistTab extends ConsumerWidget {
               ListTile(
                 leading:
                     const Icon(Icons.playlist_add, color: AppTheme.accentGreen),
-                title: Text('空で作る', style: textTheme.bodyLarge),
+                title: Text(context.l10n.createEmpty, style: textTheme.bodyLarge),
                 onTap: () => Navigator.pop(ctx, false),
               ),
               ListTile(
                 leading:
                     const Icon(Icons.label_outline, color: AppTheme.accentGreen),
-                title: Text('タグから作る', style: textTheme.bodyLarge),
+                title: Text(context.l10n.createFromTags, style: textTheme.bodyLarge),
                 onTap: () => Navigator.pop(ctx, true),
               ),
             ],
@@ -128,10 +129,10 @@ class PlaylistTab extends ConsumerWidget {
       BuildContext context, WidgetRef ref, List<Playlist> playlists) async {
     if (playlists.isEmpty) return false;
     final name = playlists.length == 1
-        ? '「${playlists.first.name}」'
-        : 'プレイリスト ${playlists.length} 件';
+        ? context.l10n.quoted(playlists.first.name)
+        : context.l10n.playlistsCount(playlists.length);
     final ok = await AppDialogs.confirmDelete(context,
-        message: '$nameを削除しますか？（曲は残ります）');
+        message: context.l10n.playlistsDeleteConfirm(name));
     if (!ok) return false;
     for (final pl in playlists) {
       await ref.read(playlistsProvider.notifier).delete(pl.id);
@@ -146,7 +147,7 @@ class PlaylistTab extends ConsumerWidget {
     }
     if (context.mounted && playlists.length > 1) {
       AppToast.instance.show(
-          AppSnackBar.success('${playlists.length} 件を複製しました'));
+          AppSnackBar.success(context.l10n.duplicatedCount(playlists.length)));
     }
   }
 
@@ -157,10 +158,10 @@ class PlaylistTab extends ConsumerWidget {
     final tags = ref.watch(tagsProvider);
 
     if (playlists.isEmpty) {
-      return const EmptyHint(
+      return EmptyHint(
           icon: Icons.playlist_play,
-          title: 'プレイリストがありません',
-          subtitle: '＋ ボタンで新規作成');
+          title: context.l10n.playlistsEmpty,
+          subtitle: context.l10n.plusToCreate);
     }
 
     int countOf(Playlist pl) =>
@@ -266,7 +267,7 @@ class PlaylistTab extends ConsumerWidget {
                           maintainState: true,
                           child: GreenButton(
                             icon: Icons.play_arrow_rounded,
-                            label: '再生',
+                            label: context.l10n.play,
                             size: 34,
                             onPressed: () => _play(context, pl, items),
                           ),
@@ -281,7 +282,7 @@ class PlaylistTab extends ConsumerWidget {
                         IconButton(
                           icon:
                               const Icon(Icons.more_vert, size: AppIconSizes.md),
-                          tooltip: 'メニュー',
+                          tooltip: context.l10n.menu,
                           onPressed: () =>
                               _showMenu(context, ref, pl, anchor: row),
                         ),
@@ -376,7 +377,7 @@ class PlaylistTab extends ConsumerWidget {
                             child: GreenButton(
                               icon: Icons.play_arrow_rounded,
                               size: 32,
-                              tooltip: '再生',
+                              tooltip: context.l10n.play,
                               onPressed: () => _play(context, pl, items),
                             ),
                           ),
@@ -470,12 +471,12 @@ class PlaylistTab extends ConsumerWidget {
       actions: [
         SheetAction(
           icon: Icons.copy_outlined,
-          label: '複製',
+          label: context.l10n.duplicate,
           onTap: () => duplicatePlaylists(context, ref, [pl]),
         ),
         SheetAction(
           icon: Icons.delete_outline,
-          label: '削除',
+          label: context.l10n.delete,
           destructive: true,
           onTap: () => deletePlaylists(context, ref, [pl]),
         ),

@@ -1303,4 +1303,1052 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get beatMatchShort => 'Beat';
+
+  @override
+  String analysisDoneUnsteady(String key) {
+    return 'Done: tempo varies (no steady beat)$key';
+  }
+
+  @override
+  String analysisDoneWith(String result) {
+    return 'Done: $result';
+  }
+
+  @override
+  String offlineDeleteConfirm(String title) {
+    return 'Delete the offline video and subtitles of \"$title\"?\n(The song settings are kept)';
+  }
+
+  @override
+  String get sortedByMatch => 'Sorted by how well songs mix';
+
+  @override
+  String sortedByMatchUnknown(int count) {
+    return 'Sorted by how well songs mix ($count not analyzed, at the end)';
+  }
+
+  @override
+  String quoted(String name) {
+    return '\"$name\"';
+  }
+
+  @override
+  String get song => 'Song';
+
+  @override
+  String get playlist => 'Playlist';
+
+  @override
+  String get playlists => 'Playlists';
+
+  @override
+  String get songs => 'Songs';
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String removedFromPlaylist(String what) {
+    return 'Removed $what from the playlist';
+  }
+
+  @override
+  String viewLabel(String name) {
+    return 'View: $name';
+  }
+
+  @override
+  String songsSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get newPlaylist => 'New playlist';
+
+  @override
+  String get nameSeparator => ' & ';
+
+  @override
+  String playlistsCount(int count) {
+    return '$count playlists';
+  }
+
+  @override
+  String playlistsDeleteConfirm(String name) {
+    return 'Delete $name? (Songs are kept)';
+  }
+
+  @override
+  String tagQuoted(String name) {
+    return 'tag \"$name\"';
+  }
+
+  @override
+  String tagsCount(int count) {
+    return '$count tags';
+  }
+
+  @override
+  String deleteConfirm(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String tagsDeleteUsedConfirm(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return 'Delete $name?\nIt will be removed from $_temp0 (songs are kept)';
+  }
+
+  @override
+  String colorOf(String name) {
+    return 'Color of \"$name\"';
+  }
+
+  @override
+  String colorOfCount(int count) {
+    return 'Color of $count tags';
+  }
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get viewGridLarge => 'Large grid';
+
+  @override
+  String get viewGridSmall => 'Small grid';
+
+  @override
+  String get viewListLarge => 'Large list';
+
+  @override
+  String get viewListSmall => 'Small list';
+
+  @override
+  String etaHours(int h, int m) {
+    return 'about ${h}h ${m}m';
+  }
+
+  @override
+  String etaMinutes(int m) {
+    return 'about $m min';
+  }
+
+  @override
+  String get etaUnderMinute => 'under a minute';
+
+  @override
+  String remaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get baseLabel => 'Based on';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get invalidShareUrl => 'Invalid share link';
+
+  @override
+  String analyzeTooLong(int min) {
+    return 'Songs of $min minutes or more aren\'t analyzed. Tap to enter by hand';
+  }
+
+  @override
+  String get analyzeNotMusic =>
+      'Doesn\'t seem to be music (no beat found). Tap to enter by hand';
+
+  @override
+  String get analyzeNotDetected =>
+      'Couldn\'t detect tempo/key. Tap to enter by hand';
+
+  @override
+  String get unplayableSkipped => 'Can\'t be played (skipped in playlists)';
+
+  @override
+  String get analyzeAfterThumb => 'Please analyze after thumbnails are done';
+
+  @override
+  String deleteTitleConfirm(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String abTimeOf(String name) {
+    return 'A-B times of $name';
+  }
+
+  @override
+  String playCountPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRemoved(String name) {
+    return 'Removed tag \"$name\"';
+  }
+
+  @override
+  String get exportRegionHint => 'Export this section as audio or video';
+
+  @override
+  String addedTo(String name) {
+    return 'Added to \"$name\"';
+  }
+
+  @override
+  String saveOf(String name) {
+    return 'Save $name';
+  }
+
+  @override
+  String get analyzeFailed => 'Couldn\'t analyze tempo/key';
+
+  @override
+  String createdAndAdded(String name) {
+    return 'Created \"$name\" and added';
+  }
+
+  @override
+  String get needBothAb => 'Please set both A and B';
+
+  @override
+  String get thumbGetFailed => 'Couldn\'t get the thumbnail';
+
+  @override
+  String get analyzingInBulk => 'This song is being analyzed in a batch';
+
+  @override
+  String get savedTapToDelete => 'Saved in the app. Tap to delete';
+
+  @override
+  String get urlCopyTip => 'Copy URL (hold to open)';
+
+  @override
+  String get discardMessage => 'You have unsaved changes.';
+
+  @override
+  String get addToNewPlaylist => 'Create a new playlist and add';
+
+  @override
+  String get offlineDeleted => 'Deleted offline data';
+
+  @override
+  String get playlistsEmpty => 'No playlists';
+
+  @override
+  String get offlineDelete => 'Delete offline data';
+
+  @override
+  String get urlCopied => 'URL copied';
+
+  @override
+  String get dataNotFound => 'Data not found';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get removeInAppSave => 'Remove from app storage';
+
+  @override
+  String get addToPlaylist => 'Add to playlist';
+
+  @override
+  String get thumbGet => 'Get thumbnail';
+
+  @override
+  String get editAbTime => 'Edit A-B times';
+
+  @override
+  String get similarSongs => 'Songs that mix well';
+
+  @override
+  String get playlistName => 'Playlist name';
+
+  @override
+  String get saveExport => 'Save / Export';
+
+  @override
+  String get plusTag => '+ Add tag';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get duplicated => 'Duplicated';
+
+  @override
+  String get memoHint => 'Practice notes, etc.';
+
+  @override
+  String get notDetected => 'Not detected';
+
+  @override
+  String get notMusic => 'Not music';
+
+  @override
+  String get analyzing => 'Analyzing…';
+
+  @override
+  String get revert => 'Undo';
+
+  @override
+  String get plusAdd => '+ Add';
+
+  @override
+  String get notAnalyzed => 'Not analyzed';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get memo => 'Notes';
+
+  @override
+  String addedCountTo(int count, String name) {
+    return 'Added $count to \"$name\"';
+  }
+
+  @override
+  String addToPlaylistCount(int count) {
+    return 'Add to playlist ($count)';
+  }
+
+  @override
+  String unplayableWith(String reason) {
+    return 'Can\'t play ($reason)';
+  }
+
+  @override
+  String othersCount(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String playCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String regionsCount(int count) {
+    return 'A-B $count';
+  }
+
+  @override
+  String get fetchFailedTap => 'Failed (tap for options)';
+
+  @override
+  String get fetchingData => 'Loading...';
+
+  @override
+  String get fetchingInfo => 'Getting info...';
+
+  @override
+  String get fetching => 'Loading...';
+
+  @override
+  String get fetchFailed => 'Failed';
+
+  @override
+  String get tag => 'Tag';
+
+  @override
+  String songCountDup(int count, int dup) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0 · $dup already added';
+  }
+
+  @override
+  String get importMixFailed =>
+      'Couldn\'t load the mix (YouTube may be limiting it)';
+
+  @override
+  String importFailed(String error) {
+    return 'Couldn\'t load: $error';
+  }
+
+  @override
+  String addSongs(int count) {
+    return 'Add ($count)';
+  }
+
+  @override
+  String importNewOnly(int count) {
+    return 'New only $count';
+  }
+
+  @override
+  String loadingCount(int count) {
+    return 'Loading… $count songs';
+  }
+
+  @override
+  String importAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String get importEmpty => 'No videos in the playlist';
+
+  @override
+  String get importPlaylist => 'Add playlist';
+
+  @override
+  String get importWhole => 'Whole playlist';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get importWhat => 'What to add';
+
+  @override
+  String get importVideoOnly => 'This video only';
+
+  @override
+  String get otherTag => 'Other tag…';
+
+  @override
+  String get importSongs => 'Songs to add';
+
+  @override
+  String get pickTag => 'Pick a tag';
+
+  @override
+  String get pickSongs => 'Pick songs';
+
+  @override
+  String get noTag => 'None';
+
+  @override
+  String get pickEllipsis => 'Pick…';
+
+  @override
+  String duplicatedCount(int count) {
+    return 'Duplicated $count';
+  }
+
+  @override
+  String get plusToCreate => 'Tap + to create one';
+
+  @override
+  String get createPlaylist => 'Create playlist';
+
+  @override
+  String get tagsEmpty => 'No tags';
+
+  @override
+  String get createFromTags => 'From tags';
+
+  @override
+  String get createEmpty => 'Empty';
+
+  @override
+  String selectedOf(int total, int count) {
+    return '$count of $total selected';
+  }
+
+  @override
+  String addCount(int count) {
+    return 'Add ($count)';
+  }
+
+  @override
+  String get selectAllLong => 'Select all';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get alreadyAdded => 'Added';
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get filterByTag => 'Filter by tag';
+
+  @override
+  String get untagged => 'Untagged';
+
+  @override
+  String get filterInclude => 'Include';
+
+  @override
+  String get filterExclude => 'Exclude';
+
+  @override
+  String get tagSelectHint =>
+      'Tap or hold to select. Reorder with ⇅ at the top right';
+
+  @override
+  String get tagOrderHint => 'Song tags follow this order, top to bottom';
+
+  @override
+  String get thumbAuto => 'Back to auto (most played song)';
+
+  @override
+  String get plusToCreate2 => 'Tap + to create one';
+
+  @override
+  String get pickThumb => 'Pick thumbnail';
+
+  @override
+  String get exampleArtist => 'Artist';
+
+  @override
+  String get createTag => 'Create tag';
+
+  @override
+  String get deleteTag => 'Delete tag';
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get changeColor => 'Change color';
+
+  @override
+  String get exampleGenre => 'Genre';
+
+  @override
+  String get exampleAlbum => 'Album';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String addedFrom(String title, int count) {
+    return 'Added $count songs from \"$title\"';
+  }
+
+  @override
+  String addedThumbs(int count) {
+    return 'Added $count (getting thumbnails...)';
+  }
+
+  @override
+  String get urlHint => 'YouTube URL / share link';
+
+  @override
+  String get addedFetching => 'Added (getting info...)';
+
+  @override
+  String get invalidYoutubeUrl => 'Invalid YouTube URL';
+
+  @override
+  String get loadingFile => 'Loading file...';
+
+  @override
+  String get pickLocalFile => 'Choose a local file';
+
+  @override
+  String get files => 'Files';
+
+  @override
+  String get or => 'or';
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String deleteSelectedConfirm(int count) {
+    return 'Delete the $count selected?';
+  }
+
+  @override
+  String get changeFilter => 'Try changing the filter';
+
+  @override
+  String get infoFailed => 'Couldn\'t get the info';
+
+  @override
+  String get noMatch => 'Nothing matches';
+
+  @override
+  String get stillFetching => 'Still loading...';
+
+  @override
+  String get noData => 'Nothing here yet';
+
+  @override
+  String get plusToAdd => 'Tap + to add';
+
+  @override
+  String get reorderDone => 'Finish reordering';
+
+  @override
+  String get changeView => 'Change view';
+
+  @override
+  String get toGridView => 'Show as grid';
+
+  @override
+  String get toListView => 'Show as list';
+
+  @override
+  String get searchClose => 'Close search';
+
+  @override
+  String get selectionClear => 'Cancel selection';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get reorder => 'Reorder';
+
+  @override
+  String get addToPlShort => 'Playlist';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get order => 'Order';
+
+  @override
+  String get ascending => 'Ascending';
+
+  @override
+  String get descending => 'Descending';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String shareTooLarge(int count, int chars) {
+    return 'Too much to share ($count songs, $chars characters). Keep it to about 150 songs.';
+  }
+
+  @override
+  String regionsOf(int count, int total) {
+    return '$count/$total sections';
+  }
+
+  @override
+  String savePlaylist(String name, int count) {
+    return 'Save $name ($count songs)';
+  }
+
+  @override
+  String analyzingProgress(int done, int total) {
+    return 'Analyzing $done / $total';
+  }
+
+  @override
+  String analyzeAllHint(int count) {
+    return 'Analyze $count new or outdated songs';
+  }
+
+  @override
+  String trackIncluded(String title) {
+    return '\"$title\" will be played';
+  }
+
+  @override
+  String trackSkipped(String title) {
+    return '\"$title\" will be skipped';
+  }
+
+  @override
+  String regionsSkipped(int total) {
+    return '0/$total sections (skipped)';
+  }
+
+  @override
+  String addedCount(int count) {
+    return 'Added $count';
+  }
+
+  @override
+  String get trackSkipHint => 'Stays in the playlist but is skipped';
+
+  @override
+  String get saveAllHint => 'Keep in the app / export to the device';
+
+  @override
+  String get sortByMatchHint => 'Puts songs with close tempo and key together';
+
+  @override
+  String get analyzingOther => 'Analyzing another playlist';
+
+  @override
+  String get needTwoAnalyzed => 'Needs at least 2 analyzed songs';
+
+  @override
+  String get noYoutube => 'No YouTube videos';
+
+  @override
+  String get busyThumbs => 'Unavailable while getting thumbnails';
+
+  @override
+  String get autoTagOff => 'Stopped adding by tags';
+
+  @override
+  String songsJoined(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count songs',
+      one: 'Added 1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistNotFound => 'Playlist not found';
+
+  @override
+  String get thumbDefault => 'Back to default (first song)';
+
+  @override
+  String get analyzeAll => 'Analyze tempo/key for all';
+
+  @override
+  String get unplayableWillSkip => 'Can\'t be played, will be skipped';
+
+  @override
+  String get trackSkip => 'Skip in playback';
+
+  @override
+  String get analyzingTempoKey => 'Analyzing tempo/key…';
+
+  @override
+  String get playWholeHint => 'Play the full song without sections';
+
+  @override
+  String get takeOutOfPlaylist => 'Remove from playlist';
+
+  @override
+  String get analyzingTempoKey2 => 'Analyzing tempo/key';
+
+  @override
+  String get renamePlaylist => 'Rename playlist';
+
+  @override
+  String get allAnalyzedMsg => 'Everything is already analyzed';
+
+  @override
+  String get tagsSet => 'Tags set';
+
+  @override
+  String get deletePlaylist => 'Delete playlist';
+
+  @override
+  String get sortByMatch => 'Sort by how well songs mix';
+
+  @override
+  String get pickThumbLong => 'Pick thumbnail';
+
+  @override
+  String get stoppingAfterThis => 'Stopping after this song';
+
+  @override
+  String get allAnalyzed => 'All analyzed';
+
+  @override
+  String get linkTags => 'Link tags';
+
+  @override
+  String get songsEmpty => 'No songs';
+
+  @override
+  String get trackInclude => 'Include in playback';
+
+  @override
+  String get saveAll => 'Save all';
+
+  @override
+  String get hasAb => 'A-B set';
+
+  @override
+  String get moveToTop => 'Move to top';
+
+  @override
+  String get pickRegions => 'Choose sections';
+
+  @override
+  String get addSong => 'Add songs';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String regionsInclWhole(int count) {
+    return '$count sections (incl. full song)';
+  }
+
+  @override
+  String get autoAddByTagHint =>
+      'Adds tagged songs, including ones you tag later';
+
+  @override
+  String get pickFromListHint => 'Search or filter by tag, then pick songs';
+
+  @override
+  String get noSongsToAdd => 'No songs to add';
+
+  @override
+  String get noSongMatch => 'No songs match';
+
+  @override
+  String get autoAddByTag => 'Add automatically by tag';
+
+  @override
+  String get regionsCollapse => 'Hide sections';
+
+  @override
+  String get pickFromList => 'Choose from the list';
+
+  @override
+  String get regionsExpand => 'Show sections';
+
+  @override
+  String get selectSongs => 'Select songs';
+
+  @override
+  String get alreadyIn => 'Added';
+
+  @override
+  String get nothingSelected => 'None selected';
+
+  @override
+  String get deselectAll => 'Deselect all';
+
+  @override
+  String tagsClearAllConfirm(int count) {
+    return 'Remove all tags from the $count selected songs?';
+  }
+
+  @override
+  String tagsApplyTo(int count) {
+    return 'Tags (apply to $count)';
+  }
+
+  @override
+  String get tagsClearAll => 'Remove all tags';
+
+  @override
+  String get newTagCreate => 'Create a new tag';
+
+  @override
+  String get newTag => 'New tag';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get newTagAdd => 'Create a new tag and add';
+
+  @override
+  String get createAndAdd => 'Create and add';
+
+  @override
+  String get selectTags => 'Select tags';
+
+  @override
+  String get localFile => 'Local file';
+
+  @override
+  String get backupAnalysis => 'Analysis results (BPM, key, etc.)';
+
+  @override
+  String get backupContents => 'What\'s in the backup';
+
+  @override
+  String get backupRegions => 'A-B sections, first verse';
+
+  @override
+  String get backupMedia => 'Video, audio, subtitles';
+
+  @override
+  String get backupMemo => 'Notes, playback speed';
+
+  @override
+  String get backupThumbs => 'Thumbnail images';
+
+  @override
+  String get appSettings => 'App settings';
+
+  @override
+  String get backupExcluded => 'Not included';
+
+  @override
+  String get backupSongs => 'Songs';
+
+  @override
+  String get backupIncluded => 'Included';
+
+  @override
+  String get exportVerb => 'Export';
+
+  @override
+  String get waveform => 'Waveforms';
+
+  @override
+  String get hqLogEmpty => 'Nothing yet. Play a YouTube song first';
+
+  @override
+  String get logCopied => 'Log copied';
+
+  @override
+  String get hqLog => 'High-quality audio log';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String statsSongsValue(int count, int yt, int local) {
+    return '$count (YouTube: $yt / local: $local)';
+  }
+
+  @override
+  String statsMostValue(String title, int count) {
+    return '$title ($count)';
+  }
+
+  @override
+  String countUnit(int count) {
+    return '$count';
+  }
+
+  @override
+  String timesUnit(int count) {
+    return '$count';
+  }
+
+  @override
+  String get statsTime => 'Estimated practice time';
+
+  @override
+  String get statsMost => 'Most played';
+
+  @override
+  String get statsPlays => 'Total plays';
+
+  @override
+  String get statsOldest => 'First added';
+
+  @override
+  String get statsSongs => 'Songs';
+
+  @override
+  String get stats => 'Statistics';
+
+  @override
+  String imported(String name, int count) {
+    return 'Imported \"$name\" ($count songs)';
+  }
+
+  @override
+  String abCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count A-B sections',
+      one: '1 A-B section',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareReceived => 'Playlist received';
+
+  @override
+  String get import => 'Import';
+
+  @override
+  String get urlCopied2 => 'URL copied';
+
+  @override
+  String get qrCode => 'QR code';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get similarEmpty => 'No other analyzed songs';
+
+  @override
+  String get tempoKeyHint =>
+      'Detection can mistake double/half tempo or major/minor.';
+
+  @override
+  String get numberPositive => 'Enter a number of 1 or more';
+
+  @override
+  String get numberRequired => 'Enter a number';
+
+  @override
+  String get tempoKey => 'Tempo / Key';
+
+  @override
+  String get tempoSections => 'Tempo changes';
+
+  @override
+  String get emptyIsUnset => 'Empty = not set';
+
+  @override
+  String get keySections => 'Key changes';
+
+  @override
+  String get reanalyze => 'Re-analyze';
+
+  @override
+  String get key => 'Key';
+
+  @override
+  String get thumbSelect => 'Select thumbnail';
+
+  @override
+  String get thumbsGetting => 'Getting thumbnails';
+
+  @override
+  String get selectAllShort => 'All';
 }

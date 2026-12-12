@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/theme/app_theme.dart';
 import '../core/ui/app_dialogs.dart';
@@ -239,7 +240,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
     }
     if (item.isFetching) {
       AppToast.instance.show(
-        AppSnackBar.info('データ取得中です...'),
+        AppSnackBar.info(context.l10n.stillFetching),
       );
       return;
     }
@@ -259,17 +260,17 @@ class _ListScreenState extends ConsumerState<ListScreen>
       context,
       anchor: anchor,
       title: item.title,
-      subtitle: item.hasError ? '情報を取得できませんでした' : null,
+      subtitle: item.hasError ? context.l10n.infoFailed : null,
       actions: [
         if (item.hasError)
           SheetAction(
             icon: Icons.refresh,
-            label: '再試行',
+            label: context.l10n.retry,
             onTap: () => ref.read(loopItemsProvider.notifier).retryFetch(item),
           ),
         SheetAction(
           icon: Icons.delete_outline,
-          label: '削除',
+          label: context.l10n.delete,
           destructive: true,
           onTap: () => _deleteItem(item),
         ),
@@ -279,7 +280,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
 
   Future<void> _deleteItem(LoopItem item) async {
     final confirmed = await AppDialogs.confirmDelete(context,
-        message: '「${item.title}」を削除しますか？');
+        message: context.l10n.deleteTitleConfirm(item.title));
     if (confirmed) {
       ref.read(loopItemsProvider.notifier).delete(item.id);
     }
@@ -334,7 +335,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
   Future<void> _deleteSelectedItems() async {
     final count = _selectedIds.length;
     final confirmed = await AppDialogs.confirmDelete(context,
-        message: '選択した $count 件を削除しますか？');
+        message: context.l10n.deleteSelectedConfirm(count));
     if (!confirmed) return;
     final ids = Set<String>.from(_selectedIds);
     _clearSelection();
@@ -403,7 +404,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
               reordering: reordering,
               child: GlassSegmentedTabs(
                 controller: _tabController,
-                labels: const ['タグ', '曲', 'プレイリスト'],
+                labels: [context.l10n.tags, context.l10n.songs, context.l10n.playlists],
               ),
             ),
     );
@@ -587,20 +588,20 @@ class _ListScreenState extends ConsumerState<ListScreen>
       _tabTags => GreenButton(
           icon: Icons.new_label,
           size: 56,
-          tooltip: 'タグを作成',
+          tooltip: context.l10n.createTag,
           onPressed: () => TagManagerTab.createTag(context, ref),
         ),
       _tabItems => GreenButton(
           icon: Icons.add,
           size: 56,
-          tooltip: '追加',
+          tooltip: context.l10n.add,
           onPressed: () =>
               YouTubeImportFlow(context: context, ref: ref).showAddDialog(),
         ),
       _ => GreenButton(
           icon: Icons.playlist_add,
           size: 56,
-          tooltip: 'プレイリストを作成',
+          tooltip: context.l10n.createPlaylist,
           onPressed: () => PlaylistTab.createPlaylist(context, ref),
         ),
     };
@@ -613,11 +614,11 @@ class _ListScreenState extends ConsumerState<ListScreen>
               ? EmptyHint(
                   icon: Icons.music_note_outlined,
                   title: filterTagIds.isNotEmpty
-                      ? '該当するデータがありません'
-                      : 'データがありません',
+                      ? context.l10n.noMatch
+                      : context.l10n.noData,
                   subtitle: filterTagIds.isNotEmpty
-                      ? 'フィルターを変更してください'
-                      : '＋ ボタンで追加',
+                      ? context.l10n.changeFilter
+                      : context.l10n.plusToAdd,
                 )
               : ItemCollectionView(
                   items: items,
@@ -681,7 +682,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
   /// 上が項目、下が昇順・降順
   Widget _sortMenu(Widget child) => Builder(
         builder: (button) => Tooltip(
-          message: '並び替え',
+          message: context.l10n.sort,
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: () => AppSheets.actions(
@@ -694,14 +695,14 @@ class _ListScreenState extends ConsumerState<ListScreen>
                     selected: _sortField == field,
                     onTap: () => setState(() => _sortField = field),
                   ),
-                const SheetAction.heading('順序'),
+                SheetAction.heading(context.l10n.order),
                 SheetAction(
-                  label: '昇順',
+                  label: context.l10n.ascending,
                   selected: !_sortDescending,
                   onTap: () => setState(() => _sortDescending = false),
                 ),
                 SheetAction(
-                  label: '降順',
+                  label: context.l10n.descending,
                   selected: _sortDescending,
                   onTap: () => setState(() => _sortDescending = true),
                 ),
@@ -732,7 +733,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
     final Widget viewButton = switch (_tab) {
       _tabTags => PopupMenuButton<TagViewMode>(
           icon: Icon(_tagViewMode.icon),
-          tooltip: '表示の切り替え',
+          tooltip: context.l10n.changeView,
           position: PopupMenuPosition.under,
           initialValue: _tagViewMode,
           onSelected: _setTagViewMode,
@@ -747,7 +748,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
         ),
       _tabItems => PopupMenuButton<ItemViewMode>(
           icon: Icon(_itemViewMode.icon),
-          tooltip: '表示の切り替え',
+          tooltip: context.l10n.changeView,
           position: PopupMenuPosition.under,
           initialValue: _itemViewMode,
           onSelected: _setItemViewMode,
@@ -763,7 +764,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
       _ => IconButton(
           icon: Icon(_playlistGrid ? Icons.grid_view : Icons.view_list),
           onPressed: _togglePlaylistGrid,
-          tooltip: _playlistGrid ? 'リスト表示へ' : 'グリッド表示へ',
+          tooltip: _playlistGrid ? context.l10n.toListView : context.l10n.toGridView,
         ),
     };
     final portraitItems = _tab == _tabItems &&
@@ -782,7 +783,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
           icon: Icon(_searchOpen ? Icons.search_off : Icons.search),
           color: filtering ? AppTheme.accentGreen : null,
           onPressed: _toggleSearch,
-          tooltip: _searchOpen ? '検索を閉じる' : '検索',
+          tooltip: _searchOpen ? context.l10n.searchClose : context.l10n.search,
         ),
         _sortMenu(const Padding(
           padding: EdgeInsets.all(AppSpacing.sm),
@@ -795,7 +796,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
           icon: const Icon(Icons.swap_vert),
           color: _reorderingTab == _tab ? AppTheme.accentGreen : null,
           onPressed: _toggleReordering,
-          tooltip: _reorderingTab == _tab ? '並べ替えを終える' : '並べ替え',
+          tooltip: _reorderingTab == _tab ? context.l10n.reorderDone : context.l10n.reorder,
         ),
       viewButton,
       hideWhileReordering(IconButton(
@@ -803,7 +804,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const SettingsScreen()),
         ),
-        tooltip: '設定',
+        tooltip: context.l10n.settingsTitle,
       )),
     ];
   }
@@ -822,31 +823,31 @@ class _ListScreenState extends ConsumerState<ListScreen>
 
     final actions = switch (_tab) {
       _tabTags => [
-          _selectionAction(Icons.search, '検索', _searchBySelectedTags),
-          _selectionAction(Icons.palette_outlined, '色', () async {
+          _selectionAction(Icons.search, context.l10n.search, _searchBySelectedTags),
+          _selectionAction(Icons.palette_outlined, context.l10n.color, () async {
             await TagManagerTab.recolorTags(context, ref, selectedTags());
           }),
-          _selectionAction(Icons.select_all, '全選択', () => _selectAll(selectableIds)),
-          _selectionAction(Icons.delete_outline, '削除', () async {
+          _selectionAction(Icons.select_all, context.l10n.selectAllShort, () => _selectAll(selectableIds)),
+          _selectionAction(Icons.delete_outline, context.l10n.delete, () async {
             if (await TagManagerTab.deleteTags(context, ref, selectedTags())) {
               _clearSelection();
             }
           }, color: Colors.red),
         ],
       _tabItems => [
-          _selectionAction(Icons.playlist_add, 'PL追加', _showAddToPlaylistSheet),
-          _selectionAction(Icons.new_label, 'タグ', _showBulkTagSheet),
-          _selectionAction(Icons.select_all, '全選択', () => _selectAll(selectableIds)),
-          _selectionAction(Icons.delete_outline, '削除', _deleteSelectedItems,
+          _selectionAction(Icons.playlist_add, context.l10n.addToPlShort, _showAddToPlaylistSheet),
+          _selectionAction(Icons.new_label, context.l10n.tags, _showBulkTagSheet),
+          _selectionAction(Icons.select_all, context.l10n.selectAllShort, () => _selectAll(selectableIds)),
+          _selectionAction(Icons.delete_outline, context.l10n.delete, _deleteSelectedItems,
               color: Colors.red),
         ],
       _ => [
-          _selectionAction(Icons.copy_outlined, '複製', () async {
+          _selectionAction(Icons.copy_outlined, context.l10n.duplicate, () async {
             await PlaylistTab.duplicatePlaylists(context, ref, selectedPlaylists());
             _clearSelection();
           }),
-          _selectionAction(Icons.select_all, '全選択', () => _selectAll(selectableIds)),
-          _selectionAction(Icons.delete_outline, '削除', () async {
+          _selectionAction(Icons.select_all, context.l10n.selectAllShort, () => _selectAll(selectableIds)),
+          _selectionAction(Icons.delete_outline, context.l10n.delete, () async {
             if (await PlaylistTab.deletePlaylists(
                 context, ref, selectedPlaylists())) {
               _clearSelection();
@@ -862,11 +863,11 @@ class _ListScreenState extends ConsumerState<ListScreen>
         children: [
           IconButton(
             icon: const Icon(Icons.close, size: AppIconSizes.md),
-            tooltip: '選択をやめる',
+            tooltip: context.l10n.selectionClear,
             visualDensity: VisualDensity.compact,
             onPressed: _clearSelection,
           ),
-          Text('${_selectedIds.length} 件選択',
+          Text(context.l10n.selectedCount(_selectedIds.length),
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium

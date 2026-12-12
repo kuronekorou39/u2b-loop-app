@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_errors.dart';
@@ -136,8 +137,8 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
       setState(() {
         if (data.videos.isEmpty) {
           _error = widget.isMix
-              ? 'ミックスリストを取得できませんでした（YouTube 側の制限の可能性）'
-              : 'プレイリストに動画がありません';
+              ? context.l10n.importMixFailed
+              : context.l10n.importEmpty;
         } else {
           _data = data;
           _range = _newVideos.isNotEmpty ? _Range.newOnly : null;
@@ -146,7 +147,7 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
       });
     } catch (e) {
       if (mounted) {
-        setState(() => _error = '取得に失敗しました: ${AppErrors.describe(e)}');
+        setState(() => _error = context.l10n.importFailed(AppErrors.describe(e)));
       }
     }
   }
@@ -160,7 +161,7 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
       .toList();
 
   String get _title =>
-      (_data?.title.isNotEmpty ?? false) ? _data!.title : 'プレイリスト';
+      (_data?.title.isNotEmpty ?? false) ? _data!.title : L10n.current.playlist;
 
   /// プレイリスト名のタグ（タグ名の上限より長い名前は切る）
   String get _tagName => AppLimits.clip(_title, AppLimits.tagNameMaxLength);
@@ -214,13 +215,13 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
 
     final String? submitLabel = switch (_target) {
       null => null,
-      _Target.video => '追加',
+      _Target.video => context.l10n.add,
       _Target.playlist => !ready || _range == null
           ? null
           : switch (_range!) {
-              _Range.select => '曲を選ぶ',
-              _Range.newOnly => '追加（${_newVideos.length} 曲）',
-              _Range.all => '追加（${_videos.length} 曲）',
+              _Range.select => context.l10n.pickSongs,
+              _Range.newOnly => context.l10n.addSongs(_newVideos.length),
+              _Range.all => context.l10n.addSongs(_videos.length),
             },
     };
 
@@ -238,15 +239,15 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
           const SizedBox(width: AppSpacing.md),
-          Text(_loadedCount > 0 ? '読み込み中… $_loadedCount 曲' : '読み込み中…',
+          Text(_loadedCount > 0 ? context.l10n.loadingCount(_loadedCount) : context.l10n.loading,
               style: text.bodySmall?.copyWith(color: muted)),
         ],
       );
     } else {
       countLine = Text(
         _duplicates.isEmpty
-            ? '${_videos.length} 曲'
-            : '${_videos.length} 曲 · ${_duplicates.length} 曲は登録済み',
+            ? context.l10n.songCount(_videos.length)
+            : context.l10n.songCountDup(_videos.length, _duplicates.length),
         style: text.bodySmall?.copyWith(color: muted),
       );
     }
@@ -256,7 +257,7 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
         _videos.where((v) => v.id == videoId).firstOrNull?.title ?? '';
 
     return AlertDialog(
-      title: Text(videoId == null ? 'プレイリストを追加' : '追加するもの'),
+      title: Text(videoId == null ? context.l10n.importPlaylist : context.l10n.importWhat),
       scrollable: true,
       contentPadding: const EdgeInsets.fromLTRB(
           AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, 0),
@@ -275,7 +276,7 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
                   : () => setState(() => _target = _Target.playlist),
               thumbVideoId: _videos.firstOrNull?.id,
               icon: Icons.playlist_play,
-              caption: videoId == null ? null : 'プレイリスト全体',
+              caption: videoId == null ? null : context.l10n.importWhole,
               title: ready ? _title : null,
               below: countLine,
             ),
@@ -287,36 +288,36 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
                 onTap: () => setState(() => _target = _Target.video),
                 thumbVideoId: videoId,
                 icon: Icons.play_circle_outline,
-                caption: 'この動画だけ',
+                caption: context.l10n.importVideoOnly,
                 title: videoTitle.isEmpty ? null : videoTitle,
               ),
             ],
             if (onPlaylist && ready) ...[
               const SizedBox(height: AppSpacing.xl),
-              const _Label('追加する曲'),
+              _Label(context.l10n.importSongs),
               Wrap(
                 spacing: AppSpacing.md,
                 children: [
                   if (_duplicates.isNotEmpty && _newVideos.isNotEmpty)
                     _Choice(
-                      label: '新規のみ ${_newVideos.length}',
+                      label: context.l10n.importNewOnly(_newVideos.length),
                       selected: _range == _Range.newOnly,
                       onTap: () => setState(() => _range = _Range.newOnly),
                     ),
                   _Choice(
-                    label: 'すべて ${_videos.length}',
+                    label: context.l10n.importAll(_videos.length),
                     selected: _range == _Range.all,
                     onTap: () => setState(() => _range = _Range.all),
                   ),
                   _Choice(
-                    label: '選ぶ…',
+                    label: context.l10n.pickEllipsis,
                     selected: _range == _Range.select,
                     onTap: () => setState(() => _range = _Range.select),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              const _Label('タグ'),
+              _Label(context.l10n.tag),
               Wrap(
                 spacing: AppSpacing.md,
                 children: [
@@ -334,12 +335,12 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
                       icon: _tagMode == _TagMode.picked ? Icons.label : null,
                       label: _tagMode == _TagMode.picked
                           ? _pickedTag!.name
-                          : 'ほかのタグ…',
+                          : context.l10n.otherTag,
                       selected: _tagMode == _TagMode.picked,
                       onTap: _pickTag,
                     ),
                   _Choice(
-                    label: '付けない',
+                    label: context.l10n.noTag,
                     selected: _tagMode == _TagMode.none,
                     onTap: () => setState(() => _tagMode = _TagMode.none),
                   ),
@@ -352,12 +353,12 @@ class _PlaylistImportDialogState extends State<_PlaylistImportDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('キャンセル'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           key: const ValueKey('importSubmit'),
           onPressed: submitLabel == null ? null : _submit,
-          child: Text(submitLabel ?? '追加'),
+          child: Text(submitLabel ?? context.l10n.add),
         ),
       ],
     );
@@ -559,7 +560,7 @@ Future<Tag?> _showTagPicker(BuildContext context, List<Tag> tags) {
     builder: (ctx) {
       final textTheme = Theme.of(ctx).textTheme;
       return AlertDialog(
-        title: const Text('タグを選ぶ'),
+        title: Text(context.l10n.pickTag),
         contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         content: SizedBox(
           width: double.maxFinite,
@@ -584,7 +585,7 @@ Future<Tag?> _showTagPicker(BuildContext context, List<Tag> tags) {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('戻る'),
+            child: Text(context.l10n.back),
           ),
         ],
       );

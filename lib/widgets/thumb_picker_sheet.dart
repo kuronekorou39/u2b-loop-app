@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/l10n.dart';
 import '../core/theme/app_theme.dart';
 import '../core/ui/app_sheets.dart';
 import '../models/loop_item.dart';
@@ -31,7 +32,7 @@ class ThumbPickerSheet {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                     AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.md),
-                child: Text('サムネイル選択', style: textTheme.titleMedium),
+                child: Text(context.l10n.thumbSelect, style: textTheme.titleMedium),
               ),
               const Divider(height: 1),
               if (custom)

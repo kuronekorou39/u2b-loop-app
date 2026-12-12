@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/audio/key_sections.dart';
 import '../core/audio/musical_key.dart';
 import '../core/audio/tempo_sections.dart';
@@ -78,9 +79,9 @@ class _TempoKeySheetState extends ConsumerState<TempoKeySheet> {
   /// 区切りの欄は空欄にできない（1 つの BPM なら空欄 = 未設定）
   String? _bpmError(int i) {
     final text = _bpmControllers[i].text.trim();
-    if (text.isEmpty) return _tempoSplit ? '数字を入れてください' : null;
+    if (text.isEmpty) return _tempoSplit ? context.l10n.numberRequired : null;
     final bpm = _bpmAt(i);
-    if (bpm == null || bpm <= 0) return '1 以上の数字を入れてください';
+    if (bpm == null || bpm <= 0) return context.l10n.numberPositive;
     return null;
   }
 
@@ -148,17 +149,17 @@ class _TempoKeySheetState extends ConsumerState<TempoKeySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('テンポ / キー', style: textTheme.titleMedium),
+            Text(context.l10n.tempoKey, style: textTheme.titleMedium),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              '自動検出は倍/半分のテンポや、長調/短調を取り違えることがあります。',
+              context.l10n.tempoKeyHint,
               style: textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.lg),
             if (!_tempoSplit)
               Row(
                 children: [
-                  Expanded(child: _bpmField(0, label: 'BPM', hint: '空欄で未設定')),
+                  Expanded(child: _bpmField(0, label: 'BPM', hint: context.l10n.emptyIsUnset)),
                   const SizedBox(width: AppSpacing.md),
                   ...scaleButtons,
                 ],
@@ -166,7 +167,7 @@ class _TempoKeySheetState extends ConsumerState<TempoKeySheet> {
             else ...[
               Row(
                 children: [
-                  Expanded(child: Text('テンポの区切り', style: textTheme.labelLarge)),
+                  Expanded(child: Text(context.l10n.tempoSections, style: textTheme.labelLarge)),
                   ...scaleButtons,
                 ],
               ),
@@ -180,13 +181,13 @@ class _TempoKeySheetState extends ConsumerState<TempoKeySheet> {
             ],
             const SizedBox(height: AppSpacing.lg),
             if (!_keySplit)
-              _keyField(0, label: 'キー', allowUnset: true)
+              _keyField(0, label: context.l10n.key, allowUnset: true)
             else ...[
-              Text('キーの区切り', style: textTheme.labelLarge),
+              Text(context.l10n.keySections, style: textTheme.labelLarge),
               const SizedBox(height: AppSpacing.sm),
               for (var i = 0; i < _keySections.length; i++)
                 _sectionRow(_keySections[i].startMs,
-                    child: _keyField(i, label: 'キー')),
+                    child: _keyField(i, label: context.l10n.key)),
             ],
             const SizedBox(height: AppSpacing.xl),
             Row(
@@ -197,16 +198,16 @@ class _TempoKeySheetState extends ConsumerState<TempoKeySheet> {
                     widget.onReanalyze();
                   },
                   icon: const Icon(Icons.refresh, size: AppIconSizes.sm),
-                  label: const Text('再解析'),
+                  label: Text(context.l10n.reanalyze),
                 ),
                 const Spacer(),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('キャンセル'),
+                  child: Text(context.l10n.cancel),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 FilledButton(
-                    onPressed: _valid ? _save : null, child: const Text('保存')),
+                    onPressed: _valid ? _save : null, child: Text(context.l10n.save)),
               ],
             ),
           ],
@@ -231,7 +232,7 @@ class _TempoKeySheetState extends ConsumerState<TempoKeySheet> {
                     style: textTheme.bodyMedium
                         ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
                 if (main)
-                  Text('メイン',
+                  Text(context.l10n.subtitleMain,
                       style: textTheme.labelSmall
                           ?.copyWith(color: AppTheme.accentGreen)),
               ],
@@ -266,7 +267,7 @@ class _TempoKeySheetState extends ConsumerState<TempoKeySheet> {
         ),
         items: [
           if (allowUnset)
-            const DropdownMenuItem<String?>(value: null, child: Text('未設定')),
+            DropdownMenuItem<String?>(value: null, child: Text(context.l10n.notSet)),
           for (final k in MusicalKey.allKeys)
             DropdownMenuItem<String?>(value: k, child: Text(MusicalKey.display(k)!)),
         ],

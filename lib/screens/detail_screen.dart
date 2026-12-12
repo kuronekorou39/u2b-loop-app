@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/l10n.dart';
 import '../core/audio/musical_key.dart';
 import '../core/audio/tempo_sections.dart';
 import '../core/constants.dart';
@@ -95,10 +96,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   }
 
   Future<bool> _confirmDiscard() => AppDialogs.confirm(context,
-      title: '変更を破棄しますか？',
-      message: '保存していない変更があります。',
-      confirmLabel: '破棄',
-      cancelLabel: '戻る',
+      title: context.l10n.discardTitle,
+      message: context.l10n.discardMessage,
+      confirmLabel: context.l10n.discard,
+      cancelLabel: context.l10n.back,
       destructive: true);
 
   /// 再生できない理由と「もう一度試す」（理由を消して開き直す。開けなければまた残る）
@@ -116,7 +117,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('再生できない動画（プレイリストでは飛ばします）',
+                Text(context.l10n.unplayableSkipped,
                     style: textTheme.titleSmall?.copyWith(color: Colors.orange)),
                 const SizedBox(height: AppSpacing.xs),
                 Text(item.unplayableReason!, style: textTheme.bodySmall),
@@ -129,7 +130,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               await ref.read(loopItemsProvider.notifier).setUnplayable(item.id, null);
               if (mounted) _openPlayer(item);
             },
-            child: const Text('もう一度試す'),
+            child: Text(context.l10n.tryAgain),
           ),
         ],
       ),
@@ -151,20 +152,20 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     if (!mounted) return;
     setState(() => _fetchingThumb = false);
     if (!ok) {
-      AppToast.instance.show(AppSnackBar.error('サムネイルを取得できませんでした'));
+      AppToast.instance.show(AppSnackBar.error(context.l10n.thumbGetFailed));
     }
   }
 
   /// 音声を取得してテンポ/キーを解析する（再生せずに単独で）
   Future<void> _analyze(LoopItem item) async {
     if (ref.read(thumbnailQueueProvider)?.running ?? false) {
-      AppToast.instance.show(AppSnackBar.info('サムネイルの取得が終わってから解析してください'));
+      AppToast.instance.show(AppSnackBar.info(context.l10n.analyzeAfterThumb));
       return;
     }
     // まとめて解析がちょうどこの曲を解析中なら、終わるのを待ってもらう（二重に落とさない）
     if (ref.read(bulkAnalysisProvider)?.currentId == item.id) {
       AppToast.instance.show(
-          AppSnackBar.info('まとめて解析でこの曲を解析中です'));
+          AppSnackBar.info(context.l10n.analyzingInBulk));
       return;
     }
     setState(() => _analyzing = true);
@@ -178,32 +179,35 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final messenger = AppToast.instance;
     if (result == null && AudioAnalysisService.isTooLong(item)) {
       messenger.show(AppSnackBar.info(
-          '${AudioAnalysisService.maxAnalyzableMinutes} 分以上の曲は解析しません。タップして手入力できます'));
+          context.l10n.analyzeTooLong(AudioAnalysisService.maxAnalyzableMinutes)));
     } else if (result == null) {
-      messenger.show(AppSnackBar.error('テンポ/キーを解析できませんでした'));
+      messenger.show(AppSnackBar.error(context.l10n.analyzeFailed));
     } else if (result.span.isMusic && !result.span.steadyBeat) {
       messenger.show(AppSnackBar.success(
-          '解析完了: テンポ不定（一定の拍がない曲）${result.key == null ? '' : ' · ${MusicalKey.display(result.key)}'}'));
+          L10n.current.analysisDoneUnsteady(result.key == null
+              ? ''
+              : ' · ${MusicalKey.display(result.key)}')));
     } else if (!result.span.isMusic) {
       messenger.show(AppSnackBar.info(
-          '曲ではないと判定しました（拍が見つかりません）。タップして手入力できます'));
+          context.l10n.analyzeNotMusic));
     } else if (result.bpm == null && result.key == null) {
       messenger.show(
-          AppSnackBar.info('テンポ/キーを検出できませんでした。タップして手入力できます'));
+          AppSnackBar.info(context.l10n.analyzeNotDetected));
     } else {
       messenger.show(
           AppSnackBar.success(
-              '解析完了: ${_tempoKeyText(result.bpm, result.key, result.sections)}'));
+              L10n.current.analysisDoneWith(
+                  _tempoKeyText(result.bpm, result.key, result.sections))));
     }
   }
 
   String _tempoKeyText(double? bpm, String? key, List<TempoSection> sections,
       {bool noSteadyBeat = false}) {
     final parts = <String>[
-      if (bpm != null) LoopItem.formatBpm(bpm, sections) else if (noSteadyBeat) 'テンポ不定',
+      if (bpm != null) LoopItem.formatBpm(bpm, sections) else if (noSteadyBeat) context.l10n.tempoUnsteady,
       if (key != null) MusicalKey.display(key)!,
     ];
-    return parts.isEmpty ? '検出できず' : parts.join(' · ');
+    return parts.isEmpty ? context.l10n.notDetected : parts.join(' · ');
   }
 
   /// 「テンポ / キー」と「つなぎやすい曲」を 1 行に並べる。説明は出さず値だけ
@@ -217,11 +221,11 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final restoring =
         ref.watch(thumbnailQueueProvider.select((s) => s?.running ?? false));
     final value = _analyzing
-        ? '解析中…'
+        ? context.l10n.analyzing
         : unanalyzed
-            ? '未解析'
+            ? context.l10n.notAnalyzed
             : item.notMusic == true && !analyzed
-                ? '曲ではない'
+                ? context.l10n.notMusic
                 : _tempoKeyText(item.bpm, item.musicalKey, item.tempoSections,
                     noSteadyBeat: item.noSteadyBeat == true);
     return IntrinsicHeight(
@@ -245,7 +249,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
           Expanded(
             child: _MusicTile(
               icon: Icons.join_inner,
-              text: 'つなぎやすい曲',
+              text: context.l10n.similarSongs,
               onTap: analyzed ? () => _showSimilarTracks(item) : null,
             ),
           ),
@@ -271,7 +275,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         await ref.read(loopItemsProvider.notifier).duplicate(item);
     if (mounted) {
       AppToast.instance.show(
-        AppSnackBar.success('複製しました'),
+        AppSnackBar.success(context.l10n.duplicated),
       );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => DetailScreen(itemId: copy.id)),
@@ -284,25 +288,25 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     // 件数が多くても流れる共通シート。すでに入っているものは印を付けて選べない
     AppSheets.actions(
       context,
-      title: 'プレイリストに追加',
-      note: playlists.isEmpty ? 'プレイリストがありません' : null,
+      title: context.l10n.addToPlaylist,
+      note: playlists.isEmpty ? context.l10n.playlistsEmpty : null,
       actions: [
         SheetAction(
           icon: Icons.playlist_add,
-          label: '新しいプレイリストを作って追加',
+          label: context.l10n.addToNewPlaylist,
           onTap: () => _addToNewPlaylist(item),
         ),
         for (final pl in playlists)
           SheetAction(
             icon: Icons.playlist_play,
             label: pl.name,
-            subtitle: '${pl.itemIds.length} 曲',
+            subtitle: context.l10n.songCount(pl.itemIds.length),
             selected: pl.itemIds.contains(item.id),
             enabled: !pl.itemIds.contains(item.id),
             onTap: () {
               ref.read(playlistsProvider.notifier).addItems(pl.id, [item.id]);
               AppToast.instance.show(
-                AppSnackBar.success('「${pl.name}」に追加しました'),
+                AppSnackBar.success(context.l10n.addedTo(pl.name)),
               );
             },
           ),
@@ -312,22 +316,22 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
 
   Future<void> _addToNewPlaylist(LoopItem item) async {
     final name = await AppDialogs.prompt(context,
-        title: '新しいプレイリスト',
-        hintText: 'プレイリスト名',
-        confirmLabel: '作成',
+        title: context.l10n.newPlaylist,
+        hintText: context.l10n.playlistName,
+        confirmLabel: context.l10n.create,
         maxLength: AppLimits.playlistNameMaxLength);
     if (name == null || !mounted) return;
     final pl = Playlist(id: IdGenerator.next(), name: name, itemIds: [item.id]);
     await ref.read(playlistsProvider.notifier).add(pl);
     if (!mounted) return;
     AppToast.instance.show(
-      AppSnackBar.success('「$name」を作って追加しました'),
+      AppSnackBar.success(context.l10n.createdAndAdded(name)),
     );
   }
 
   Future<void> _deleteItem(LoopItem item) async {
     final confirmed = await AppDialogs.confirmDelete(context,
-        message: '「${item.title}」を削除しますか？');
+        message: context.l10n.deleteTitleConfirm(item.title));
     if (confirmed && mounted) {
       ref.read(loopItemsProvider.notifier).delete(item.id);
       Navigator.of(context).pop();
@@ -347,14 +351,13 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   Future<void> _clearOffline(LoopItem item) async {
     // 保存のピルと同じ場所にあるので、押し間違いで消えないよう確認する
     final ok = await AppDialogs.confirmDelete(context,
-        title: 'オフラインデータを削除',
-        message: '「${item.title}」のオフライン保存した動画と字幕を削除しますか？'
-            '\n（曲の設定は残ります）');
+        title: context.l10n.offlineDelete,
+        message: context.l10n.offlineDeleteConfirm(item.title));
     if (!ok || !mounted) return;
     await ref.read(loopItemsProvider.notifier).clearCache(item.id);
     if (mounted) {
       AppToast.instance.show(
-        AppSnackBar.success('オフラインデータを削除しました'),
+        AppSnackBar.success(context.l10n.offlineDeleted),
       );
     }
   }
@@ -374,7 +377,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   void _copyUrl(String url) {
     Clipboard.setData(ClipboardData(text: url));
     AppToast.instance.show(
-      AppSnackBar.success('URLをコピーしました'),
+      AppSnackBar.success(context.l10n.urlCopied),
     );
   }
 
@@ -396,9 +399,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final item = items.where((e) => e.id == widget.itemId).firstOrNull;
 
     if (item == null) {
-      return const GlassScaffold(
-        title: Text('詳細'),
-        body: Center(child: Text('データが見つかりません')),
+      return GlassScaffold(
+        title: Text(context.l10n.details),
+        body: Center(child: Text(context.l10n.dataNotFound)),
       );
     }
 
@@ -420,41 +423,41 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         TextButton.icon(
           onPressed: () => _save(item),
           icon: const Icon(Icons.save, size: AppIconSizes.sm),
-          label: const Text('保存'),
+          label: Text(context.l10n.save),
         ),
       Builder(
         builder: (button) => IconButton(
           icon: const Icon(Icons.more_vert),
-          tooltip: 'その他',
+          tooltip: context.l10n.more,
           onPressed: () => AppSheets.actions(
             context,
             anchor: button,
             actions: [
               SheetAction(
                 icon: Icons.copy_outlined,
-                label: '複製',
+                label: context.l10n.duplicate,
                 onTap: () => _duplicateItem(item),
               ),
               SheetAction(
                 icon: Icons.playlist_add,
-                label: 'プレイリストに追加',
+                label: context.l10n.addToPlaylist,
                 onTap: () => _showAddToPlaylist(item),
               ),
               if (SaveFlow.canSave(item))
                 SheetAction(
                   icon: Icons.download_outlined,
-                  label: '保存・書き出し',
+                  label: context.l10n.saveExport,
                   onTap: () => _saveItem(item),
                 ),
               if (item.isCached)
                 SheetAction(
                   icon: Icons.delete_sweep_outlined,
-                  label: 'アプリ内の保存を削除',
+                  label: context.l10n.removeInAppSave,
                   onTap: () => _clearOffline(item),
                 ),
               SheetAction(
                 icon: Icons.delete_outline,
-                label: '削除',
+                label: context.l10n.delete,
                 destructive: true,
                 onTap: () => _deleteItem(item),
               ),
@@ -480,7 +483,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       child: GlassScaffold(
         // ガラス風: 背景（サムネの色味）を AppBar の裏まで通す
         tone: tone,
-        title: Text('詳細', style: textTheme.titleMedium),
+        title: Text(context.l10n.details, style: textTheme.titleMedium),
         showAppBar: !split,
         actions: actions,
         // 本文の上端は bodyBuilder の context から（AppBar の高さが入る）
@@ -507,7 +510,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                           right: AppSpacing.md,
                           bottom: AppSpacing.md,
                           child: GlassPill(
-                            tooltip: 'サムネイルを取得',
+                            tooltip: context.l10n.thumbGet,
                             padding: const EdgeInsets.all(_pillPadding),
                             onTap: _fetchingThumb
                                 ? null
@@ -533,7 +536,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   Expanded(
                     child: GreenButton(
                       icon: Icons.play_arrow_rounded,
-                      label: '再生',
+                      label: context.l10n.play,
                       size: _buttonSize,
                       onPressed: () => _openPlayer(item),
                     ),
@@ -543,8 +546,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   GlassPill(
                     active: item.isCached,
                     tooltip: item.isCached
-                        ? 'アプリ内に保存済み。タップで削除'
-                        : '保存・書き出し',
+                        ? context.l10n.savedTapToDelete
+                        : context.l10n.saveExport,
                     padding: const EdgeInsets.all(_pillPadding),
                     onTap: () =>
                         item.isCached ? _clearOffline(item) : _saveItem(item),
@@ -558,7 +561,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   if (ytUrl != null) ...[
                     const SizedBox(width: AppSpacing.md),
                     GlassPill(
-                      tooltip: 'URL をコピー（長押しで開く）',
+                      tooltip: context.l10n.urlCopyTip,
                       padding: const EdgeInsets.all(_pillPadding),
                       onTap: () => _copyUrl(ytUrl),
                       onLongPress: () => _openUrl(ytUrl),
@@ -626,7 +629,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('タグ', style: textTheme.titleSmall),
+                        Text(context.l10n.tags, style: textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.md),
                         _buildTagSection(item, itemTags),
                       ],
@@ -676,7 +679,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                             child: Transform.translate(
                               // 戻るボタンの左端をサムネの左端に揃える
                               offset: const Offset(-AppSpacing.md, 0),
-                              child: const DetailSplitTopBar(title: '詳細'),
+                              child: DetailSplitTopBar(title: context.l10n.details),
                             ),
                           ),
                           thumbnail,
@@ -747,16 +750,16 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   String _subtitleText(LoopItem item) {
     final parts = <String>[
       ...item.musicInfoParts,
-      '${item.playCount} 回再生',
+      context.l10n.playCountPlays(item.playCount),
       if (item.speed != 1.0) rateLabel(item.speed),
-      if (item.isYouTube) 'YouTube' else 'ローカル',
+      if (item.isYouTube) 'YouTube' else context.l10n.qualityLocal,
     ];
     return parts.join('  ·  ');
   }
 
   Future<void> _editTitle() async {
     final name = await AppDialogs.prompt(context,
-        title: 'タイトル',
+        title: context.l10n.sortTitle,
         initialValue: _titleController.text,
         maxLength: AppLimits.titleMaxLength);
     if (name == null) return;
@@ -767,9 +770,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   Future<void> _editMemo() async {
     final result = await AppDialogs.prompt(
       context,
-      title: 'メモ',
+      title: context.l10n.memo,
       initialValue: _memoController.text,
-      hintText: '練習メモなど',
+      hintText: context.l10n.memoHint,
       maxLength: AppLimits.memoMaxLength,
       maxLines: 4,
       minLines: 2,
@@ -789,12 +792,12 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       actions: [
         SheetAction(
           icon: Icons.edit,
-          label: '名前を変更',
+          label: context.l10n.rename,
           onTap: () => _renameRegion(item, index),
         ),
         SheetAction(
           icon: Icons.timer,
-          label: 'AB 時間を編集',
+          label: context.l10n.editAbTime,
           subtitle: 'A ${TimeUtils.formatShortMs(region.pointAMs)}'
               '  B ${TimeUtils.formatShortMs(region.pointBMs)}',
           onTap: () => _editRegionTimes(item, index),
@@ -802,13 +805,13 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         if (SaveFlow.canSave(item))
           SheetAction(
             icon: Icons.file_download_outlined,
-            label: '保存・書き出し',
-            subtitle: 'この区間を音声 / 動画で端末に書き出す',
+            label: context.l10n.saveExport,
+            subtitle: context.l10n.exportRegionHint,
             onTap: () => _exportRegion(item, index),
           ),
         SheetAction(
           icon: Icons.delete_outline,
-          label: '削除',
+          label: context.l10n.delete,
           destructive: true,
           onTap: () => _deleteRegion(item, index),
         ),
@@ -824,14 +827,14 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final region = regions[index];
     if (!region.hasA || !region.hasB) {
       AppToast.instance.show(
-        AppSnackBar.info('A・B両方の地点を設定してください'),
+        AppSnackBar.info(context.l10n.needBothAb),
       );
       return;
     }
 
     final choice = await SaveFlow.showSheet(
       context,
-      title: '${region.name} を保存',
+      title: context.l10n.saveOf(region.name),
       rangeText: '${TimeUtils.formatShortMs(region.pointAMs)}'
           ' - ${TimeUtils.formatShortMs(region.pointBMs)}',
       offline: SaveFlow.canSaveOffline(item),
@@ -851,9 +854,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   void _renameRegion(LoopItem item, int index) async {
     final regions = item.effectiveRegions;
     final name = await AppDialogs.prompt(context,
-        title: '区間名',
+        title: context.l10n.regionName,
         initialValue: regions[index].name,
-        hintText: '区間名を入力',
+        hintText: context.l10n.regionNameHint,
         maxLength: AppLimits.regionNameMaxLength);
     if (name == null) return;
 
@@ -868,7 +871,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final region = regions[index];
     // 検証付きのダイアログ（読めない値や A ≧ B は保存できない）
     final result = await showRegionTimeDialog(context,
-        title: '${region.name} の AB 時間',
+        title: context.l10n.abTimeOf(region.name),
         aMs: region.pointAMs,
         bMs: region.pointBMs);
     if (result == null || !mounted) return;
@@ -886,7 +889,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final regions = item.effectiveRegions;
     if (index < 0 || index >= regions.length) return;
     final ok = await AppDialogs.confirmDelete(context,
-        message: '区間「${regions[index].name}」を削除しますか？');
+        message: context.l10n.regionDeleteConfirm(regions[index].name));
     if (!ok || !mounted) return;
     // 最後の 1 つも消せる（区間なし = 全体を再生。再生画面と同じ）
     regions.removeAt(index);
@@ -903,8 +906,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     AppToast.instance
       ..hide()
       ..show(AppSnackBar.action(
-        'タグ「${tag.name}」を外しました',
-        label: '元に戻す',
+        context.l10n.tagRemoved(tag.name),
+        label: context.l10n.revert,
         onPressed: () => ref
             .read(loopItemsProvider.notifier)
             .addTagToItems([item.id], tag.id),
@@ -927,7 +930,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
           onTap: () => _showTagPicker(item),
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md + 1, vertical: 3),
-          child: Text(itemTags.isEmpty ? '+ タグを追加' : '+ 追加',
+          child: Text(itemTags.isEmpty ? context.l10n.plusTag : context.l10n.plusAdd,
               style: textTheme.labelSmall),
         ),
       ],
@@ -951,7 +954,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                memo.isEmpty ? 'メモ' : memo,
+                memo.isEmpty ? context.l10n.memo : memo,
                 style: (memo.isEmpty ? textTheme.labelSmall : textTheme.bodySmall)!
                     .copyWith(color: color),
               ),
@@ -977,9 +980,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: Row(
               children: [
-                Text('AB 区間', style: textTheme.titleSmall),
+                Text(context.l10n.abRegionsTitle, style: textTheme.titleSmall),
                 const SizedBox(width: AppSpacing.md),
-                Text('${regions.length} 件', style: textTheme.labelSmall),
+                Text(context.l10n.itemsCount(regions.length), style: textTheme.labelSmall),
               ],
             ),
           ),

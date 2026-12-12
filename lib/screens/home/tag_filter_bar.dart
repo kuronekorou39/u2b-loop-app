@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../core/utils/item_filter.dart';
@@ -98,17 +99,17 @@ class _TagFilterSheetState extends ConsumerState<_TagFilterSheet> {
                 AppSpacing.xl, 0, AppSpacing.md, AppSpacing.sm),
             child: Row(
               children: [
-                Text('タグフィルター', style: textTheme.titleMedium),
+                Text(context.l10n.tagFilter, style: textTheme.titleMedium),
                 const SizedBox(width: AppSpacing.lg),
                 Expanded(
                   child: Wrap(
                     spacing: AppSpacing.md,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      _legend(Icons.check_circle, AppTheme.accentGreen, '含む'),
-                      _legend(Icons.remove_circle, AppTheme.accentRed, '除外'),
+                      _legend(Icons.check_circle, AppTheme.accentGreen, context.l10n.filterInclude),
+                      _legend(Icons.remove_circle, AppTheme.accentRed, context.l10n.filterExclude),
                       _legend(Icons.radio_button_unchecked,
-                          AppTheme.muted(context), 'なし'),
+                          AppTheme.muted(context), context.l10n.none),
                     ],
                   ),
                 ),
@@ -122,7 +123,7 @@ class _TagFilterSheetState extends ConsumerState<_TagFilterSheet> {
                       ref.read(tagFilterProvider.notifier).state = {};
                       Navigator.pop(context);
                     },
-                    child: Text('クリア', style: textTheme.bodyMedium),
+                    child: Text(context.l10n.clear, style: textTheme.bodyMedium),
                   ),
                 ),
               ],
@@ -137,7 +138,7 @@ class _TagFilterSheetState extends ConsumerState<_TagFilterSheet> {
               children: [
                 _tile(
                   id: ItemFilter.untaggedId,
-                  title: '未分類',
+                  title: context.l10n.untagged,
                   leading: const Icon(Icons.label_off, size: AppIconSizes.md),
                 ),
                 for (final tag in widget.tags)
@@ -203,7 +204,7 @@ class SelectedTagBar extends ConsumerWidget {
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: GlassPill(
                     active: active,
-                    tooltip: 'タグフィルター',
+                    tooltip: context.l10n.tagFilter,
                     padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md, vertical: AppSpacing.xs),
                     onTap: open,
@@ -215,14 +216,14 @@ class SelectedTagBar extends ConsumerWidget {
                             color: active ? AppTheme.accentGreen : null),
                         if (!active) ...[
                           const SizedBox(width: AppSpacing.xs),
-                          Text('タグで絞り込み', style: textTheme.labelMedium),
+                          Text(context.l10n.filterByTag, style: textTheme.labelMedium),
                         ],
                       ],
                     ),
                   ),
                 ),
                 if (filter.containsKey(ItemFilter.untaggedId))
-                  chip(Tag(id: ItemFilter.untaggedId, name: '未分類'),
+                  chip(Tag(id: ItemFilter.untaggedId, name: context.l10n.untagged),
                       filter[ItemFilter.untaggedId]!),
                 for (final tag in tags)
                   if (filter.containsKey(tag.id)) chip(tag, filter[tag.id]!),
@@ -240,7 +241,7 @@ class SelectedTagBar extends ConsumerWidget {
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               ),
-              child: Text('クリア',
+              child: Text(context.l10n.clear,
                   style: textTheme.labelSmall!
                       .copyWith(color: AppTheme.accentGreen)),
             ),
@@ -267,7 +268,7 @@ class TagFilterButton extends ConsumerWidget {
     final active = count > 0;
     return GlassPill(
       active: active,
-      tooltip: 'タグフィルター',
+      tooltip: context.l10n.tagFilter,
       padding: const EdgeInsets.all(10),
       onTap: () => showTagFilterSheet(context, ref, tags, onClosed: onClosed),
       child: Row(

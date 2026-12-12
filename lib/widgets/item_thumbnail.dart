@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../core/l10n.dart';
 import '../core/theme/app_theme.dart';
 import '../models/loop_item.dart';
 
@@ -97,7 +98,7 @@ class ItemThumbnailPlaceholderLarge extends StatelessWidget {
           if (item.isLocal)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('ローカルファイル',
+              child: Text(context.l10n.localFile,
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall

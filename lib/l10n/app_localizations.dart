@@ -2293,6 +2293,1758 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'拍合わせ'**
   String get beatMatchShort;
+
+  /// No description provided for @analysisDoneUnsteady.
+  ///
+  /// In ja, this message translates to:
+  /// **'解析完了: テンポ不定（一定の拍がない曲）{key}'**
+  String analysisDoneUnsteady(String key);
+
+  /// No description provided for @analysisDoneWith.
+  ///
+  /// In ja, this message translates to:
+  /// **'解析完了: {result}'**
+  String analysisDoneWith(String result);
+
+  /// No description provided for @offlineDeleteConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」のオフライン保存した動画と字幕を削除しますか？\n（曲の設定は残ります）'**
+  String offlineDeleteConfirm(String title);
+
+  /// No description provided for @sortedByMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'相性順に並べ替えました'**
+  String get sortedByMatch;
+
+  /// No description provided for @sortedByMatchUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'相性順に並べ替えました（未解析の {count} 曲は末尾）'**
+  String sortedByMatchUnknown(int count);
+
+  /// No description provided for @quoted.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」'**
+  String quoted(String name);
+
+  /// No description provided for @song.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲'**
+  String get song;
+
+  /// No description provided for @playlist.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリスト'**
+  String get playlist;
+
+  /// No description provided for @playlists.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリスト'**
+  String get playlists;
+
+  /// No description provided for @songs.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲'**
+  String get songs;
+
+  /// No description provided for @tags.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ'**
+  String get tags;
+
+  /// No description provided for @removedFromPlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'{what}をプレイリストから外しました'**
+  String removedFromPlaylist(String what);
+
+  /// No description provided for @viewLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'表示: {name}'**
+  String viewLabel(String name);
+
+  /// No description provided for @songsSelected.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 曲を選択'**
+  String songsSelected(int count);
+
+  /// No description provided for @newPlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいプレイリスト'**
+  String get newPlaylist;
+
+  /// No description provided for @nameSeparator.
+  ///
+  /// In ja, this message translates to:
+  /// **'・'**
+  String get nameSeparator;
+
+  /// No description provided for @playlistsCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリスト {count} 件'**
+  String playlistsCount(int count);
+
+  /// No description provided for @playlistsDeleteConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}を削除しますか？（曲は残ります）'**
+  String playlistsDeleteConfirm(String name);
+
+  /// No description provided for @tagQuoted.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ「{name}」'**
+  String tagQuoted(String name);
+
+  /// No description provided for @tagsCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ {count} 件'**
+  String tagsCount(int count);
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}を削除しますか？'**
+  String deleteConfirm(String name);
+
+  /// No description provided for @tagsDeleteUsedConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}を削除しますか？\n{count} 曲からこのタグが外れます（曲は残ります）'**
+  String tagsDeleteUsedConfirm(String name, int count);
+
+  /// No description provided for @colorOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」の色'**
+  String colorOf(String name);
+
+  /// No description provided for @colorOfCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件の色'**
+  String colorOfCount(int count);
+
+  /// No description provided for @viewList.
+  ///
+  /// In ja, this message translates to:
+  /// **'リスト'**
+  String get viewList;
+
+  /// No description provided for @viewGridLarge.
+  ///
+  /// In ja, this message translates to:
+  /// **'グリッド大'**
+  String get viewGridLarge;
+
+  /// No description provided for @viewGridSmall.
+  ///
+  /// In ja, this message translates to:
+  /// **'グリッド小'**
+  String get viewGridSmall;
+
+  /// No description provided for @viewListLarge.
+  ///
+  /// In ja, this message translates to:
+  /// **'リスト大'**
+  String get viewListLarge;
+
+  /// No description provided for @viewListSmall.
+  ///
+  /// In ja, this message translates to:
+  /// **'リスト小'**
+  String get viewListSmall;
+
+  /// No description provided for @etaHours.
+  ///
+  /// In ja, this message translates to:
+  /// **'約{h}時間{m}分'**
+  String etaHours(int h, int m);
+
+  /// No description provided for @etaMinutes.
+  ///
+  /// In ja, this message translates to:
+  /// **'約{m}分'**
+  String etaMinutes(int m);
+
+  /// No description provided for @etaUnderMinute.
+  ///
+  /// In ja, this message translates to:
+  /// **'1分未満'**
+  String get etaUnderMinute;
+
+  /// No description provided for @remaining.
+  ///
+  /// In ja, this message translates to:
+  /// **'残り {time}'**
+  String remaining(String time);
+
+  /// No description provided for @baseLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'基準'**
+  String get baseLabel;
+
+  /// No description provided for @search.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索'**
+  String get search;
+
+  /// No description provided for @invalidShareUrl.
+  ///
+  /// In ja, this message translates to:
+  /// **'無効な共有URLです'**
+  String get invalidShareUrl;
+
+  /// No description provided for @analyzeTooLong.
+  ///
+  /// In ja, this message translates to:
+  /// **'{min} 分以上の曲は解析しません。タップして手入力できます'**
+  String analyzeTooLong(int min);
+
+  /// No description provided for @analyzeNotMusic.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲ではないと判定しました（拍が見つかりません）。タップして手入力できます'**
+  String get analyzeNotMusic;
+
+  /// No description provided for @analyzeNotDetected.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポ/キーを検出できませんでした。タップして手入力できます'**
+  String get analyzeNotDetected;
+
+  /// No description provided for @unplayableSkipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生できない動画（プレイリストでは飛ばします）'**
+  String get unplayableSkipped;
+
+  /// No description provided for @analyzeAfterThumb.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイルの取得が終わってから解析してください'**
+  String get analyzeAfterThumb;
+
+  /// No description provided for @deleteTitleConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」を削除しますか？'**
+  String deleteTitleConfirm(String title);
+
+  /// No description provided for @abTimeOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} の AB 時間'**
+  String abTimeOf(String name);
+
+  /// No description provided for @playCountPlays.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 回再生'**
+  String playCountPlays(int count);
+
+  /// No description provided for @tagRemoved.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ「{name}」を外しました'**
+  String tagRemoved(String name);
+
+  /// No description provided for @exportRegionHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'この区間を音声 / 動画で端末に書き出す'**
+  String get exportRegionHint;
+
+  /// No description provided for @addedTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」に追加しました'**
+  String addedTo(String name);
+
+  /// No description provided for @saveOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} を保存'**
+  String saveOf(String name);
+
+  /// No description provided for @analyzeFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポ/キーを解析できませんでした'**
+  String get analyzeFailed;
+
+  /// No description provided for @createdAndAdded.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を作って追加しました'**
+  String createdAndAdded(String name);
+
+  /// No description provided for @needBothAb.
+  ///
+  /// In ja, this message translates to:
+  /// **'A・B両方の地点を設定してください'**
+  String get needBothAb;
+
+  /// No description provided for @thumbGetFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイルを取得できませんでした'**
+  String get thumbGetFailed;
+
+  /// No description provided for @analyzingInBulk.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて解析でこの曲を解析中です'**
+  String get analyzingInBulk;
+
+  /// No description provided for @savedTapToDelete.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内に保存済み。タップで削除'**
+  String get savedTapToDelete;
+
+  /// No description provided for @urlCopyTip.
+  ///
+  /// In ja, this message translates to:
+  /// **'URL をコピー（長押しで開く）'**
+  String get urlCopyTip;
+
+  /// No description provided for @discardMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存していない変更があります。'**
+  String get discardMessage;
+
+  /// No description provided for @addToNewPlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいプレイリストを作って追加'**
+  String get addToNewPlaylist;
+
+  /// No description provided for @offlineDeleted.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフラインデータを削除しました'**
+  String get offlineDeleted;
+
+  /// No description provided for @playlistsEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストがありません'**
+  String get playlistsEmpty;
+
+  /// No description provided for @offlineDelete.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフラインデータを削除'**
+  String get offlineDelete;
+
+  /// No description provided for @urlCopied.
+  ///
+  /// In ja, this message translates to:
+  /// **'URLをコピーしました'**
+  String get urlCopied;
+
+  /// No description provided for @dataNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'データが見つかりません'**
+  String get dataNotFound;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更を破棄しますか？'**
+  String get discardTitle;
+
+  /// No description provided for @removeInAppSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内の保存を削除'**
+  String get removeInAppSave;
+
+  /// No description provided for @addToPlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストに追加'**
+  String get addToPlaylist;
+
+  /// No description provided for @thumbGet.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイルを取得'**
+  String get thumbGet;
+
+  /// No description provided for @editAbTime.
+  ///
+  /// In ja, this message translates to:
+  /// **'AB 時間を編集'**
+  String get editAbTime;
+
+  /// No description provided for @similarSongs.
+  ///
+  /// In ja, this message translates to:
+  /// **'つなぎやすい曲'**
+  String get similarSongs;
+
+  /// No description provided for @playlistName.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリスト名'**
+  String get playlistName;
+
+  /// No description provided for @saveExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存・書き出し'**
+  String get saveExport;
+
+  /// No description provided for @plusTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'+ タグを追加'**
+  String get plusTag;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度試す'**
+  String get tryAgain;
+
+  /// No description provided for @duplicated.
+  ///
+  /// In ja, this message translates to:
+  /// **'複製しました'**
+  String get duplicated;
+
+  /// No description provided for @memoHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'練習メモなど'**
+  String get memoHint;
+
+  /// No description provided for @notDetected.
+  ///
+  /// In ja, this message translates to:
+  /// **'検出できず'**
+  String get notDetected;
+
+  /// No description provided for @notMusic.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲ではない'**
+  String get notMusic;
+
+  /// No description provided for @analyzing.
+  ///
+  /// In ja, this message translates to:
+  /// **'解析中…'**
+  String get analyzing;
+
+  /// No description provided for @revert.
+  ///
+  /// In ja, this message translates to:
+  /// **'元に戻す'**
+  String get revert;
+
+  /// No description provided for @plusAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'+ 追加'**
+  String get plusAdd;
+
+  /// No description provided for @notAnalyzed.
+  ///
+  /// In ja, this message translates to:
+  /// **'未解析'**
+  String get notAnalyzed;
+
+  /// No description provided for @discard.
+  ///
+  /// In ja, this message translates to:
+  /// **'破棄'**
+  String get discard;
+
+  /// No description provided for @create.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成'**
+  String get create;
+
+  /// No description provided for @details.
+  ///
+  /// In ja, this message translates to:
+  /// **'詳細'**
+  String get details;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In ja, this message translates to:
+  /// **'複製'**
+  String get duplicate;
+
+  /// No description provided for @memo.
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get memo;
+
+  /// No description provided for @addedCountTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件を「{name}」に追加しました'**
+  String addedCountTo(int count, String name);
+
+  /// No description provided for @addToPlaylistCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストに追加（{count}件）'**
+  String addToPlaylistCount(int count);
+
+  /// No description provided for @unplayableWith.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生できない（{reason}）'**
+  String unplayableWith(String reason);
+
+  /// No description provided for @othersCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'他{count}件'**
+  String othersCount(int count);
+
+  /// No description provided for @playCountShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}回'**
+  String playCountShort(int count);
+
+  /// No description provided for @regionsCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {count}'**
+  String regionsCount(int count);
+
+  /// No description provided for @fetchFailedTap.
+  ///
+  /// In ja, this message translates to:
+  /// **'取得失敗（タップで操作）'**
+  String get fetchFailedTap;
+
+  /// No description provided for @fetchingData.
+  ///
+  /// In ja, this message translates to:
+  /// **'データ取得中...'**
+  String get fetchingData;
+
+  /// No description provided for @fetchingInfo.
+  ///
+  /// In ja, this message translates to:
+  /// **'情報を取得中...'**
+  String get fetchingInfo;
+
+  /// No description provided for @fetching.
+  ///
+  /// In ja, this message translates to:
+  /// **'取得中...'**
+  String get fetching;
+
+  /// No description provided for @fetchFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'取得失敗'**
+  String get fetchFailed;
+
+  /// No description provided for @tag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ'**
+  String get tag;
+
+  /// No description provided for @songCountDup.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 曲 · {dup} 曲は登録済み'**
+  String songCountDup(int count, int dup);
+
+  /// No description provided for @importMixFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'ミックスリストを取得できませんでした（YouTube 側の制限の可能性）'**
+  String get importMixFailed;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'取得に失敗しました: {error}'**
+  String importFailed(String error);
+
+  /// No description provided for @addSongs.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加（{count} 曲）'**
+  String addSongs(int count);
+
+  /// No description provided for @importNewOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'新規のみ {count}'**
+  String importNewOnly(int count);
+
+  /// No description provided for @loadingCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込み中… {count} 曲'**
+  String loadingCount(int count);
+
+  /// No description provided for @importAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて {count}'**
+  String importAll(int count);
+
+  /// No description provided for @importEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストに動画がありません'**
+  String get importEmpty;
+
+  /// No description provided for @importPlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストを追加'**
+  String get importPlaylist;
+
+  /// No description provided for @importWhole.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリスト全体'**
+  String get importWhole;
+
+  /// No description provided for @loading.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込み中…'**
+  String get loading;
+
+  /// No description provided for @importWhat.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加するもの'**
+  String get importWhat;
+
+  /// No description provided for @importVideoOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'この動画だけ'**
+  String get importVideoOnly;
+
+  /// No description provided for @otherTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかのタグ…'**
+  String get otherTag;
+
+  /// No description provided for @importSongs.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加する曲'**
+  String get importSongs;
+
+  /// No description provided for @pickTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグを選ぶ'**
+  String get pickTag;
+
+  /// No description provided for @pickSongs.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲を選ぶ'**
+  String get pickSongs;
+
+  /// No description provided for @noTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'付けない'**
+  String get noTag;
+
+  /// No description provided for @pickEllipsis.
+  ///
+  /// In ja, this message translates to:
+  /// **'選ぶ…'**
+  String get pickEllipsis;
+
+  /// No description provided for @duplicatedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件を複製しました'**
+  String duplicatedCount(int count);
+
+  /// No description provided for @plusToCreate.
+  ///
+  /// In ja, this message translates to:
+  /// **'＋ ボタンで新規作成'**
+  String get plusToCreate;
+
+  /// No description provided for @createPlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストを作成'**
+  String get createPlaylist;
+
+  /// No description provided for @tagsEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグがありません'**
+  String get tagsEmpty;
+
+  /// No description provided for @createFromTags.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグから作る'**
+  String get createFromTags;
+
+  /// No description provided for @createEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'空で作る'**
+  String get createEmpty;
+
+  /// No description provided for @selectedOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{total}件中 {count}件選択'**
+  String selectedOf(int total, int count);
+
+  /// No description provided for @addCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加 ({count})'**
+  String addCount(int count);
+
+  /// No description provided for @selectAllLong.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて選択'**
+  String get selectAllLong;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて解除'**
+  String get clearAll;
+
+  /// No description provided for @alreadyAdded.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録済み'**
+  String get alreadyAdded;
+
+  /// No description provided for @tagFilter.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグフィルター'**
+  String get tagFilter;
+
+  /// No description provided for @filterByTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグで絞り込み'**
+  String get filterByTag;
+
+  /// No description provided for @untagged.
+  ///
+  /// In ja, this message translates to:
+  /// **'未分類'**
+  String get untagged;
+
+  /// No description provided for @filterInclude.
+  ///
+  /// In ja, this message translates to:
+  /// **'含む'**
+  String get filterInclude;
+
+  /// No description provided for @filterExclude.
+  ///
+  /// In ja, this message translates to:
+  /// **'除外'**
+  String get filterExclude;
+
+  /// No description provided for @tagSelectHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'タップか長押しで選択。並べ替えは右上の ⇅ から'**
+  String get tagSelectHint;
+
+  /// No description provided for @tagOrderHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'上から並べた順に、曲のタグも並びます'**
+  String get tagOrderHint;
+
+  /// No description provided for @thumbAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動に戻す（よく再生する曲）'**
+  String get thumbAuto;
+
+  /// No description provided for @plusToCreate2.
+  ///
+  /// In ja, this message translates to:
+  /// **'＋ ボタンで作成'**
+  String get plusToCreate2;
+
+  /// No description provided for @pickThumb.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネを選ぶ'**
+  String get pickThumb;
+
+  /// No description provided for @exampleArtist.
+  ///
+  /// In ja, this message translates to:
+  /// **'アーティスト'**
+  String get exampleArtist;
+
+  /// No description provided for @createTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグを作成'**
+  String get createTag;
+
+  /// No description provided for @deleteTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグを削除'**
+  String get deleteTag;
+
+  /// No description provided for @renameTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ名変更'**
+  String get renameTag;
+
+  /// No description provided for @changeColor.
+  ///
+  /// In ja, this message translates to:
+  /// **'色を変更'**
+  String get changeColor;
+
+  /// No description provided for @exampleGenre.
+  ///
+  /// In ja, this message translates to:
+  /// **'ジャンル'**
+  String get exampleGenre;
+
+  /// No description provided for @exampleAlbum.
+  ///
+  /// In ja, this message translates to:
+  /// **'アルバム'**
+  String get exampleAlbum;
+
+  /// No description provided for @tagName.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ名'**
+  String get tagName;
+
+  /// No description provided for @addedFrom.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」から{count}曲を追加しました'**
+  String addedFrom(String title, int count);
+
+  /// No description provided for @addedThumbs.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件追加しました（サムネイル取得中...）'**
+  String addedThumbs(int count);
+
+  /// No description provided for @urlHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'YouTube URL / 共有URL'**
+  String get urlHint;
+
+  /// No description provided for @addedFetching.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加しました（情報を取得中...）'**
+  String get addedFetching;
+
+  /// No description provided for @invalidYoutubeUrl.
+  ///
+  /// In ja, this message translates to:
+  /// **'無効なYouTube URLです'**
+  String get invalidYoutubeUrl;
+
+  /// No description provided for @loadingFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを読み込み中...'**
+  String get loadingFile;
+
+  /// No description provided for @pickLocalFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ローカルファイルを選択'**
+  String get pickLocalFile;
+
+  /// No description provided for @files.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル'**
+  String get files;
+
+  /// No description provided for @or.
+  ///
+  /// In ja, this message translates to:
+  /// **'または'**
+  String get or;
+
+  /// No description provided for @photos.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真'**
+  String get photos;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件選択'**
+  String selectedCount(int count);
+
+  /// No description provided for @deleteSelectedConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'選択した {count} 件を削除しますか？'**
+  String deleteSelectedConfirm(int count);
+
+  /// No description provided for @changeFilter.
+  ///
+  /// In ja, this message translates to:
+  /// **'フィルターを変更してください'**
+  String get changeFilter;
+
+  /// No description provided for @infoFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'情報を取得できませんでした'**
+  String get infoFailed;
+
+  /// No description provided for @noMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'該当するデータがありません'**
+  String get noMatch;
+
+  /// No description provided for @stillFetching.
+  ///
+  /// In ja, this message translates to:
+  /// **'データ取得中です...'**
+  String get stillFetching;
+
+  /// No description provided for @noData.
+  ///
+  /// In ja, this message translates to:
+  /// **'データがありません'**
+  String get noData;
+
+  /// No description provided for @plusToAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'＋ ボタンで追加'**
+  String get plusToAdd;
+
+  /// No description provided for @reorderDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'並べ替えを終える'**
+  String get reorderDone;
+
+  /// No description provided for @changeView.
+  ///
+  /// In ja, this message translates to:
+  /// **'表示の切り替え'**
+  String get changeView;
+
+  /// No description provided for @toGridView.
+  ///
+  /// In ja, this message translates to:
+  /// **'グリッド表示へ'**
+  String get toGridView;
+
+  /// No description provided for @toListView.
+  ///
+  /// In ja, this message translates to:
+  /// **'リスト表示へ'**
+  String get toListView;
+
+  /// No description provided for @searchClose.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索を閉じる'**
+  String get searchClose;
+
+  /// No description provided for @selectionClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'選択をやめる'**
+  String get selectionClear;
+
+  /// No description provided for @sort.
+  ///
+  /// In ja, this message translates to:
+  /// **'並び替え'**
+  String get sort;
+
+  /// No description provided for @reorder.
+  ///
+  /// In ja, this message translates to:
+  /// **'並べ替え'**
+  String get reorder;
+
+  /// No description provided for @addToPlShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'PL追加'**
+  String get addToPlShort;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全選択'**
+  String get selectAll;
+
+  /// No description provided for @order.
+  ///
+  /// In ja, this message translates to:
+  /// **'順序'**
+  String get order;
+
+  /// No description provided for @ascending.
+  ///
+  /// In ja, this message translates to:
+  /// **'昇順'**
+  String get ascending;
+
+  /// No description provided for @descending.
+  ///
+  /// In ja, this message translates to:
+  /// **'降順'**
+  String get descending;
+
+  /// No description provided for @color.
+  ///
+  /// In ja, this message translates to:
+  /// **'色'**
+  String get color;
+
+  /// No description provided for @stop.
+  ///
+  /// In ja, this message translates to:
+  /// **'中止'**
+  String get stop;
+
+  /// No description provided for @shareTooLarge.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有データが大きすぎます（{count}曲/{chars}文字）。目安150曲以下に減らしてください。'**
+  String shareTooLarge(int count, int chars);
+
+  /// No description provided for @regionsOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}/{total} 区間'**
+  String regionsOf(int count, int total);
+
+  /// No description provided for @savePlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}（{count} 曲）を保存'**
+  String savePlaylist(String name, int count);
+
+  /// No description provided for @analyzingProgress.
+  ///
+  /// In ja, this message translates to:
+  /// **'解析中 {done} / {total}'**
+  String analyzingProgress(int done, int total);
+
+  /// No description provided for @analyzeAllHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'未解析・要更新 {count} 曲を順に解析'**
+  String analyzeAllHint(int count);
+
+  /// No description provided for @trackIncluded.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」を再生に含めます'**
+  String trackIncluded(String title);
+
+  /// No description provided for @trackSkipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」をスキップします'**
+  String trackSkipped(String title);
+
+  /// No description provided for @regionsSkipped.
+  ///
+  /// In ja, this message translates to:
+  /// **'0/{total} 区間（スキップ）'**
+  String regionsSkipped(int total);
+
+  /// No description provided for @addedCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件を追加しました'**
+  String addedCount(int count);
+
+  /// No description provided for @trackSkipHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストには残したまま飛ばします'**
+  String get trackSkipHint;
+
+  /// No description provided for @saveAllHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内に保存 / 端末に書き出し'**
+  String get saveAllHint;
+
+  /// No description provided for @sortByMatchHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポとキーが近い曲が続くように'**
+  String get sortByMatchHint;
+
+  /// No description provided for @analyzingOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかのプレイリストを解析中です'**
+  String get analyzingOther;
+
+  /// No description provided for @needTwoAnalyzed.
+  ///
+  /// In ja, this message translates to:
+  /// **'解析済みの曲が2曲以上必要です'**
+  String get needTwoAnalyzed;
+
+  /// No description provided for @noYoutube.
+  ///
+  /// In ja, this message translates to:
+  /// **'YouTube動画がありません'**
+  String get noYoutube;
+
+  /// No description provided for @busyThumbs.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイルの取得中は使えません'**
+  String get busyThumbs;
+
+  /// No description provided for @autoTagOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグでの自動追加をやめました'**
+  String get autoTagOff;
+
+  /// No description provided for @songsJoined.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 曲が入りました'**
+  String songsJoined(int count);
+
+  /// No description provided for @playlistNotFound.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストが見つかりません'**
+  String get playlistNotFound;
+
+  /// No description provided for @thumbDefault.
+  ///
+  /// In ja, this message translates to:
+  /// **'デフォルトに戻す（1曲目）'**
+  String get thumbDefault;
+
+  /// No description provided for @analyzeAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポ/キーをまとめて解析'**
+  String get analyzeAll;
+
+  /// No description provided for @unplayableWillSkip.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生できないので飛ばします'**
+  String get unplayableWillSkip;
+
+  /// No description provided for @trackSkip.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生から外す（スキップ）'**
+  String get trackSkip;
+
+  /// No description provided for @analyzingTempoKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポ/キーを解析中…'**
+  String get analyzingTempoKey;
+
+  /// No description provided for @playWholeHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'区間を使わず全体を再生'**
+  String get playWholeHint;
+
+  /// No description provided for @takeOutOfPlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストから外す'**
+  String get takeOutOfPlaylist;
+
+  /// No description provided for @analyzingTempoKey2.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポ/キーを解析中'**
+  String get analyzingTempoKey2;
+
+  /// No description provided for @renamePlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリスト名変更'**
+  String get renamePlaylist;
+
+  /// No description provided for @allAnalyzedMsg.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて解析済みです'**
+  String get allAnalyzedMsg;
+
+  /// No description provided for @tagsSet.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグを設定しました'**
+  String get tagsSet;
+
+  /// No description provided for @deletePlaylist.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストを削除'**
+  String get deletePlaylist;
+
+  /// No description provided for @sortByMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'相性順に並べ替え'**
+  String get sortByMatch;
+
+  /// No description provided for @pickThumbLong.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイルを選ぶ'**
+  String get pickThumbLong;
+
+  /// No description provided for @stoppingAfterThis.
+  ///
+  /// In ja, this message translates to:
+  /// **'この曲で止めます'**
+  String get stoppingAfterThis;
+
+  /// No description provided for @allAnalyzed.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて解析済み'**
+  String get allAnalyzed;
+
+  /// No description provided for @linkTags.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグを紐づける'**
+  String get linkTags;
+
+  /// No description provided for @songsEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲がありません'**
+  String get songsEmpty;
+
+  /// No description provided for @trackInclude.
+  ///
+  /// In ja, this message translates to:
+  /// **'再生に含める'**
+  String get trackInclude;
+
+  /// No description provided for @saveAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて保存'**
+  String get saveAll;
+
+  /// No description provided for @hasAb.
+  ///
+  /// In ja, this message translates to:
+  /// **'AB設定あり'**
+  String get hasAb;
+
+  /// No description provided for @moveToTop.
+  ///
+  /// In ja, this message translates to:
+  /// **'先頭に移動'**
+  String get moveToTop;
+
+  /// No description provided for @pickRegions.
+  ///
+  /// In ja, this message translates to:
+  /// **'区間を選択'**
+  String get pickRegions;
+
+  /// No description provided for @addSong.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲を追加'**
+  String get addSong;
+
+  /// No description provided for @change.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更'**
+  String get change;
+
+  /// No description provided for @share.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get share;
+
+  /// No description provided for @regionsInclWhole.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 区間（全体含む）'**
+  String regionsInclWhole(int count);
+
+  /// No description provided for @autoAddByTagHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグの付いた曲が入り、後からタグを付けた曲も入る'**
+  String get autoAddByTagHint;
+
+  /// No description provided for @pickFromListHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索・タグで絞り込んで曲ごとに選ぶ'**
+  String get pickFromListHint;
+
+  /// No description provided for @noSongsToAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加できる曲がありません'**
+  String get noSongsToAdd;
+
+  /// No description provided for @noSongMatch.
+  ///
+  /// In ja, this message translates to:
+  /// **'該当する曲がありません'**
+  String get noSongMatch;
+
+  /// No description provided for @autoAddByTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグで自動追加'**
+  String get autoAddByTag;
+
+  /// No description provided for @regionsCollapse.
+  ///
+  /// In ja, this message translates to:
+  /// **'区間を閉じる'**
+  String get regionsCollapse;
+
+  /// No description provided for @pickFromList.
+  ///
+  /// In ja, this message translates to:
+  /// **'一覧から選択'**
+  String get pickFromList;
+
+  /// No description provided for @regionsExpand.
+  ///
+  /// In ja, this message translates to:
+  /// **'区間を開く'**
+  String get regionsExpand;
+
+  /// No description provided for @selectSongs.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲を選択'**
+  String get selectSongs;
+
+  /// No description provided for @alreadyIn.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加済み'**
+  String get alreadyIn;
+
+  /// No description provided for @nothingSelected.
+  ///
+  /// In ja, this message translates to:
+  /// **'選択なし'**
+  String get nothingSelected;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'全解除'**
+  String get deselectAll;
+
+  /// No description provided for @tagsClearAllConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ {count} 件からタグをすべて外しますか？'**
+  String tagsClearAllConfirm(int count);
+
+  /// No description provided for @tagsApplyTo.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ（{count}件に適用）'**
+  String tagsApplyTo(int count);
+
+  /// No description provided for @tagsClearAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグをすべて解除'**
+  String get tagsClearAll;
+
+  /// No description provided for @newTagCreate.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいタグを作成'**
+  String get newTagCreate;
+
+  /// No description provided for @newTag.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいタグ'**
+  String get newTag;
+
+  /// No description provided for @remove.
+  ///
+  /// In ja, this message translates to:
+  /// **'解除'**
+  String get remove;
+
+  /// No description provided for @newTagAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいタグを作成して追加'**
+  String get newTagAdd;
+
+  /// No description provided for @createAndAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'作成して追加'**
+  String get createAndAdd;
+
+  /// No description provided for @selectTags.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグを選択'**
+  String get selectTags;
+
+  /// No description provided for @localFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ローカルファイル'**
+  String get localFile;
+
+  /// No description provided for @backupAnalysis.
+  ///
+  /// In ja, this message translates to:
+  /// **'BPM・キーなどの解析結果'**
+  String get backupAnalysis;
+
+  /// No description provided for @backupContents.
+  ///
+  /// In ja, this message translates to:
+  /// **'バックアップの中身'**
+  String get backupContents;
+
+  /// No description provided for @backupRegions.
+  ///
+  /// In ja, this message translates to:
+  /// **'AB 区間・1番'**
+  String get backupRegions;
+
+  /// No description provided for @backupMedia.
+  ///
+  /// In ja, this message translates to:
+  /// **'動画・音声・字幕'**
+  String get backupMedia;
+
+  /// No description provided for @backupMemo.
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ・再生速度'**
+  String get backupMemo;
+
+  /// No description provided for @backupThumbs.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイル画像'**
+  String get backupThumbs;
+
+  /// No description provided for @appSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリの設定'**
+  String get appSettings;
+
+  /// No description provided for @backupExcluded.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存しない'**
+  String get backupExcluded;
+
+  /// No description provided for @backupSongs.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲の一覧'**
+  String get backupSongs;
+
+  /// No description provided for @backupIncluded.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存する'**
+  String get backupIncluded;
+
+  /// No description provided for @exportVerb.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出す'**
+  String get exportVerb;
+
+  /// No description provided for @waveform.
+  ///
+  /// In ja, this message translates to:
+  /// **'波形'**
+  String get waveform;
+
+  /// No description provided for @hqLogEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ記録がありません。YouTube の曲を再生してから見てください'**
+  String get hqLogEmpty;
+
+  /// No description provided for @logCopied.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログをコピーしました'**
+  String get logCopied;
+
+  /// No description provided for @hqLog.
+  ///
+  /// In ja, this message translates to:
+  /// **'高音質のログ'**
+  String get hqLog;
+
+  /// No description provided for @copy.
+  ///
+  /// In ja, this message translates to:
+  /// **'コピー'**
+  String get copy;
+
+  /// No description provided for @statsSongsValue.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 曲（YouTube: {yt} / ローカル: {local}）'**
+  String statsSongsValue(int count, int yt, int local);
+
+  /// No description provided for @statsMostValue.
+  ///
+  /// In ja, this message translates to:
+  /// **'{title}（{count}回）'**
+  String statsMostValue(String title, int count);
+
+  /// No description provided for @countUnit.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 個'**
+  String countUnit(int count);
+
+  /// No description provided for @timesUnit.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 回'**
+  String timesUnit(int count);
+
+  /// No description provided for @statsTime.
+  ///
+  /// In ja, this message translates to:
+  /// **'推定練習時間'**
+  String get statsTime;
+
+  /// No description provided for @statsMost.
+  ///
+  /// In ja, this message translates to:
+  /// **'最多リピート'**
+  String get statsMost;
+
+  /// No description provided for @statsPlays.
+  ///
+  /// In ja, this message translates to:
+  /// **'総再生回数'**
+  String get statsPlays;
+
+  /// No description provided for @statsOldest.
+  ///
+  /// In ja, this message translates to:
+  /// **'最古の登録'**
+  String get statsOldest;
+
+  /// No description provided for @statsSongs.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録曲数'**
+  String get statsSongs;
+
+  /// No description provided for @stats.
+  ///
+  /// In ja, this message translates to:
+  /// **'統計'**
+  String get stats;
+
+  /// No description provided for @imported.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」をインポートしました（{count}曲）'**
+  String imported(String name, int count);
+
+  /// No description provided for @abCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 個のAB区間'**
+  String abCount(int count);
+
+  /// No description provided for @shareReceived.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイリストを受信'**
+  String get shareReceived;
+
+  /// No description provided for @import.
+  ///
+  /// In ja, this message translates to:
+  /// **'インポート'**
+  String get import;
+
+  /// No description provided for @urlCopied2.
+  ///
+  /// In ja, this message translates to:
+  /// **'URL をコピーしました'**
+  String get urlCopied2;
+
+  /// No description provided for @qrCode.
+  ///
+  /// In ja, this message translates to:
+  /// **'QR コード'**
+  String get qrCode;
+
+  /// No description provided for @send.
+  ///
+  /// In ja, this message translates to:
+  /// **'送る'**
+  String get send;
+
+  /// No description provided for @similarEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'解析済みの曲が他にありません'**
+  String get similarEmpty;
+
+  /// No description provided for @tempoKeyHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動検出は倍/半分のテンポや、長調/短調を取り違えることがあります。'**
+  String get tempoKeyHint;
+
+  /// No description provided for @numberPositive.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 以上の数字を入れてください'**
+  String get numberPositive;
+
+  /// No description provided for @numberRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'数字を入れてください'**
+  String get numberRequired;
+
+  /// No description provided for @tempoKey.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポ / キー'**
+  String get tempoKey;
+
+  /// No description provided for @tempoSections.
+  ///
+  /// In ja, this message translates to:
+  /// **'テンポの区切り'**
+  String get tempoSections;
+
+  /// No description provided for @emptyIsUnset.
+  ///
+  /// In ja, this message translates to:
+  /// **'空欄で未設定'**
+  String get emptyIsUnset;
+
+  /// No description provided for @keySections.
+  ///
+  /// In ja, this message translates to:
+  /// **'キーの区切り'**
+  String get keySections;
+
+  /// No description provided for @reanalyze.
+  ///
+  /// In ja, this message translates to:
+  /// **'再解析'**
+  String get reanalyze;
+
+  /// No description provided for @key.
+  ///
+  /// In ja, this message translates to:
+  /// **'キー'**
+  String get key;
+
+  /// No description provided for @thumbSelect.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイル選択'**
+  String get thumbSelect;
+
+  /// No description provided for @thumbsGetting.
+  ///
+  /// In ja, this message translates to:
+  /// **'サムネイルを取得中'**
+  String get thumbsGetting;
+
+  /// No description provided for @selectAllShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'全選択'**
+  String get selectAllShort;
 }
 
 class _AppLocalizationsDelegate

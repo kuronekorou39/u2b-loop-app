@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n.dart';
 import '../core/theme/app_theme.dart';
 import '../models/playlist.dart';
 import '../models/tag.dart';
@@ -38,16 +39,16 @@ class _ShareImportDialog extends StatelessWidget {
     return AlertDialog(
       // タグが多いと低い画面（横向き）に入らない
       scrollable: true,
-      title: const Text('プレイリストを受信'),
+      title: Text(context.l10n.shareReceived),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(data.name, style: textTheme.displaySmall),
           SizedBox(height: AppSpacing.lg),
-          Text('$youtubeCount 曲', style: textTheme.bodyMedium),
+          Text(context.l10n.songCount(youtubeCount), style: textTheme.bodyMedium),
           if (regionCount > 0)
-            Text('$regionCount 個のAB区間',
+            Text(context.l10n.abCount(regionCount),
                 style: textTheme.bodyMedium!
                     .copyWith(color: textTheme.bodySmall!.color)),
           if (tagNames.isNotEmpty)
@@ -70,14 +71,14 @@ class _ShareImportDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('キャンセル'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
             Navigator.pop(context);
             _import();
           },
-          child: const Text('インポート'),
+          child: Text(context.l10n.import),
         ),
       ],
     );
@@ -122,7 +123,7 @@ class _ShareImportDialog extends StatelessWidget {
     // このダイアログはもう閉じているので context は見ない（曲が多いと通知が出なくなる）
     AppToast.instance.show(
       AppSnackBar.success(
-          '「${data.name}」をインポートしました（${itemIds.length}曲）'),
+          L10n.current.imported(data.name, itemIds.length)),
     );
 
     // バックグラウンドで各アイテムのYouTube情報を順次取得し、サムネイルは取得係の列へ
