@@ -3,6 +3,7 @@ import UIKit
 import AVFoundation
 import AVKit
 import IOSurface
+import Accelerate
 
 /// 書き出しのエラー文の言葉。Flutter から setLanguage が届くまでは端末の言語
 enum AppLanguage {
@@ -119,6 +120,7 @@ enum AppLanguage {
         return
       case "setPiPVideoTexture":
         PiPFrameSource.activeTextureId = (args["textureId"] as? NSNumber)?.int64Value
+        PiPFrameSource.quarterTurns = (args["quarterTurns"] as? NSNumber)?.intValue ?? 0
         result(true)
         return
       case "setPiPVideoHidden":
@@ -1294,6 +1296,8 @@ extension AVAudioSession {
 enum PiPFrameSource {
   /// 鳴っているプレイヤーの映像のテクスチャ番号（Dart から届く）
   static var activeTextureId: Int64?
+  /// 映像を時計回りに何回 90 度回して流すか（縦に撮った動画は横向きのまま届く）
+  static var quarterTurns = 0
   /// 再生画面で「動画」をオフにしている（小窓には映像もサムネも流さず、黒いままにする）
   static var videoHidden = false
   /// 再生画面の動画の位置と大きさ（Dart から届く、論理座標）
@@ -1347,7 +1351,12 @@ enum PiPFrameSource {
 
   /// 小窓の表示層は IOSurface 付きのバッファでないと真っ黒になるので、無ければ写し替える
   static func sampleBuffer(for frame: CVPixelBuffer) -> CMSampleBuffer? {
-    let pixelBuffer = CVPixelBufferGetIOSurface(frame) != nil ? frame : surfaceCopy(of: frame)
+    let pixelBuffer: CVPixelBuffer?
+    if quarterTurns != 0 {
+      pixelBuffer = rotatedCopy(of: frame, quarterTurns: quarterTurns)
+    } else {
+      pixelBuffer = CVPixelBufferGetIOSurface(frame) != nil ? frame : surfaceCopy(of: frame)
+    }
     guard let pb = pixelBuffer else { return nil }
     var format: CMVideoFormatDescription?
     CMVideoFormatDescriptionCreateForImageBuffer(
@@ -1363,6 +1372,41 @@ enum PiPFrameSource {
       makeDataReadyCallback: nil, refcon: nil, formatDescription: format,
       sampleTiming: &timing, sampleBufferOut: &sample)
     return sample
+  }
+
+  /// 時計回りに [quarterTurns] 回 90 度回した写し（1 画素 4 バイトの形式だけ）
+  private static func rotatedCopy(
+    of source: CVPixelBuffer, quarterTurns: Int
+  ) -> CVPixelBuffer? {
+    let width = CVPixelBufferGetWidth(source)
+    let height = CVPixelBufferGetHeight(source)
+    let sideways = quarterTurns % 2 != 0
+    let attrs: [String: Any] = [kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()]
+    var copy: CVPixelBuffer?
+    CVPixelBufferCreate(
+      kCFAllocatorDefault, sideways ? height : width, sideways ? width : height,
+      CVPixelBufferGetPixelFormatType(source), attrs as CFDictionary, &copy)
+    guard let target = copy else { return nil }
+    CVPixelBufferLockBaseAddress(source, .readOnly)
+    CVPixelBufferLockBaseAddress(target, [])
+    defer {
+      CVPixelBufferUnlockBaseAddress(target, [])
+      CVPixelBufferUnlockBaseAddress(source, .readOnly)
+    }
+    var src = vImage_Buffer(
+      data: CVPixelBufferGetBaseAddress(source), height: vImagePixelCount(height),
+      width: vImagePixelCount(width), rowBytes: CVPixelBufferGetBytesPerRow(source))
+    var dst = vImage_Buffer(
+      data: CVPixelBufferGetBaseAddress(target),
+      height: vImagePixelCount(CVPixelBufferGetHeight(target)),
+      width: vImagePixelCount(CVPixelBufferGetWidth(target)),
+      rowBytes: CVPixelBufferGetBytesPerRow(target))
+    // vImage の向きは反時計回りに数える
+    let rotation = UInt8((4 - quarterTurns % 4) % 4)
+    let background: [UInt8] = [0, 0, 0, 255]
+    let error = vImageRotate90_ARGB8888(
+      &src, &dst, rotation, background, vImage_Flags(kvImageNoFlags))
+    return error == kvImageNoError ? target : nil
   }
 
   private static func surfaceCopy(of source: CVPixelBuffer) -> CVPixelBuffer? {

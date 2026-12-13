@@ -11,6 +11,7 @@ import '../core/audio/band_swap.dart';
 import '../core/audio/crossfade_curve.dart';
 import '../core/audio/dj_level.dart';
 import '../core/audio/transition_effect.dart';
+import '../core/video_rotation.dart';
 import '../models/video_source.dart';
 import '../services/audio_filters.dart';
 import '../services/playback/pip_bridge.dart';
@@ -72,10 +73,30 @@ void _watchMpvLog(Player player, String name) {
   });
 }
 
+/// スロットの映像を時計回りに何回 90 度回して出すか（0〜3）。iOS だけで使う（[_handleRotation]）
+final videoQuarterTurnsProvider =
+    StateProvider.family<int, ActiveSlot>((ref, slot) => 0);
+
+/// iOS: 動画に付いた回転の印を mpv には無視させ、画面に出すときにアプリが回す。
+/// iOS は CPU の描画経路を使う（[_videoControllerFor]）が、mpv のこの経路は回転に対応しておらず、
+/// 縦に撮った動画を開くと映像の縦横が食い違ってアプリごと落ちる（mp_image_crop の assert）
+void _handleRotation(Ref ref, Player player, ActiveSlot slot) {
+  if (!Platform.isIOS) return;
+  final platform = player.platform;
+  if (platform is! NativePlayer) return;
+  platform.setProperty('video-rotate', 'no');
+  platform.observeProperty('track-list', (json) async {
+    final turns = quarterTurnsFromTrackList(json);
+    if (turns == null) return;
+    ref.read(videoQuarterTurnsProvider(slot).notifier).state = turns;
+  });
+}
+
 final playerAProvider = Provider<Player>((ref) {
   final player = Player();
   _disableNativeSubtitles(player);
   _watchMpvLog(player, 'A');
+  _handleRotation(ref, player, ActiveSlot.a);
   ref.onDispose(player.dispose);
   return player;
 });
@@ -84,6 +105,7 @@ final playerBProvider = Provider<Player>((ref) {
   final player = Player();
   _disableNativeSubtitles(player);
   _watchMpvLog(player, 'B');
+  _handleRotation(ref, player, ActiveSlot.b);
   ref.onDispose(player.dispose);
   return player;
 });
@@ -93,6 +115,7 @@ final playerCProvider = Provider<Player>((ref) {
   final player = Player();
   _disableNativeSubtitles(player);
   _watchMpvLog(player, 'C');
+  _handleRotation(ref, player, ActiveSlot.c);
   ref.onDispose(player.dispose);
   return player;
 });
@@ -200,16 +223,16 @@ final videoControllerProvider = Provider<VideoController>((ref) {
     // C は読み込みに使う前に PlaylistEngine が作っている
     ActiveSlot.c => ref.read(controllerCProvider),
   };
-  _publishPiPTexture(controller);
+  _publishPiPTexture(controller, ref.watch(videoQuarterTurnsProvider(slot)));
   return controller;
 });
 
 /// iOS の PiP は小窓に映像を自分で流す。鳴っている側が替わるたびに、その映像の出どころを伝える
-void _publishPiPTexture(VideoController controller) {
+void _publishPiPTexture(VideoController controller, int quarterTurns) {
   if (!Platform.isIOS) return;
   final id = controller.id;
   if (id.value case final textureId?) {
-    PipBridge.setVideoTexture(textureId);
+    PipBridge.setVideoTexture(textureId, quarterTurns: quarterTurns);
     return;
   }
   // 出力がまだ作られていなければ、できたときに 1 回だけ伝える
@@ -217,7 +240,7 @@ void _publishPiPTexture(VideoController controller) {
     final textureId = id.value;
     if (textureId == null) return;
     id.removeListener(onReady);
-    PipBridge.setVideoTexture(textureId);
+    PipBridge.setVideoTexture(textureId, quarterTurns: quarterTurns);
   }
 
   id.addListener(onReady);

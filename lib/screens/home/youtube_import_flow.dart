@@ -186,6 +186,8 @@ class YouTubeImportFlow {
     // file_picker はAndroidで選択ファイルをキャッシュへコピーしてから返すため、
     // 大きい動画だとコピー完了まで待たされる。その間ローディングを表示する。
     var loadingShown = false;
+    // 写真から何本も選んだときの「3 / 10」。1 本目が済むまでは空（場所は先に取っておく）
+    final progress = ValueNotifier('');
     void showCopyLoading() {
       if (loadingShown || !_mounted) return;
       loadingShown = true;
@@ -207,7 +209,17 @@ class YouTubeImportFlow {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     SizedBox(width: AppSpacing.xl),
-                    Text(context.l10n.loadingFile),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(context.l10n.loadingFile),
+                        if (fromPhotos)
+                          ValueListenableBuilder(
+                            valueListenable: progress,
+                            builder: (_, text, _) => Text(text),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -235,6 +247,7 @@ class YouTubeImportFlow {
             hideCopyLoading();
           }
         },
+        onProgress: (done, total) => progress.value = '$done / $total',
       );
     } finally {
       hideCopyLoading();

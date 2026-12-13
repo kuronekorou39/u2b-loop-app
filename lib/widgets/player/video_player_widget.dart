@@ -3,11 +3,11 @@ import 'dart:io' show Platform;
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:media_kit_video/media_kit_video.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/player_provider.dart';
 import '../../services/playback/pip_bridge.dart';
+import 'upright_video.dart';
 
 class VideoPlayerWidget extends ConsumerStatefulWidget {
   final bool useAspectRatio;
@@ -82,8 +82,6 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _reportRect());
     }
     final source = ref.watch(videoSourceProvider);
-    final controller = ref.watch(videoControllerProvider);
-    final slot = ref.watch(activeSlotProvider);
     final flipH = ref.watch(flipHorizontalProvider);
     final flipV = ref.watch(flipVerticalProvider);
 
@@ -111,14 +109,7 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
         ),
       );
     } else {
-      videoWidget = Video(
-        key: ValueKey(slot),
-        controller: controller,
-        controls: NoVideoControls,
-        // 既定ではアプリが裏に回ると一時停止する。このアプリは裏でも鳴らすので切る
-        // （iOS で PiP に入るたびに一瞬止まっていた。止まってから 0.5 秒後の再開で戻っていた）
-        pauseUponEnteringBackgroundMode: false,
-      );
+      videoWidget = const UprightVideo();
     }
 
     if (flipH || flipV) {

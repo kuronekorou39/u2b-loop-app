@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:media_kit_video/media_kit_video.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../core/l10n.dart';
@@ -12,6 +11,7 @@ import '../providers/mini_player_provider.dart';
 import '../providers/player_provider.dart';
 import '../services/playback/pip_bridge.dart';
 import 'glass_panel.dart';
+import 'player/upright_video.dart';
 
 /// ミニプレイヤーから再生画面へ戻るときに開く中身
 typedef MiniPlayerReopen = ({
@@ -46,7 +46,6 @@ class MiniPlayerBar extends ConsumerWidget {
     final miniState = ref.watch(miniPlayerProvider);
     if (!miniState.active) return const SizedBox.shrink();
 
-    final controller = ref.watch(videoControllerProvider);
     final playing = ref.watch(playingProvider).valueOrNull ?? false;
     final position = ref.watch(positionProvider).valueOrNull ?? Duration.zero;
     final duration = ref.watch(durationProvider).valueOrNull ?? Duration.zero;
@@ -74,15 +73,7 @@ class MiniPlayerBar extends ConsumerWidget {
               // 映像
               ClipRRect(
                 borderRadius: AppRadius.borderMd,
-                child: SizedBox(
-                  width: 72,
-                  child: Video(
-                    controller: controller,
-                    controls: NoVideoControls,
-                    // 裏に回っても止めない（既定では一時停止する）
-                    pauseUponEnteringBackgroundMode: false,
-                  ),
-                ),
+                child: const SizedBox(width: 72, child: UprightVideo()),
               ),
               const SizedBox(width: AppSpacing.lg),
               // タイトル + 進捗

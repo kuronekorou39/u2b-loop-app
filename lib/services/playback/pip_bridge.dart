@@ -71,9 +71,12 @@ class PipBridge {
         if (enabled) 'thumbnailPath': item?.thumbnailPath,
       });
 
-  /// iOS: PiP の小窓に流す映像の出どころ（いま鳴っているプレイヤーの映像のテクスチャ番号）
-  static Future<void> setVideoTexture(int textureId) =>
-      _send('setPiPVideoTexture', {'textureId': textureId});
+  /// iOS: PiP の小窓に流す映像の出どころ（いま鳴っているプレイヤーの映像のテクスチャ番号）。
+  /// [quarterTurns] は時計回りに何回 90 度回して出すか
+  static Future<void> setVideoTexture(int textureId,
+          {required int quarterTurns}) =>
+      _send('setPiPVideoTexture',
+          {'textureId': textureId, 'quarterTurns': quarterTurns});
 
   /// iOS: 「動画」をオフにしている間は、PiP の小窓に映像もサムネも流さない（黒いまま）
   static Future<void> setVideoHidden(bool hidden) =>

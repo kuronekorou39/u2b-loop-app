@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// ローカルの動画・音楽を選んで、アプリで使い続けられる場所に置く。
@@ -12,6 +13,12 @@ import 'package:path_provider/path_provider.dart';
 class LocalMediaImport {
   LocalMediaImport._();
 
+  /// file_picker が取り込みの様子を流すチャネル。
+  /// iOS の写真は「始まり（true）・1 本ごとの {count, total}・終わり（false）」が届くが、
+  /// file_picker 8 の Dart 側は true / false しか読めず件数で例外になるので、自分で聞く
+  static const _progressChannel =
+      EventChannel('miguelruivo.flutter.plugins.filepickerevent');
+
   static const _dirName = 'local';
 
   /// 「ファイル」から選べる形式（mpv で再生でき、iOS の AVFoundation で波形も取れるもの）
@@ -20,11 +27,33 @@ class LocalMediaImport {
     'mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'opus',
   ];
 
-  /// 選ぶ画面を開く。[fromPhotos] は iOS の写真ライブラリ（動画だけ）
+  /// 選ぶ画面を開く。[fromPhotos] は iOS の写真ライブラリ（動画だけ）。
+  /// [onProgress] は写真からの取り込みで、済んだ本数と全体の本数
   static Future<FilePickerResult?> pick({
     required bool fromPhotos,
     void Function(FilePickerStatus)? onFileLoading,
-  }) {
+    void Function(int done, int total)? onProgress,
+  }) async {
+    if (!fromPhotos) return _pick(false, onFileLoading);
+    final subscription =
+        _progressChannel.receiveBroadcastStream().listen((event) {
+      switch (event) {
+        case bool loading:
+          onFileLoading
+              ?.call(loading ? FilePickerStatus.picking : FilePickerStatus.done);
+        case {'count': final int done, 'total': final int total}:
+          onProgress?.call(done, total);
+      }
+    });
+    try {
+      return await _pick(true, null);
+    } finally {
+      await subscription.cancel();
+    }
+  }
+
+  static Future<FilePickerResult?> _pick(
+      bool fromPhotos, void Function(FilePickerStatus)? onFileLoading) {
     return FilePicker.platform.pickFiles(
       type: fromPhotos ? FileType.video : FileType.custom,
       allowedExtensions: fromPhotos ? null : extensions,
