@@ -29,6 +29,9 @@ class LocalMediaImport {
       type: fromPhotos ? FileType.video : FileType.custom,
       allowedExtensions: fromPhotos ? null : extensions,
       allowMultiple: true,
+      // true（既定）だと iOS が HEVC の動画を 1 本ずつ H.264 に変換して渡すので、
+      // 何本も選ぶと何分も待たされる。HEVC のまま再生できるので元の形で受け取る
+      allowCompression: false,
       onFileLoading: onFileLoading,
     );
   }

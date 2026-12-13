@@ -1,7 +1,38 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:u2b_loop_app/services/local_media_import.dart';
 
+class _RecordingPicker extends FilePicker {
+  bool? allowCompression;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    this.allowCompression = allowCompression;
+    return null;
+  }
+}
+
 void main() {
+  test('写真の動画は変換させずに受け取る（HEVC の変換で何分も待たされるため）', () async {
+    final picker = _RecordingPicker();
+    FilePicker.platform = picker;
+    await LocalMediaImport.pick(fromPhotos: true);
+    expect(picker.allowCompression, isFalse);
+  });
+
   group('LocalMediaImport.uniqueName', () {
     final now = DateTime.fromMicrosecondsSinceEpoch(1234567);
 
