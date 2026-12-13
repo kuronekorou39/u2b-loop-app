@@ -1112,6 +1112,18 @@ abstract class AppLocalizations {
   /// **'シャッフル'**
   String get shuffle;
 
+  /// No description provided for @videoFitWidth.
+  ///
+  /// In ja, this message translates to:
+  /// **'横幅に合わせる（上下に動かせます）'**
+  String get videoFitWidth;
+
+  /// No description provided for @videoFitWhole.
+  ///
+  /// In ja, this message translates to:
+  /// **'全体を表示'**
+  String get videoFitWhole;
+
   /// No description provided for @flipH.
   ///
   /// In ja, this message translates to:

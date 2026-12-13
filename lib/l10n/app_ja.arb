@@ -377,6 +377,8 @@
   "loopOn": "ループ ON",
   "listOpen": "一覧を開く",
   "shuffle": "シャッフル",
+  "videoFitWidth": "横幅に合わせる（上下に動かせます）",
+  "videoFitWhole": "全体を表示",
   "flipH": "左右反転",
   "flipV": "上下反転",
   "export": "書き出し",

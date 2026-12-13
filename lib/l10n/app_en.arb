@@ -169,6 +169,8 @@
   "loopOn": "Loop on",
   "listOpen": "Open list",
   "shuffle": "Shuffle",
+  "videoFitWidth": "Fit width (drag to move)",
+  "videoFitWhole": "Show whole video",
   "flipH": "Flip horizontally",
   "flipV": "Flip vertically",
   "export": "Export",

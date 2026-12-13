@@ -382,6 +382,14 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
     _refresh();
   }
 
+  /// 縦長の動画の見せ方（[LoopItem.videoFillY]）。一覧には出ないので読み直さない
+  Future<void> saveVideoFill(String id, double? fillY) async {
+    final item = _box.get(id);
+    if (item == null || item.videoFillY == fillY) return;
+    item.videoFillY = fillY;
+    await _box.put(id, item);
+  }
+
   /// 「1番だけ」の範囲（null で自動に戻す）。並びが変わらないよう updatedAt は触らない
   Future<void> saveFirstVerse(String id, {int? aMs, int? bMs}) async {
     final item = _box.get(id);

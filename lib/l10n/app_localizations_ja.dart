@@ -572,6 +572,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shuffle => 'シャッフル';
 
   @override
+  String get videoFitWidth => '横幅に合わせる（上下に動かせます）';
+
+  @override
+  String get videoFitWhole => '全体を表示';
+
+  @override
   String get flipH => '左右反転';
 
   @override

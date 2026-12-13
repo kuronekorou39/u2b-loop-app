@@ -61,6 +61,20 @@ void main() {
     expect(events, ['pin']);
   });
 
+  testWidgets('縦の全画面（縦長の動画）は縦に積み、溢れずに全部押せる', (tester) async {
+    final events =
+        await pump(tester, pinned: false, size: const Size(360, 780));
+    expect(tester.takeException(), isNull);
+    final seek = tester.getRect(find.byKey(const Key('seek')));
+    final controls = tester.getRect(find.byKey(const Key('controls')));
+    final pin = tester.getRect(find.byTooltip('コントロールを固定する'));
+    expect(controls.top, greaterThanOrEqualTo(seek.bottom));
+    expect(pin.top, greaterThanOrEqualTo(controls.bottom));
+    expect(pin.right, lessThanOrEqualTo(360));
+    await tester.tap(find.byTooltip('コントロールを固定する'));
+    expect(events, ['pin']);
+  });
+
   testWidgets('留めているときは塗りのピン', (tester) async {
     await pump(tester, pinned: true);
     expect(find.byIcon(Icons.push_pin), findsOneWidget);

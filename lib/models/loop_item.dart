@@ -358,6 +358,10 @@ class LoopItem {
   /// 長すぎる曲（ミックス音源・配信など）を解析から外す判定に使う。null = 不明
   int? durationMs;
 
+  /// 縦長の動画を枠の横幅に合わせて出すときの、見せる位置（−1 = 上端 〜 1 = 下端。VideoFill）。
+  /// null なら全体を枠に収める
+  double? videoFillY;
+
   LoopItem({
     required this.id,
     required this.title,
@@ -420,6 +424,7 @@ class LoopItem {
     this.firstVerseBMs,
     this.firstVerseEnding,
     this.durationMs,
+    this.videoFillY,
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now(),
         tagIds = tagIds ?? [],
@@ -712,6 +717,7 @@ class LoopItemAdapter extends TypeAdapter<LoopItem> {
       firstVerseEnding: fields[58] as String?,
       songHeadMs: fields[59] as int?,
       songTailMs: fields[60] as int?,
+      videoFillY: (fields[61] as num?)?.toDouble(),
     );
   }
 
@@ -779,6 +785,7 @@ class LoopItemAdapter extends TypeAdapter<LoopItem> {
       58: obj.firstVerseEnding,
       59: obj.songHeadMs,
       60: obj.songTailMs,
+      61: obj.videoFillY,
     });
   }
 }

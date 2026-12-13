@@ -1655,6 +1655,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     ref.listen(playlistPlayerProvider.select((s) => s.tracks.length),
         (_, _) => _scanPlaylistLoudness());
 
+    // 全画面のまま次の曲へ進んで、動画の縦横が替わったとき
+    ref.listen(videoIsPortraitProvider, (_, _) {
+      if (_isFullscreen) _lockFullscreenOrientation();
+    });
+
     // PiP中は映像をアプリのルートが描くので、ここでは何も描かない。
     // Videoウィジェットを2つ積むと media_kit のコントローラを取り合うため。
     // （この画面自体は Offstage で生かされたままなので状態は失われない）
@@ -1790,13 +1795,19 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   // 横画面レイアウト
   // =====================================================================
 
-  /// 全画面に入る（動画の全画面ボタンから）。横に固定して没入表示にする。
+  /// 全画面の向き。縦長の動画は縦のまま（横にすると小さくしか映らない）
+  void _lockFullscreenOrientation() =>
+      SystemChrome.setPreferredOrientations(ref.read(videoIsPortraitProvider)
+          ? const [DeviceOrientation.portraitUp]
+          : const [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ]);
+
+  /// 全画面に入る（動画の全画面ボタンから）。動画に合う向きに固定して没入表示にする。
   /// 端末を横に回しただけでは入らない（横画面は [PlayerShell] の横レイアウト）
   void _enterFullscreen() {
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+    _lockFullscreenOrientation();
     setState(() {
       _isFullscreen = true;
       _showFullscreenOverlay = true;
@@ -2234,6 +2245,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                     fit: StackFit.expand,
                     children: [
                       VideoPlayerWidget(
+                        item: item,
                         useAspectRatio: false,
                         onFullscreen: _enterFullscreen,
                       ),

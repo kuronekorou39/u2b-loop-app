@@ -91,8 +91,9 @@ class FullscreenPlayerView extends StatelessWidget {
   final Widget? seekbar;
   final Widget? controls;
 
-  /// ドロワーの幅（画面幅に対する割合）
+  /// ドロワーの幅（画面幅に対する割合）。縦の全画面（縦長の動画）は幅が無いので広く取る
   static const drawerFraction = 0.4;
+  static const drawerFractionPortrait = 0.8;
 
   /// 下の板の高さの目安（測る前。字幕をその上に逃がす）
   static const panelHeight = 132.0;
@@ -106,7 +107,10 @@ class FullscreenPlayerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final drawerWidth = MediaQuery.sizeOf(context).width * drawerFraction;
+    final portrait =
+        MediaQuery.orientationOf(context) == Orientation.portrait;
+    final drawerWidth = MediaQuery.sizeOf(context).width *
+        (portrait ? drawerFractionPortrait : drawerFraction);
     // immersive中はSafeAreaのpaddingが0になるため、viewPadding(ノッチ/ジェスチャー
     // 領域などの物理インセット)を明示的に使う。最低マージンも確保。
     final vp = MediaQuery.viewPaddingOf(context);
@@ -252,7 +256,7 @@ class FullscreenPlayerView extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(
                           AppSpacing.xs, AppSpacing.md, AppSpacing.xs, AppSpacing.xs),
                       child: _panelContents(anchor,
-                          maxDeckHeight: maxDeckHeight),
+                          maxDeckHeight: maxDeckHeight, portrait: portrait),
                     )),
                   ),
                 ],
@@ -363,7 +367,7 @@ class FullscreenPlayerView extends StatelessWidget {
   /// 右半分へ寄せる（再生操作の行はそのまま）。板を上に浮かせると動画に被り、縮んで
   /// 小さかった。シークバーはいつも同じ位置に置く（作り直されるとデッキを開いた状態が消える）
   Widget _panelContents(DeckAnchorController anchor,
-      {required double maxDeckHeight}) {
+      {required double maxDeckHeight, required bool portrait}) {
     final seek = seekbar ??
         LoopSeekbar(
           compact: true,
@@ -427,6 +431,9 @@ class FullscreenPlayerView extends StatelessWidget {
           onPressed: onToggleOverlayPin!,
         ),
     ]);
+    if (portrait) {
+      return _panelColumn(anchor, seek, transport, flips, pin);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -471,6 +478,40 @@ class FullscreenPlayerView extends StatelessWidget {
               child: Align(alignment: Alignment.centerRight, child: pin),
             ),
           ],
+        ),
+      ],
+    );
+  }
+
+  /// 縦の全画面（縦長の動画）の下の板。横に並べる幅が無いので縦に積む:
+  /// DJ の板の置き場所・シークバー・再生操作・反転と固定
+  Widget _panelColumn(DeckAnchorController anchor, Widget seek,
+      Widget transport, Widget flips, Widget pin) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ValueListenableBuilder<bool>(
+          valueListenable: anchor.open,
+          builder: (context, deckOpen, _) =>
+              LayoutBuilder(builder: (context, c) {
+            final deckHeight =
+                MixDeck.heightFor(c.maxWidth, max: MixDeck.maxDiscSizeLarge);
+            anchor.size = Size(c.maxWidth, deckHeight);
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              width: c.maxWidth,
+              height: deckOpen ? deckHeight : 0,
+              child: DeckAnchorTarget(anchor: anchor),
+            );
+          }),
+        ),
+        seek,
+        // プレイリストは前後の曲のボタンが増えて、電話の幅に収まらない
+        FittedBox(fit: BoxFit.scaleDown, child: transport),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [flips, pin],
         ),
       ],
     );

@@ -65,11 +65,13 @@ void main() {
       final item = _item('a')
         ..sharedHeadMs = 3000
         ..sharedTailMs = 18000
-        ..firstVerseEnding = 'echo';
+        ..firstVerseEnding = 'echo'
+        ..videoFillY = -0.4;
       final back = _roundTrip(items: [item]).items.single;
       expect(back.sharedHeadMs, 3000);
       expect(back.sharedTailMs, 18000);
       expect(back.firstVerseEnding, 'echo');
+      expect(back.videoFillY, -0.4);
     });
 
     test('日時が保たれる', () {

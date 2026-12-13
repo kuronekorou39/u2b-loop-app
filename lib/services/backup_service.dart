@@ -169,6 +169,7 @@ class BackupService {
         'firstVerseBMs': item.firstVerseBMs,
         'firstVerseEnding': item.firstVerseEnding,
         'durationMs': item.durationMs,
+        'videoFillY': item.videoFillY,
       };
 
   static LoopItem itemFromJson(Map<String, dynamic> j) => LoopItem(
@@ -236,6 +237,7 @@ class BackupService {
         firstVerseBMs: j['firstVerseBMs'] as int?,
         firstVerseEnding: j['firstVerseEnding'] as String?,
         durationMs: j['durationMs'] as int?,
+        videoFillY: (j['videoFillY'] as num?)?.toDouble(),
       );
 
   static Map<String, dynamic> playlistToJson(Playlist pl) => {

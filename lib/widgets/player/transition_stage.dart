@@ -210,6 +210,7 @@ class _TransitionStageState extends ConsumerState<TransitionStage>
               fit: StackFit.expand,
               children: [
                 VideoPlayerWidget(
+                  item: widget.currentItem,
                   useAspectRatio: false,
                   onFullscreen: widget.onFullscreen,
                 ),

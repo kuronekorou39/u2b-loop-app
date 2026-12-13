@@ -227,6 +227,23 @@ final videoControllerProvider = Provider<VideoController>((ref) {
   return controller;
 });
 
+/// 鳴っているプレイヤーの映像の、画面での向きの横 / 縦。大きさがまだ分からなければ null
+final videoAspectProvider = Provider<double?>((ref) {
+  final controller = ref.watch(videoControllerProvider);
+  final turns = ref.watch(videoQuarterTurnsProvider(ref.watch(activeSlotProvider)));
+  void changed() => ref.invalidateSelf();
+  controller.rect.addListener(changed);
+  ref.onDispose(() => controller.rect.removeListener(changed));
+  final rect = controller.rect.value;
+  // 最初のコマの前は 1 画素の仮の大きさ
+  if (rect == null || rect.width <= 1 || rect.height <= 1) return null;
+  return turns.isOdd ? rect.height / rect.width : rect.width / rect.height;
+});
+
+/// 縦長の動画か（見せ方の切り替えを出す・全画面を縦のままにする）
+final videoIsPortraitProvider =
+    Provider<bool>((ref) => (ref.watch(videoAspectProvider) ?? 1) < 1);
+
 /// iOS の PiP は小窓に映像を自分で流す。鳴っている側が替わるたびに、その映像の出どころを伝える
 void _publishPiPTexture(VideoController controller, int quarterTurns) {
   if (!Platform.isIOS) return;

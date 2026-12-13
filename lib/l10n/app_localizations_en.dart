@@ -617,6 +617,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shuffle => 'Shuffle';
 
   @override
+  String get videoFitWidth => 'Fit width (drag to move)';
+
+  @override
+  String get videoFitWhole => 'Show whole video';
+
+  @override
   String get flipH => 'Flip horizontally';
 
   @override

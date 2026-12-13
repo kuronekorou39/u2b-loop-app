@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/video_fill.dart';
+import '../../models/loop_item.dart';
+import '../../providers/data_provider.dart';
 import '../../providers/player_provider.dart';
 import '../../services/playback/pip_bridge.dart';
 import 'upright_video.dart';
@@ -12,8 +15,14 @@ import 'upright_video.dart';
 class VideoPlayerWidget extends ConsumerStatefulWidget {
   final bool useAspectRatio;
   final VoidCallback? onFullscreen;
+
+  /// 映っている曲。縦長の動画のとき、見せ方（全体 / 横幅に合わせる）を選べて、この曲に覚える。
+  /// null なら全体を収めるだけ（全画面・PiP）
+  final LoopItem? item;
+
   const VideoPlayerWidget({
     super.key,
+    this.item,
     this.useAspectRatio = true,
     this.onFullscreen,
   });
@@ -26,6 +35,9 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
   bool _showOverlay = false;
   Timer? _hideTimer;
   Rect? _reportedRect;
+
+  /// 横幅に合わせるときの見せる位置。null なら全体
+  double? _fillY;
   bool _waitingRoute = false;
 
   /// iOS: 動画の位置と大きさを PiP に伝える（小窓に入る・戻るときの動きの起点になる）。
@@ -60,6 +72,34 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
     PipBridge.setSourceRect(rect);
   }
 
+  @override
+  void initState() {
+    super.initState();
+    _fillY = widget.item?.videoFillY;
+  }
+
+  @override
+  void didUpdateWidget(VideoPlayerWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.item?.id != oldWidget.item?.id) _fillY = widget.item?.videoFillY;
+  }
+
+  void _saveFill() {
+    final item = widget.item;
+    if (item == null) return;
+    // 画面の持つ曲が保存先と別の写しでも、あとの保存で元に戻さない
+    item.videoFillY = _fillY;
+    ref.read(loopItemsProvider.notifier).saveVideoFill(item.id, _fillY);
+  }
+
+  void _toggleFill() {
+    setState(() => _fillY = _fillY == null ? VideoFill.center : null);
+    _saveFill();
+    // 続けて押せるよう、ボタンを出しておく時間を取り直す
+    _showOverlay = false;
+    _toggleOverlay();
+  }
+
   void _toggleOverlay() {
     setState(() => _showOverlay = !_showOverlay);
     _hideTimer?.cancel();
@@ -84,6 +124,9 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
     final source = ref.watch(videoSourceProvider);
     final flipH = ref.watch(flipHorizontalProvider);
     final flipV = ref.watch(flipVerticalProvider);
+    final aspect = source == null ? null : ref.watch(videoAspectProvider);
+    final canFill = widget.item != null && aspect != null && aspect < 1;
+    final fillY = canFill ? _fillY : null;
 
     Widget videoWidget;
     if (source == null) {
@@ -109,7 +152,7 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
         ),
       );
     } else {
-      videoWidget = const UprightVideo();
+      videoWidget = UprightVideo(fillY: fillY);
     }
 
     if (flipH || flipV) {
@@ -123,6 +166,20 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
 
     final content = GestureDetector(
       onTap: source != null ? _toggleOverlay : null,
+      // 横幅に合わせている間は、上下に動かして見たい所に合わせる
+      onVerticalDragUpdate: fillY == null
+          ? null
+          : (d) {
+              final box = context.size;
+              if (box == null) return;
+              setState(() => _fillY = VideoFill.drag(
+                    _fillY ?? VideoFill.center,
+                    flipV ? -d.delta.dy : d.delta.dy,
+                    box: box,
+                    videoAspect: aspect!,
+                  ));
+            },
+      onVerticalDragEnd: fillY == null ? null : (_) => _saveFill(),
       child: Stack(
         children: [
           Positioned.fill(child: videoWidget),
@@ -134,6 +191,17 @@ class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (canFill) ...[
+                    _FlipButton(
+                      icon: Icons.fit_screen_outlined,
+                      active: fillY != null,
+                      tooltip: fillY != null
+                          ? context.l10n.videoFitWhole
+                          : context.l10n.videoFitWidth,
+                      onTap: _toggleFill,
+                    ),
+                    const SizedBox(width: 2),
+                  ],
                   _FlipButton(
                     icon: Icons.flip,
                     active: flipH,
