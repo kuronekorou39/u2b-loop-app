@@ -4,6 +4,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../core/video_recorded_at.dart';
+
 /// ローカルの動画・音楽を選んで、アプリで使い続けられる場所に置く。
 ///
 /// - Android: 1 つの選択画面で動画も音楽も選べる（content:// のまま使う）
@@ -80,6 +82,22 @@ class LocalMediaImport {
       // 別のボリュームなどで移せないときは複製する
       return (await source.copy(target.path)).path;
     }
+  }
+
+  /// file_picker が iOS の写真に付ける仮の名前（元のファイル名は受け取れない）
+  static final _placeholderName = RegExp(r'^image_[0-9A-F-]{36}_\d+\.\w+$');
+
+  static bool isPlaceholderName(String name) => _placeholderName.hasMatch(name);
+
+  /// 一覧に出す曲名。仮の名前なら撮影日時にする（「2026-12-13 19:34」）。
+  /// 撮影日時が読めなければそのまま
+  static Future<String> titleFor(String path, String name) async {
+    if (!isPlaceholderName(name)) return name;
+    final at = await videoRecordedAt(path);
+    if (at == null) return name;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${at.year}-${two(at.month)}-${two(at.day)} '
+        '${two(at.hour)}:${two(at.minute)}';
   }
 
   /// [persist] で移したファイルか（Files や写真の元のファイルは消さないために見分ける）

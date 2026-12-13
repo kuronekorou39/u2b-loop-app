@@ -670,6 +670,23 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
     return entries.length;
   }
 
+  /// 前の版で取り込んで仮の名前のままの動画を、撮影日時の名前に直す。
+  /// 並びが変わらないよう updatedAt は触らない
+  Future<void> renamePlaceholders() async {
+    var changed = false;
+    for (final item in _box.values.toList()) {
+      if (!item.isLocal || !LocalMediaImport.isPlaceholderName(item.title)) {
+        continue;
+      }
+      final title = await LocalMediaImport.titleFor(item.uri, item.title);
+      if (title == item.title) continue;
+      item.title = title;
+      await _box.put(item.id, item);
+      changed = true;
+    }
+    if (changed && mounted) _refresh();
+  }
+
   void _generateLocalThumbnailsBatch(List<LoopItem> items) async {
     for (final item in items) {
       try {

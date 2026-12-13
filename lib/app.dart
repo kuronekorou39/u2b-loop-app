@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
@@ -104,8 +105,14 @@ class App extends ConsumerWidget {
               children: [
                 MediaQuery(
                   data: mq.copyWith(
-                    padding:
-                        mq.padding.copyWith(bottom: mq.padding.bottom + extra),
+                    // キーボードが出ている間、ミニプレイヤーはその下に隠れる。
+                    // その分まで空けるとダイアログが縮んで中身が切れる
+                    padding: mq.padding.copyWith(
+                        bottom: math.max(
+                            0,
+                            mq.viewPadding.bottom +
+                                extra -
+                                mq.viewInsets.bottom)),
                     viewPadding: mq.viewPadding
                         .copyWith(bottom: mq.viewPadding.bottom + extra),
                   ),
@@ -178,6 +185,7 @@ class _HomeState extends ConsumerState<_Home> with WidgetsBindingObserver {
       _initDeepLinks();
       unawaited(SharedEdgeService.scanLibrary(ref.read(loopItemsProvider.notifier)));
       unawaited(ref.read(thumbnailQueueProvider.notifier).restoreOnLaunch());
+      unawaited(ref.read(loopItemsProvider.notifier).renamePlaceholders());
     });
   }
 

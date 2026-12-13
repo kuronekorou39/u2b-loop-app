@@ -259,7 +259,8 @@ class YouTubeImportFlow {
     for (final f in result.files) {
       final uri = f.path ?? f.identifier;
       if (uri == null || uri.isEmpty) continue;
-      files.add((path: await LocalMediaImport.persist(uri, f.name), name: f.name));
+      final path = await LocalMediaImport.persist(uri, f.name);
+      files.add((path: path, name: await LocalMediaImport.titleFor(path, f.name)));
     }
     if (files.isEmpty) return;
 
