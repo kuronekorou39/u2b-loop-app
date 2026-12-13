@@ -46,7 +46,8 @@ void main() {
           video: const ColoredBox(color: Colors.black),
           seekbar: const SizedBox(
               height: 20, width: double.infinity, key: Key('seek')),
-          controls: const SizedBox(height: 40, key: Key('controls')),
+          controls:
+              const SizedBox(width: 420, height: 40, key: Key('controls')),
         ),
       ),
     ));
@@ -71,6 +72,8 @@ void main() {
     expect(controls.top, greaterThanOrEqualTo(seek.bottom));
     expect(pin.top, greaterThanOrEqualTo(controls.bottom));
     expect(pin.right, lessThanOrEqualTo(360));
+    expect(controls.left, greaterThanOrEqualTo(0));
+    expect(controls.right, lessThanOrEqualTo(360));
     await tester.tap(find.byTooltip('コントロールを固定する'));
     expect(events, ['pin']);
   });
