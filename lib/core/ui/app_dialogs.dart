@@ -216,9 +216,17 @@ class AppFormDialog extends StatelessWidget {
   final Widget content;
   final List<Widget> actions;
 
-  /// 低い画面向けの詰めた形で出るか
-  static bool compactIn(BuildContext context) =>
-      AppSheets.isShortScreen(context);
+  /// 横向きのタブレットで、キーボードを出すと残りが 430 ほどしか無い画面の高さ
+  static const _keyboardShortHeight = 900.0;
+
+  /// 低い画面向けの詰めた形で出るか。横向きのタブレットもキーボードが画面の半分を占めて
+  /// 中身が切れるので詰める。キーボードの有無では切り替えない（組み直すと入力欄が作り直され、
+  /// フォーカスが外れてキーボードが閉じる）
+  static bool compactIn(BuildContext context) {
+    if (AppSheets.isShortScreen(context)) return true;
+    final size = MediaQuery.sizeOf(context);
+    return size.width > size.height && size.height < _keyboardShortHeight;
+  }
 
   @override
   Widget build(BuildContext context) {

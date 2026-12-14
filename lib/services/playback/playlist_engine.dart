@@ -1340,6 +1340,17 @@ class PlaylistEngine {
     return floorBar;
   }
 
+  /// 交差中に出る曲の位置 [pos] が、交差の開始位置 [start] より手前へ巻き戻されたか。
+  /// ループロール中（[rolling]）は始点へ戻すのが演出で、始点は [start] と同じことがある。
+  /// 戻った位置は丸めやフレームの分だけ手前に出るので、[_rollSlack] までは巻き戻しとみなさない
+  /// （みなすと交差を取り消してやり直し、入る曲が頭に戻って聞こえる）
+  @visibleForTesting
+  static bool isRewound(Duration pos,
+          {required Duration start, required bool rolling}) =>
+      pos < (rolling ? start - _rollSlack : start);
+
+  static const _rollSlack = Duration(milliseconds: 500);
+
   void _crossfadeTick() {
     final next = _armedTrack;
     final fade = crossfadeDuration;
@@ -1355,7 +1366,8 @@ class PlaylistEngine {
       // 重ね表示で交差の中へ動かした直後は、位置の報告が落ち着くまで巻き戻しとみなさない
       // （シーク中の古い位置で取り消すと、入る曲が止まって頭に戻り、出る曲が一瞬大きく鳴る）
       if (!active.state.playing ||
-          (pos < session.start && !session.settling)) {
+          (!session.settling &&
+              isRewound(pos, start: session.start, rolling: session.rolling))) {
         _cancelCrossfade();
         return;
       }

@@ -229,9 +229,13 @@ class _CrossfadeSession {
     });
   }
 
+  /// ループロールで出る曲を刻んでいる間。位置が繰り返しの始点へ何度も戻る
+  bool rolling = false;
+
   /// ループロール: 切替点の 1 小節前から、同じ始点で 1 → 1/2 → 1/4 → 1/8 拍のループを
   /// 刻む（mpv の AB ループ）。小節が終わったら切替点を待たずに次の曲へ
   void _startLoopRoll() {
+    rolling = true;
     final cutMs = cut.inMicroseconds / 1000;
     final aMs = max(start.inMicroseconds / 1000, cutMs - beatMediaMs * loopRollBeats);
     for (final (atBeat, lenBeats) in loopRollStages) {

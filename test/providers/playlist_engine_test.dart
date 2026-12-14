@@ -89,6 +89,25 @@ void main() {
     });
   });
 
+  group('isRewound（交差中に前の曲が巻き戻されたか）', () {
+    const start = Duration(milliseconds: 155000);
+    bool at(int ms, {bool rolling = false}) =>
+        PlaylistEngine.isRewound(Duration(milliseconds: ms),
+            start: start, rolling: rolling);
+
+    test('ふつうは開始位置より手前なら巻き戻し', () {
+      expect(at(155000), isFalse);
+      expect(at(154999), isTrue);
+    });
+
+    test('ループロール中は始点への戻りのずれを巻き戻しとみなさない', () {
+      expect(at(154999, rolling: true), isFalse);
+      expect(at(154900, rolling: true), isFalse);
+      // 大きく戻したのはユーザーの操作
+      expect(at(140000, rolling: true), isTrue);
+    });
+  });
+
   group('snapCutMs（切断点をフレーズの頭か小節頭へ）', () {
     // 120 BPM: 拍 500ms、小節 2000ms、フレーズ 16000ms。拍は 0, 500, …。ドロップ 32000（小節頭）
     const grid = BeatGrid(bpm: 120, offsetMs: 0, downbeatMs: 0, downbeatConfidence: 1);
