@@ -20,8 +20,10 @@ void main() {
   Future<List<String>> pump(WidgetTester tester,
       {required bool pinned,
       bool drawerOpen = false,
+      double topInset = 0,
       Size size = const Size(900, 412)}) async {
     tester.view.physicalSize = size;
+    tester.view.viewPadding = FakeViewPadding(top: topInset);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final events = <String>[];
@@ -36,7 +38,7 @@ void main() {
           overlayPinned: pinned,
           onToggleOverlayPin: () => events.add('pin'),
           drawerOpen: drawerOpen,
-          drawer: const SizedBox(),
+          drawer: const SizedBox.expand(key: Key('drawer')),
           onToggleOverlay: noop,
           onToggleDrawer: () => events.add('drawer'),
           onExit: noop,
@@ -110,6 +112,31 @@ void main() {
     final events = await pump(tester, pinned: false, drawerOpen: true);
     await tester.tapAt(const Offset(200, 200));
     expect(events, ['drawer']);
+  });
+
+  testWidgets('縦の全画面のドロワーは切り欠きの下から並べる', (tester) async {
+    await pump(tester,
+        pinned: false,
+        drawerOpen: true,
+        topInset: 47,
+        size: const Size(390, 844));
+    expect(tester.getRect(find.byKey(const Key('drawer'))).top, 47);
+  });
+
+  testWidgets('縦の全画面でも DJ の置き場所は画面に収まる', (tester) async {
+    await pump(tester,
+        pinned: false, topInset: 47, size: const Size(390, 844));
+    final seek = find.byKey(const Key('seek'));
+    DeckAnchorScope.maybeOf(tester.element(seek))!.setOpen(true);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final target = tester.getRect(find.byType(DeckAnchorTarget));
+    expect(target.width, greaterThan(300));
+    expect(target.left, greaterThanOrEqualTo(0));
+    expect(target.right, lessThanOrEqualTo(390));
+    expect(target.top, greaterThanOrEqualTo(47 + 56));
+    expect(target.bottom,
+        lessThanOrEqualTo(tester.getRect(seek).top + 0.5));
   });
 
   testWidgets('DJ の板を出している間は、シークバーだけ右半分へ寄り、左半分が置き場所。再生操作の行は変わらない',

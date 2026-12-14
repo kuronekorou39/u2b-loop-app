@@ -306,7 +306,11 @@ class FullscreenPlayerView extends StatelessWidget {
                     elevation: 0,
                   ),
                 ),
-                child: drawer,
+                // 縦向きは上端に切り欠きがあるので、その下から並べる
+                child: Padding(
+                  padding: EdgeInsets.only(top: portrait ? vp.top : 0),
+                  child: drawer,
+                ),
               ),
             ),
           ),
