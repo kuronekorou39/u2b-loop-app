@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,6 +103,18 @@ void main() {
     expect(tester.getRect(find.byType(ListView)).top, closeTo(listTop, 1));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('iOS: 一番上へ勢いよく戻すと、端の跳ね返りのあとも見出しは出ている', (tester) async {
+    await pump(tester);
+    await tester.dragFrom(const Offset(450, 300), const Offset(0, -250));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSearchField).hitTestable(), findsNothing);
+    for (var i = 0; i < 2; i++) {
+      await tester.flingFrom(const Offset(450, 100), const Offset(0, 250), 3000);
+      await tester.pumpAndSettle();
+      expect(find.byType(GlassSearchField).hitTestable(), findsOneWidget);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('タブを移ると見出しは出る', (tester) async {
     await pump(tester);

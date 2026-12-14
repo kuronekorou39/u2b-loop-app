@@ -154,7 +154,7 @@ class _ListScreenState extends ConsumerState<ListScreen>
     if (n is ScrollStartNotification) {
       _headerSnap.stop();
     } else if (n is ScrollUpdateNotification) {
-      final delta = n.scrollDelta ?? 0;
+      final delta = _deltaWithoutBounce(n);
       final ctx = n.context;
       final position = n.dragDetails == null || ctx == null
           ? null
@@ -181,6 +181,17 @@ class _ListScreenState extends ConsumerState<ListScreen>
       }
     }
     return false;
+  }
+
+  /// 端で引きすぎた一覧が跳ね返る分（iOS）を除いた移動量。跳ね返りを数えると、
+  /// 一番上へ勢いよく戻したときに見出しが隠れたままになる。一番上でさらに引く分は残す
+  static double _deltaWithoutBounce(ScrollUpdateNotification n) {
+    final delta = n.scrollDelta ?? 0;
+    final to = n.metrics.pixels;
+    final from = to - delta;
+    return delta > 0
+        ? math.max(0, to - math.max(from, n.metrics.minScrollExtent))
+        : math.min(0, to - math.min(from, n.metrics.maxScrollExtent));
   }
 
   /// 見出しの本来の高さを測る（タブで中身が変わる）
