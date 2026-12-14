@@ -4,6 +4,7 @@
     python scripts/store_shots/compose.py            # iPhone と iPad 両方
     python scripts/store_shots/compose.py --only iphone
     python scripts/store_shots/compose.py --config scripts/store_shots/shots.json
+    python scripts/store_shots/compose.py --config scripts/store_shots/shots_en.json --out スナップショット/store_en
 
 依存:
     pip install pillow
@@ -83,9 +84,20 @@ def font(size: int, weight: str) -> ImageFont.FreeTypeFont:
 
 def wrap(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont,
          max_width: int) -> list[str]:
-    """明示の改行を優先し、収まらない行は文字単位で折る (日本語前提)"""
+    """明示の改行を優先し、収まらない行は文字単位で折る。英文 (ASCII だけ) は単語で折る"""
     lines: list[str] = []
     for para in text.split("\n"):
+        if para.isascii():
+            cur = ""
+            for word in para.split(" "):
+                joined = f"{cur} {word}" if cur else word
+                if cur and draw.textlength(joined, font=f) > max_width:
+                    lines.append(cur)
+                    cur = word
+                else:
+                    cur = joined
+            lines.append(cur)
+            continue
         cur = ""
         for ch in para:
             # 句読点は行頭に来させない (ぶら下げる)
@@ -136,10 +148,23 @@ def mosaic(shot: Image.Image, boxes: list[list[int]], block: int) -> Image.Image
     return out
 
 
+def clear_status_bar(shot: Image.Image, height: int) -> Image.Image:
+    """上端 [height] px を、その行の背景の色で塗る。
+    iPad のステータスバーは日付と充電の表示が端末の言語で出るので、英語版では消す"""
+    out = shot.copy()
+    for y in range(height):
+        color = shot.getpixel((shot.width // 3, y))
+        out.paste(color, (0, y, shot.width, y + 1))
+    return out
+
+
 def compose(src: Path, title: str, subtitle: str, layout: Layout,
-            boxes: list[list[int]] | None = None, block: int = 24) -> Image.Image:
+            boxes: list[list[int]] | None = None, block: int = 24,
+            status_bar: int = 0) -> Image.Image:
     cw, ch = layout.canvas
     shot = Image.open(src).convert("RGB")
+    if status_bar:
+        shot = clear_status_bar(shot, status_bar)
     if boxes:
         shot = mosaic(shot, boxes, block)
 
@@ -215,7 +240,7 @@ def main() -> None:
         if args.only and device != args.only:
             continue
         layout = LAYOUTS[device]
-        out_dir = Path(args.out) / device
+        out_dir = ROOT / args.out / device
         out_dir.mkdir(parents=True, exist_ok=True)
         for i, s in enumerate(shots, 1):
             src = ROOT / s["src"]
@@ -223,7 +248,8 @@ def main() -> None:
                 print(f"  skip {device} {i}: 見つからない {src}")
                 continue
             img = compose(src, s["title"], s.get("subtitle", ""), layout,
-                          boxes=s.get("mosaic"), block=s.get("mosaic_block", 24))
+                          boxes=s.get("mosaic"), block=s.get("mosaic_block", 24),
+                          status_bar=s.get("clear_status_bar", 0))
             out = out_dir / f"{i:02d}_{s['name']}.png"
             img.save(out, optimize=True)
             print(f"  {out.relative_to(ROOT)}  {img.size[0]}x{img.size[1]}")

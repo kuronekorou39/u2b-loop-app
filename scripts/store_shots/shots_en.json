@@ -1,0 +1,63 @@
+{
+  "iphone": [
+    {
+      "name": "library",
+      "src": "スナップショット/raw/iphone/en_library.png",
+      "title": "Keep songs tidy\nwith tags",
+      "subtitle": "Open video and music files on your device"
+    },
+    {
+      "name": "loop",
+      "src": "スナップショット/raw/iphone/en_loop.png",
+      "title": "Loop just\nthe part you want",
+      "subtitle": "Drag points A and B on the waveform"
+    },
+    {
+      "name": "regions",
+      "src": "スナップショット/raw/iphone/en_regions.png",
+      "title": "Save as many\nsections as you like",
+      "subtitle": "Practice the chorus, the solo, one by one"
+    },
+    {
+      "name": "speed",
+      "src": "スナップショット/raw/iphone/en_speed.png",
+      "title": "Change the speed\nfreely",
+      "subtitle": "The pitch stays the same"
+    },
+    {
+      "name": "playlist",
+      "src": "スナップショット/raw/iphone/en_playlist.png",
+      "title": "Play your playlists\nwithout a break",
+      "subtitle": "Finds the tempo and key of each song"
+    },
+    {
+      "name": "mix",
+      "src": "スナップショット/raw/iphone/en_mix.png",
+      "title": "Mix one song\ninto the next",
+      "subtitle": "The best entry point is picked for you"
+    }
+  ],
+  "ipad": [
+    {
+      "name": "loop",
+      "src": "スナップショット/raw/ipad/en_loop.png",
+      "title": "Loop just\nthe part you want",
+      "subtitle": "Drag points A and B on the waveform",
+      "clear_status_bar": 44
+    },
+    {
+      "name": "playlist",
+      "src": "スナップショット/raw/ipad/en_playlist.png",
+      "title": "Play your playlists\nwithout a break",
+      "subtitle": "Finds the tempo and key of each song",
+      "clear_status_bar": 44
+    },
+    {
+      "name": "mix",
+      "src": "スナップショット/raw/ipad/en_mix.png",
+      "title": "Mix one song\ninto the next",
+      "subtitle": "The best entry point is picked for you",
+      "clear_status_bar": 44
+    }
+  ]
+}
