@@ -125,19 +125,21 @@ class LoopNotifier extends StateNotifier<LoopState> {
 
   /// 曲が自然終了した時の処理
   void _handleTrackCompleted() {
-    final player = _ref.read(playerProvider);
-    // ABループが有効ならA点にシーク。B 点が終端と同じで _checkLoop が間に合わなかった
-    // ときも、プレイリストの判断（次へ進む・終わりで止める）を先に通す
-    if (state.enabled && state.pointA != null) {
+    // ループの間（周の合間）で止めている。待ち終わったら _jumpTo が戻す
+    if (state.isInGap) return;
+    // ループが有効なら A 点（無ければ先頭）へ戻る。B 点が終端と同じで _checkLoop が
+    // 間に合わなかったときも、プレイリストの判断（次へ進む・終わりで止める）を先に通す。
+    // 「全体」は A も B も無いので、単体再生（onTrackEnd なし）ならここで先頭へ戻す
+    if (state.enabled && (state.pointA != null || onTrackEnd == null)) {
       if (_advanceChain()) return;
       if (!_bPointHandled && onBPointReached != null && onBPointReached!()) {
         _bPointHandled = true;
         return;
       }
-      if (_bPointHandled) return;
+      // B 点の無い単体再生では、前に選んでいた区間の印が残っていても戻る
+      if (_bPointHandled && (state.hasB || onBPointReached != null)) return;
       onRepEnd?.call();
-      player.seek(state.pointA ?? Duration.zero);
-      player.play();
+      _jumpTo(state.pointA ?? Duration.zero);
       return;
     }
     // プレイリストモード: onTrackEndコールバック
