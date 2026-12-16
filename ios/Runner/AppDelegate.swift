@@ -827,6 +827,10 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
   /// false の小窓（アプリを離れるときに自動で始めたもの・始めた後にアプリを離れたもの）は、
   /// アプリに戻ったら閉じる（[closeOnReturn]）
   private var startedInApp = false
+  /// アプリが前にいる（SceneDelegate の通知で切り替える）。
+  /// UIApplication.applicationState は sceneDidBecomeActive の時点ではまだ .inactive のことがあり、
+  /// それで戻ったのに閉じなかった（1.160.1-beta.1 の実機）
+  private var appActive = true
 
   func setup(in window: UIWindow, channel: FlutterMethodChannel) {
     self.channel = channel
@@ -930,6 +934,7 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
 
   /// SceneDelegate から: アプリから離れ始めた（ホーム・コントロールセンター・通知など）
   func appWillResignActive() {
+    appActive = false
     startedInApp = false
     startPiPIfNeeded()
   }
@@ -939,12 +944,15 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
   /// 「離れ始めた」と知らせてくるので、そのたびに小窓が始まり、閉じないままアプリの上に
   /// 残っていた（2026-12-17）。アプリに戻ったなら小窓は要らない
   func appDidBecomeActive() {
+    appActive = true
+    NSLog("[PiP] became active: pip=\(pipController?.isPictureInPictureActive ?? false) inApp=\(startedInApp)")
     closeOnReturn()
   }
 
   private func closeOnReturn() {
-    guard !startedInApp, let pip = pipController, pip.isPictureInPictureActive,
-          UIApplication.shared.applicationState == .active else { return }
+    guard appActive, !startedInApp, let pip = pipController,
+          pip.isPictureInPictureActive else { return }
+    NSLog("[PiP] closeOnReturn: stop")
     pip.stopPictureInPicture()
   }
 
