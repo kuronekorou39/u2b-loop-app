@@ -33,6 +33,23 @@ class AppBoxes {
     await Hive.openBox<Tag>(tagsName);
     await Hive.openBox(settingsName);
     await Hive.openBox(practiceName);
+    await clearUnplayableOnce();
+  }
+
+  /// 曲に残っている「再生できない」の印を一度だけ全部消す（v1.160.1）。
+  ///
+  /// YouTube がボット確認のページを返したのを、ライブラリが「動画が無い」と判断し、
+  /// アプリがそれをずっと再生できない理由として曲に残していた。まとめて解析の最中など、
+  /// 問い合わせが続くと起きやすく、プレイリストの曲が次々に飛ばされていた。
+  /// 本当に再生できない曲は、次に開いたときにまた印が付く
+  static Future<void> clearUnplayableOnce() async {
+    if (settings.get(SettingsKeys.unplayableReset) == true) return;
+    for (final item in loopItems.values.toList()) {
+      if (item.unplayableReason == null) continue;
+      item.unplayableReason = null;
+      await loopItems.put(item.id, item);
+    }
+    await settings.put(SettingsKeys.unplayableReset, true);
   }
 }
 
@@ -91,6 +108,9 @@ class SettingsKeys {
 
   /// 解析済みの曲どうしの端（エンドカードなど）を一度見比べたか
   static const sharedEdgesScanned = 'shared_edges_scanned';
+
+  /// 誤って残った「再生できない」の印を一度消したか（[AppBoxes.clearUnplayableOnce]）
+  static const unplayableReset = 'unplayable_reset_1_160_1';
 
   /// デバッグモード（設定のバージョン行を 5 回タップ）と、その中のテスト版の受け取り
   static const debugMode = 'debug_mode';

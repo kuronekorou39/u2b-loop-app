@@ -85,5 +85,10 @@ void main() {
     expect(AppErrors.permanentReason(VideoUnplayableException.liveStream(id)), isNull);
     expect(AppErrors.permanentReason(const SocketException('x')), isNull);
     expect(AppErrors.permanentReason(TimeoutException('x')), isNull);
+    // watch ページのボット確認を YoutubeRequestClient が言い換えたもの
+    expect(
+        AppErrors.permanentReason(VideoUnplayableException(
+            'Video page returned a bot check. Reason: Sign in to confirm you’re not a bot')),
+        isNull);
   });
 }

@@ -137,7 +137,8 @@ class PipBridge {
 
   static Future<void> stopPlaybackService() => _send('stopPlaybackService');
 
-  /// いま PiP に入る。入れなければ false か例外（端末が非対応・設定でオフ）
+  /// いま PiP に入る。入れなければ false か例外（端末が非対応・設定でオフ）。
+  /// iOS ではすでに小窓が出ていれば閉じる（true）
   static Future<bool> enterPiP(LoopItem item) async =>
       await _channel.invokeMethod<bool>('enterPiP', {
         'thumbnailUrl': item.thumbnailUrl,

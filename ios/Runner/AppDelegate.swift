@@ -151,8 +151,8 @@ enum AppLanguage {
           url: args?["thumbnailUrl"] as? String,
           localPath: args?["thumbnailPath"] as? String
         )
-        // Dart 側は入れたかどうかの bool を受け取る
-        result(manager.enterPiPWithDiag()["ok"] as? Bool ?? false)
+        // Dart 側は入れたかどうかの bool を受け取る。出ているときに押したら閉じる
+        result(manager.togglePiP())
       case "setAutoPiP":
         let args = call.arguments as? [String: Any] ?? [:]
         let enabled = args["enabled"] as? Bool ?? false
@@ -823,6 +823,11 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
   private var isPlaylist = false
   private var lastPoster: UIImage?
 
+  /// 小窓をアプリの中のボタンで始めて、まだアプリから離れていない。
+  /// false の小窓（アプリを離れるときに自動で始めたもの・始めた後にアプリを離れたもの）は、
+  /// アプリに戻ったら閉じる（[closeOnReturn]）
+  private var startedInApp = false
+
   func setup(in window: UIWindow, channel: FlutterMethodChannel) {
     self.channel = channel
     guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
@@ -906,10 +911,41 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
       diag["error"] = "PiP not possible (isPictureInPicturePossible=false)"
     } else {
       beginFrames()
+      startedInApp = true
       pipController!.startPictureInPicture()
       diag["ok"] = true
     }
     return diag
+  }
+
+  /// アプリの中の PiP ボタン。小窓が出ていれば閉じ、出ていなければ始める（入れたら true）。
+  /// 以前は出ているときに押しても何もせず、小窓を閉じる手段が小窓の × しかなかった
+  func togglePiP() -> Bool {
+    if let pip = pipController, pip.isPictureInPictureActive {
+      pip.stopPictureInPicture()
+      return true
+    }
+    return enterPiPWithDiag()["ok"] as? Bool ?? false
+  }
+
+  /// SceneDelegate から: アプリから離れ始めた（ホーム・コントロールセンター・通知など）
+  func appWillResignActive() {
+    startedInApp = false
+    startPiPIfNeeded()
+  }
+
+  /// SceneDelegate から: アプリに戻った。離れるときに始めた小窓は閉じる。
+  /// iOS はホームへ出るときだけでなく、コントロールセンターや通知を引き出しただけでも
+  /// 「離れ始めた」と知らせてくるので、そのたびに小窓が始まり、閉じないままアプリの上に
+  /// 残っていた（2026-12-17）。アプリに戻ったなら小窓は要らない
+  func appDidBecomeActive() {
+    closeOnReturn()
+  }
+
+  private func closeOnReturn() {
+    guard !startedInApp, let pip = pipController, pip.isPictureInPictureActive,
+          UIApplication.shared.applicationState == .active else { return }
+    pip.stopPictureInPicture()
   }
 
   private func enqueueBlackFrame(width: Int, height: Int) {
@@ -1065,7 +1101,7 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
     pipController?.invalidatePlaybackState()
   }
 
-  /// SceneDelegate から呼ばれる: バックグラウンド遷移時の自動 PiP
+  /// アプリから離れ始めたときの自動 PiP（[appWillResignActive] から）
   func startPiPIfNeeded() {
     guard autoPipEnabled, isPlaying,
           let pip = pipController,
@@ -1186,6 +1222,8 @@ class PiPManager: NSObject, AVPictureInPictureControllerDelegate,
     _ controller: AVPictureInPictureController
   ) {
     beginFrames()
+    // コントロールセンターをすぐ閉じたときなど、始まりきる前にアプリへ戻っていたら閉じる
+    closeOnReturn()
   }
 
   func pictureInPictureController(
