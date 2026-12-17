@@ -85,6 +85,83 @@ class RegionSplitter {
     ];
   }
 
+  /// [index] の区間と、その手前に続けて置いた区間（前の B が次の A のすぐ近く）。時刻順。
+  /// 続きを分けるときの手本にする
+  static List<LoopRegion> referenceChain(List<LoopRegion> regions, int index) {
+    if (index < 0 ||
+        index >= regions.length ||
+        !RegionSequence.isPlayable(regions[index])) {
+      return const [];
+    }
+    final chain = [regions[index]];
+    while (true) {
+      final head = chain.first;
+      final len = head.pointBMs! - head.pointAMs!;
+      LoopRegion? prev;
+      for (final r in regions) {
+        if (chain.contains(r) || !RegionSequence.isPlayable(r)) continue;
+        // 前の区間の B が、この区間の A の前後（長さの 1/4 まで）にある = 続けて置いたもの
+        final gap = (r.pointBMs! - head.pointAMs!).abs();
+        if (r.pointAMs! < head.pointAMs! && gap <= len / 4) {
+          if (prev == null || r.pointAMs! > prev.pointAMs!) prev = r;
+        }
+      }
+      if (prev == null) return chain;
+      chain.insert(0, prev);
+    }
+  }
+
+  /// 手で決めた区間 [refs]（[referenceChain]）を手本に、その後ろから [endMs] までを
+  /// 同じ長さずつに分けた区間。
+  ///
+  /// 1 つの長さは手本の A から次の A まで（手本が 1 つなら A〜B）。手本同士が重なっていれば
+  /// その重なりもまねる。切れ目は、前の切れ目から 1 つ分進めたあたりで一番強い音の立ち上がり
+  /// （[riseNear]、前後 [windowMs] まで）に寄せる。寄せた切れ目から次を数えるので、
+  /// 手で弾いた曲のテンポの揺れにもついていく。立ち上がりが見つからなければそのまま。
+  /// 終わりの余りが半分に満たなければ前の区間に含める。名前は [name]（足す順の 0 から）
+  static List<LoopRegion> follow(
+    List<LoopRegion> refs, {
+    required int endMs,
+    double windowMs = 150,
+    double? Function(double ms, double windowMs)? riseNear,
+    required String Function(int i) name,
+  }) {
+    if (refs.isEmpty || refs.any((r) => !RegionSequence.isPlayable(r))) {
+      return const [];
+    }
+    final last = refs.last;
+    final lastLen = (last.pointBMs! - last.pointAMs!).toDouble();
+    final chunk = refs.length >= 2
+        ? (last.pointAMs! - refs.first.pointAMs!) / (refs.length - 1)
+        : lastLen;
+    if (chunk < 1000) return const [];
+    final overlap = (lastLen - chunk).clamp(0.0, chunk / 2);
+
+    double snap(double t) => riseNear?.call(t, windowMs) ?? t;
+
+    // 最初の頭: 手本が 1 つなら手で決めた B そのまま、続いていれば見込みから寄せる
+    final starts = <double>[
+      refs.length >= 2
+          ? snap(last.pointAMs! + chunk)
+          : last.pointBMs!.toDouble(),
+    ];
+    while (starts.last + chunk * 1.5 <= endMs) {
+      starts.add(snap(starts.last + chunk));
+    }
+    if (endMs - starts.last < chunk / 2) return const [];
+    return [
+      for (var i = 0; i < starts.length; i++)
+        LoopRegion(
+          id: IdGenerator.next(),
+          name: name(i),
+          pointAMs: starts[i].round(),
+          pointBMs: i == starts.length - 1
+              ? endMs
+              : (starts[i + 1] + overlap).round().clamp(0, endMs),
+        ),
+    ];
+  }
+
   static String _barName(int first, int last) =>
       first == last
           ? L10n.current.barName(first)

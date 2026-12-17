@@ -141,4 +141,57 @@ void main() {
       expect(editor.regions.length, 2);
     });
   });
+
+  group('RegionSplitter.follow', () {
+    List<(int?, int?)> follow(List<LoopRegion> refs, int end,
+            {double? Function(double, double)? rise}) =>
+        RegionSplitter.follow(refs,
+                endMs: end, riseNear: rise, name: (i) => 'n$i')
+            .map((p) => (p.pointAMs, p.pointBMs))
+            .toList();
+
+    test('手本が 1 つなら B から同じ長さで、余りが半分未満なら前に含める', () {
+      expect(follow([region('a', 1000, 5000)], 18000), [
+        (5000, 9000),
+        (9000, 13000),
+        (13000, 18000),
+      ]);
+    });
+
+    test('手本が続いて 2 つなら A から A の間隔で、重なりもまねる', () {
+      // 間隔 4000、1 つ目は 500 重なっている
+      final refs = [region('a', 1000, 5500), region('b', 5000, 9500)];
+      expect(follow(refs, 21000), [
+        (9000, 13500),
+        (13000, 17500),
+        (17000, 21000),
+      ]);
+    });
+
+    test('切れ目は立ち上がりに寄せ、寄せたところから次を数える', () {
+      // 立ち上がりは毎回 100ms 遅れる（テンポが少しずつ遅くなる曲）
+      double? rise(double t, double w) => t + 100;
+      expect(follow([region('a', 0, 4000)], 16000, rise: rise), [
+        (4000, 8100),
+        (8100, 12200),
+        (12200, 16000),
+      ]);
+    });
+
+    test('後ろに半分も残らなければ空', () {
+      expect(follow([region('a', 0, 4000)], 5000), isEmpty);
+    });
+
+    test('referenceChain は手前に続けて置いた区間をたどる', () {
+      final regions = [
+        region('x', 0, 2000),
+        region('a', 10000, 14000),
+        region('b', 14000, 18000),
+      ];
+      expect(RegionSplitter.referenceChain(regions, 2).map((r) => r.name),
+          ['a', 'b']);
+      expect(RegionSplitter.referenceChain(regions, 1).map((r) => r.name),
+          ['a']);
+    });
+  });
 }

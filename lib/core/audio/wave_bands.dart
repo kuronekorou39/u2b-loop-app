@@ -59,6 +59,37 @@ class WaveBands {
     return s / (i1 - i0) / 255;
   }
 
+  /// 1 点が表す時刻の、点の頭からのずれ（ミリ秒）。1 点は頭から FFT 1 窓分の音で、真ん中が一番効く
+  static const _centerMs = _fftSize / 2 / 11025 * 1000;
+
+  /// [ms] の前後 [windowMs] で、低音 + 中音が一番強く立ち上がる時刻（ミリ秒）。
+  /// [ms] に近いほうを少し優先する。はっきりした立ち上がりが無ければ null
+  double? riseNear(double ms, double windowMs) {
+    if (windowMs <= 0) return null;
+    final i0 = max(1, ((ms - windowMs - _centerMs) / stepMs).floor());
+    final i1 = min(length - 1, ((ms + windowMs - _centerMs) / stepMs).ceil());
+    if (i1 < i0) return null;
+    int rise(int i) => max(0, low[i] + mid[i] - low[i - 1] - mid[i - 1]);
+    var best = -1.0, bestI = -1, sum = 0;
+    for (var i = i0; i <= i1; i++) {
+      final r = rise(i);
+      sum += r;
+      final away = ((i * stepMs + _centerMs - ms).abs() / windowMs).clamp(
+        0.0,
+        1.0,
+      );
+      final score = r * (1 - 0.5 * away);
+      if (score > best) {
+        best = score;
+        bestI = i;
+      }
+    }
+    final r = rise(bestI);
+    // 小さすぎる・まわりと変わらない立ち上がりは拍の頭とみなさない
+    if (r < 24 || r * (i1 - i0 + 1) < sum * 2) return null;
+    return bestI * stepMs + _centerMs;
+  }
+
   /// PCM から求める（重いので isolate で呼ぶこと）。短すぎれば null
   static WaveBands? fromPcm(Int16List pcm, int sampleRate, {int stepMs = defaultStepMs}) {
     final hop = max(1, (sampleRate * stepMs / 1000).round());

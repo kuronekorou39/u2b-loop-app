@@ -434,6 +434,12 @@ abstract class AppLocalizations {
   /// **'チャプターを取り込む'**
   String get chaptersImport;
 
+  /// No description provided for @chaptersImportCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'チャプターを取り込む（{count}）'**
+  String chaptersImportCount(int count);
+
   /// No description provided for @splitWholeByBars.
   ///
   /// In ja, this message translates to:
@@ -455,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @regionAddHere.
   ///
   /// In ja, this message translates to:
-  /// **'今の位置から追加'**
+  /// **'今の再生位置から追加'**
   String get regionAddHere;
 
   /// No description provided for @splitIntoN.
@@ -547,6 +553,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'等分'**
   String get splitEqually;
+
+  /// No description provided for @splitFollow.
+  ///
+  /// In ja, this message translates to:
+  /// **'これを手本に続きを分ける'**
+  String get splitFollow;
+
+  /// No description provided for @splitFollowNothing.
+  ///
+  /// In ja, this message translates to:
+  /// **'後ろに分けるところがありません'**
+  String get splitFollowNothing;
+
+  /// No description provided for @splitFollowReplace.
+  ///
+  /// In ja, this message translates to:
+  /// **'後ろにある区間 {count} 個を、新しく分けたものに置き換えます'**
+  String splitFollowReplace(int count);
 
   /// No description provided for @delete.
   ///

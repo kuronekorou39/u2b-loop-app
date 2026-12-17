@@ -27,6 +27,7 @@ import '../models/loop_region.dart';
 import '../models/playlist_track.dart';
 import '../models/video_source.dart';
 import '../providers/data_provider.dart';
+import '../providers/debug_mode_provider.dart';
 import '../providers/loop_provider.dart';
 import '../providers/loudness_scan_provider.dart';
 import '../providers/mini_player_provider.dart';
@@ -71,6 +72,7 @@ import '../widgets/player/transition_stage.dart';
 import '../widgets/player/video_player_widget.dart';
 import '../widgets/practice/practice_overlay.dart';
 import '../providers/practice_provider.dart';
+import '../core/build_flavor.dart';
 import '../core/practice/chapter_parser.dart';
 import '../core/practice/region_splitter.dart';
 import '../services/youtube_service.dart';
@@ -1085,6 +1087,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   /// 「追加」のメニュー
   void _showAddRegionMenu(BuildContext anchor) {
+    // 先読みが済んでいれば数を出し、0 なら押せなくする（まだなら押してから調べる）
+    final chapters = _knownChapters();
     AppSheets.actions(
       context,
       anchor: anchor,
@@ -1097,7 +1101,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         if (_currentItem.isYouTube && _currentItem.videoId != null)
           SheetAction(
             icon: Icons.format_list_numbered,
-            label: context.l10n.chaptersImport,
+            label: chapters == null
+                ? context.l10n.chaptersImport
+                : context.l10n.chaptersImportCount(chapters.length),
+            enabled: chapters == null || chapters.isNotEmpty,
             onTap: _importChapters,
           ),
         SheetAction(
@@ -1171,16 +1178,58 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             : L10n.current.regionsAdded(added)));
   }
 
+  // --- チャプターの先読み（「追加」のメニューで数を出すため） ---
+
+  /// 説明文を取りに行った動画。取りに行くのは動画ごとに 1 回（失敗しても先読みはやり直さない）
+  String? _chapterVideoId;
+
+  /// その動画の説明文。null = まだ・取れなかった
+  String? _chapterDescription;
+
+  /// 区間の一覧を出したときに、YouTube の曲なら説明文を裏で取っておく
+  void _prefetchChapters() {
+    final item = _currentItem;
+    final videoId = item.videoId;
+    if (_isPlaylist || !item.isYouTube || videoId == null) return;
+    if (videoId == _chapterVideoId) return;
+    _chapterVideoId = videoId;
+    _chapterDescription = null;
+    YouTubeService().getDescription(videoId).then((description) {
+      if (_chapterVideoId == videoId) _chapterDescription = description;
+    });
+  }
+
+  /// 先読みした説明文のチャプター。まだ・取れなかったなら null
+  List<Chapter>? _knownChapters() {
+    final description = _chapterDescription;
+    if (description == null || _chapterVideoId != _currentItem.videoId) {
+      return null;
+    }
+    return ChapterParser.parse(
+      description,
+      durationMs: ref.read(playerProvider).state.duration.inMilliseconds,
+    );
+  }
+
   /// 動画の説明文のチャプターを区間として足す（同じ A・B の区間がもうあれば足さない）
   Future<void> _importChapters() async {
     final item = _currentItem;
     final videoId = item.videoId;
     if (_isPlaylist || videoId == null) return;
-    AppToast.instance.show(AppSnackBar.progress(context.l10n.chaptersChecking));
-    final description = await YouTubeService().getDescription(videoId);
-    if (!mounted || _currentItem.id != item.id) {
-      AppToast.instance.hide();
-      return;
+    var description = _chapterVideoId == videoId ? _chapterDescription : null;
+    if (description == null) {
+      AppToast.instance.show(
+        AppSnackBar.progress(context.l10n.chaptersChecking),
+      );
+      description = await YouTubeService().getDescription(videoId);
+      if (!mounted || _currentItem.id != item.id) {
+        AppToast.instance.hide();
+        return;
+      }
+      if (description != null) {
+        _chapterVideoId = videoId;
+        _chapterDescription = description;
+      }
     }
     if (description == null) {
       AppToast.instance.show(AppSnackBar.error(context.l10n.videoInfoFailed));
@@ -1300,6 +1349,66 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     );
   }
 
+  /// [index] の区間（と、その手前に続けて置いた区間）を手本に、後ろを曲の終わりまで同じ長さで分ける。
+  /// 切れ目は音の立ち上がりに寄せる（帯域の波形があれば）。後ろにもう区間があれば、確かめてから置き換える
+  Future<void> _splitFollowing(int index) async {
+    if (index == _activeRegionIdx) _syncRegionFromLoop();
+    final editor = _regionEditor;
+    if (index < 0 || index >= editor.regions.length) return;
+    final refs = RegionSplitter.referenceChain(editor.regions, index);
+    final whole = _wholeSongRegion();
+    if (refs.isEmpty || whole == null) return;
+    final base = refs.last;
+    final bands = WaveformCache.cachedBands(_currentItem.id);
+    final period = _tempoForRegion(base)?.periodMs;
+    // 後ろの区間（手本より後ろで始まるもの）は分け直す分に置き換える
+    final later = [
+      for (final r in editor.regions)
+        if (!refs.contains(r) &&
+            r.pointAMs != null &&
+            r.pointAMs! > base.pointAMs!)
+          r,
+    ];
+    final kept = editor.regions.length - later.length;
+    final parts = RegionSplitter.follow(
+      refs,
+      endMs: whole.pointBMs!,
+      windowMs: period == null ? 150 : (period / 4).clamp(60.0, 200.0),
+      riseNear: bands?.riseNear,
+      name: (i) => RegionEditController.defaultName(kept + i),
+    );
+    if (parts.isEmpty) {
+      AppToast.instance.show(AppSnackBar.info(context.l10n.splitFollowNothing));
+      return;
+    }
+    if (later.isNotEmpty) {
+      final ok = await AppDialogs.confirm(
+        context,
+        title: context.l10n.splitFollow,
+        message: context.l10n.splitFollowReplace(later.length),
+        confirmLabel: context.l10n.replaceVerb,
+      );
+      if (!ok || !mounted) return;
+    }
+    _stopPractice();
+    for (var i = editor.regions.length - 1; i >= 0; i--) {
+      if (later.contains(editor.regions[i])) editor.delete(i);
+    }
+    final added = editor.addAll(parts);
+    _awaitingNewRegionB = false;
+    setState(() => _activeRegionIdx = editor.selected);
+    final current = editor.current;
+    if (current != null) _loadRegion(current);
+    await _saveRegions();
+    AppToast.instance.show(
+      AppSnackBar.success(
+        added < parts.length
+            ? L10n.current.chapterRegionsAddedLimit(added)
+            : L10n.current.regionsAdded(added),
+      ),
+    );
+  }
+
   void _renameRegion(int index) async {
     final regions = _currentItem.effectiveRegions;
     if (index < 0 || index >= regions.length) return;
@@ -1376,6 +1485,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             icon: Icons.view_week_outlined,
             label: context.l10n.splitByBars,
             onTap: () => _showBarSplitMenu(index, anchor),
+          ),
+        if (RegionSequence.isPlayable(regions[index]))
+          SheetAction(
+            icon: Icons.east,
+            label: context.l10n.splitFollow,
+            onTap: () => _splitFollowing(index),
           ),
         SheetAction(
           icon: Icons.clear,
@@ -2310,6 +2425,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
             : null,
         hideVideo: _hideVideo,
         onHideVideoChanged: _setHideVideo,
+        showPractice: !BuildFlavor.store && ref.read(debugModeProvider),
         practicing: ref.read(practiceProvider) != null,
         onTogglePractice: RegionSequence.playableIndexes(
                     _currentItem.effectiveRegions)
@@ -2354,6 +2470,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   /// 開閉できる AB 区間の一覧（共通部品）。行: 全体 / 各区間
   Widget _buildRegionPanel(List<LoopRegion> regions) {
+    _prefetchChapters();
     return RegionPanel(
       key: const ValueKey('regionPanel'),
       regions: regions,

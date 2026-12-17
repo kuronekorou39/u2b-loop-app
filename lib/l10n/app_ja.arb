@@ -208,10 +208,18 @@
   "chaptersNone": "チャプターがありません",
   "verseAutoRestored": "1番を自動に戻しました",
   "chaptersImport": "チャプターを取り込む",
+  "chaptersImportCount": "チャプターを取り込む（{count}）",
+  "@chaptersImportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "splitWholeByBars": "曲全体を小節で分ける",
   "removeFromPlaylist": "プレイリストから削除",
   "regionSaved": "区間を登録しました",
-  "regionAddHere": "今の位置から追加",
+  "regionAddHere": "今の再生位置から追加",
   "splitIntoN": "{n} つに分ける",
   "@splitIntoN": {
     "placeholders": {
@@ -234,6 +242,16 @@
   "clear": "クリア",
   "wholeSong": "全体",
   "splitEqually": "等分",
+  "splitFollow": "これを手本に続きを分ける",
+  "splitFollowNothing": "後ろに分けるところがありません",
+  "splitFollowReplace": "後ろにある区間 {count} 個を、新しく分けたものに置き換えます",
+  "@splitFollowReplace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "delete": "削除",
   "chainShort": "連続",
   "regionShort": "区間",

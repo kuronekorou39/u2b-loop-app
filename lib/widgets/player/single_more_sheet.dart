@@ -19,9 +19,13 @@ class SingleMoreSheet extends ConsumerStatefulWidget {
     this.onExport,
     required this.hideVideo,
     required this.onHideVideoChanged,
+    this.showPractice = false,
     this.practicing = false,
     this.onTogglePractice,
   });
+
+  /// 練習のタイルを出すか。練習はまだ作り込み中なので、デバッグモードの間だけ（ストア用には無い）
+  final bool showPractice;
 
   /// 練習モードの入り切り。null なら押せない（A・B のそろった区間が無い）
   final bool practicing;
@@ -113,16 +117,17 @@ class _SingleMoreSheetState extends ConsumerState<SingleMoreSheet> {
                   widget.onHideVideoChanged(_hideVideo);
                 },
               ),
-              MoreTile(
-                icon: Icons.school_outlined,
-                label: context.l10n.practice,
-                active: widget.practicing,
-                enabled: widget.onTogglePractice != null,
-                onTap: () {
-                  Navigator.pop(context);
-                  widget.onTogglePractice?.call();
-                },
-              ),
+              if (widget.showPractice)
+                MoreTile(
+                  icon: Icons.school_outlined,
+                  label: context.l10n.practice,
+                  active: widget.practicing,
+                  enabled: widget.onTogglePractice != null,
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onTogglePractice?.call();
+                  },
+                ),
               MoreTile(icon: deviceIcon, label: context.l10n.audioOutput, value: deviceLabel),
             ]),
           ],

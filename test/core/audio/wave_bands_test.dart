@@ -51,4 +51,32 @@ void main() {
     expect(back.high, b.high);
     expect(WaveBands.decode(Uint8List(3)), isNull);
   });
+
+  group('riseNear', () {
+    // 1 点 50ms。60 点目（3000ms）で中音が急に大きくなる
+    WaveBands steps(Map<int, int> rises) {
+      final mid = Uint8List(200);
+      var v = 10;
+      for (var i = 0; i < mid.length; i++) {
+        v = rises[i] ?? v;
+        mid[i] = v;
+      }
+      return WaveBands(stepMs: 50, low: Uint8List(200), mid: mid, high: Uint8List(200));
+    }
+
+    test('見込みの近くの立ち上がりに寄せる', () {
+      final b = steps({60: 200, 64: 10});
+      final t = b.riseNear(3100, 150)!;
+      expect(t, closeTo(3000 + 46, 1));
+    });
+
+    test('窓の外の立ち上がりは拾わない', () {
+      final b = steps({60: 200, 64: 10});
+      expect(b.riseNear(3500, 150), isNull);
+    });
+
+    test('平らなところでは null', () {
+      expect(steps({}).riseNear(3000, 150), isNull);
+    });
+  });
 }

@@ -250,6 +250,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chaptersImport => 'Import chapters';
 
   @override
+  String chaptersImportCount(int count) {
+    return 'Import chapters ($count)';
+  }
+
+  @override
   String get splitWholeByBars => 'Split whole song by bars';
 
   @override
@@ -259,7 +264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regionSaved => 'Section saved';
 
   @override
-  String get regionAddHere => 'Add from current position';
+  String get regionAddHere => 'Add from playback position';
 
   @override
   String splitIntoN(int n) {
@@ -307,6 +312,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitEqually => 'Split evenly';
+
+  @override
+  String get splitFollow => 'Split the rest like this';
+
+  @override
+  String get splitFollowNothing => 'Nothing left to split after this';
+
+  @override
+  String splitFollowReplace(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count sections after this will be replaced',
+      one: 'The section after this will be replaced',
+    );
+    return '$_temp0 with the new split';
+  }
 
   @override
   String get delete => 'Delete';

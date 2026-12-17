@@ -217,6 +217,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chaptersImport => 'チャプターを取り込む';
 
   @override
+  String chaptersImportCount(int count) {
+    return 'チャプターを取り込む（$count）';
+  }
+
+  @override
   String get splitWholeByBars => '曲全体を小節で分ける';
 
   @override
@@ -226,7 +231,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get regionSaved => '区間を登録しました';
 
   @override
-  String get regionAddHere => '今の位置から追加';
+  String get regionAddHere => '今の再生位置から追加';
 
   @override
   String splitIntoN(int n) {
@@ -274,6 +279,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get splitEqually => '等分';
+
+  @override
+  String get splitFollow => 'これを手本に続きを分ける';
+
+  @override
+  String get splitFollowNothing => '後ろに分けるところがありません';
+
+  @override
+  String splitFollowReplace(int count) {
+    return '後ろにある区間 $count 個を、新しく分けたものに置き換えます';
+  }
 
   @override
   String get delete => '削除';
