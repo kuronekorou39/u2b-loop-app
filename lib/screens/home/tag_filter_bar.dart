@@ -14,6 +14,7 @@ import '../../widgets/tag_chip.dart';
 /// [onClosed] はシートを閉じたあと（検索欄のフォーカスを外すなど）
 Future<void> showTagFilterSheet(BuildContext context, WidgetRef ref, List<Tag> tags,
     {VoidCallback? onClosed}) {
+  ref.invalidate(cachedVideoIdsProvider);
   return AppSheets.show<void>(
     context,
     builder: (_) => _TagFilterSheet(tags: tags, initial: ref.read(tagFilterProvider)),
@@ -137,6 +138,12 @@ class _TagFilterSheetState extends ConsumerState<_TagFilterSheet> {
               padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
               children: [
                 _tile(
+                  id: ItemFilter.offlineId,
+                  title: context.l10n.offlinePlayable,
+                  leading:
+                      const Icon(Icons.offline_pin_outlined, size: AppIconSizes.md),
+                ),
+                _tile(
                   id: ItemFilter.untaggedId,
                   title: context.l10n.untagged,
                   leading: const Icon(Icons.label_off, size: AppIconSizes.md),
@@ -222,6 +229,9 @@ class SelectedTagBar extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (filter.containsKey(ItemFilter.offlineId))
+                  chip(Tag(id: ItemFilter.offlineId, name: context.l10n.offlinePlayable),
+                      filter[ItemFilter.offlineId]!),
                 if (filter.containsKey(ItemFilter.untaggedId))
                   chip(Tag(id: ItemFilter.untaggedId, name: context.l10n.untagged),
                       filter[ItemFilter.untaggedId]!),

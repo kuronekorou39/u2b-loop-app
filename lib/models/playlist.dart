@@ -68,13 +68,18 @@ class Playlist {
       item.isReady && item.tagIds.any(tagIds.contains);
 
   /// 自動で入れるタグに合わせて中身を直す。変わったら true。
-  /// - 当てはまる曲で、まだ入っておらず外されてもいない曲を末尾に足す（[items] の並び順）
+  /// - 当てはまる曲で、まだ入っておらず外されてもいない曲を末尾に足す（追加した順 =
+  ///   [LoopItem.addedOrder]。YouTube のプレイリストから取り込んだ曲はその並び）
   /// - タグで入った曲のうち、もう当てはまらない曲を抜く（手で足した曲は残す）
   bool syncTagItems(Iterable<LoopItem> items) {
     if (tagIds.isEmpty && tagItemIds.isEmpty && excludedItemIds.isEmpty) {
       return false;
     }
-    final matched = [for (final i in items) if (matchesTags(i)) i.id];
+    final matched = [
+      for (final i in [for (final i in items) if (matchesTags(i)) i]
+        ..sort(LoopItem.addedOrder))
+        i.id
+    ];
     final matchedSet = matched.toSet();
     var changed = false;
     for (final id in tagItemIds.where((id) => !matchedSet.contains(id)).toList()) {

@@ -1994,6 +1994,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deletePlaylist => 'プレイリストを削除';
 
   @override
+  String get sortByAdded => '追加した順に並べ替え';
+
+  @override
+  String get sortByTitleNumber => '曲名の順に並べ替え';
+
+  @override
+  String get sorted => '並べ替えました';
+
+  @override
+  String get offlinePlayable => '通信なしで聴ける曲';
+
+  @override
+  String get createFromOffline => '通信なしで聴ける曲から作る';
+
+  @override
+  String get offlineEmpty => '通信なしで聴ける曲がまだありません';
+
+  @override
   String get sortByMatch => '相性順に並べ替え';
 
   @override

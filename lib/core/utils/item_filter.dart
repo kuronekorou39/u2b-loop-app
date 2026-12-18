@@ -29,8 +29,27 @@ class ItemFilter {
 
   static const untaggedId = '__untagged__';
 
-  static List<LoopItem> byTags(List<LoopItem> items, Map<String, bool> filter) {
+  /// 通信なしで聴ける曲（端末のファイル・保存した曲・自動キャッシュに映像がある曲）を指す
+  /// 特別なキー。タグとは別の条件で、含む = それだけ、除外 = それ以外だけ（タグと AND）
+  static const offlineId = '__offline__';
+
+  /// 通信なしで聴けるか。[cachedVideoIds] は自動キャッシュに映像がある動画
+  static bool playableOffline(LoopItem item, Set<String> cachedVideoIds) =>
+      item.isLocal ||
+      item.isCached ||
+      (item.videoId != null && cachedVideoIds.contains(item.videoId));
+
+  static List<LoopItem> byTags(List<LoopItem> items, Map<String, bool> filter,
+      {Set<String> cachedVideoIds = const {}}) {
     if (filter.isEmpty) return items;
+    final offline = filter[offlineId];
+    if (offline != null) {
+      items = items
+          .where((i) => playableOffline(i, cachedVideoIds) == offline)
+          .toList();
+      filter = Map.of(filter)..remove(offlineId);
+      if (filter.isEmpty) return items;
+    }
     final include = {
       for (final e in filter.entries)
         if (e.value && e.key != untaggedId) e.key,
@@ -83,7 +102,11 @@ class ItemFilter {
     String query = '',
     ItemSortField sort = ItemSortField.updated,
     bool descending = true,
+    Set<String> cachedVideoIds = const {},
   }) =>
-      sorted(bySearch(byTags(items, tagFilter), query), sort,
+      sorted(
+          bySearch(
+              byTags(items, tagFilter, cachedVideoIds: cachedVideoIds), query),
+          sort,
           descending: descending);
 }

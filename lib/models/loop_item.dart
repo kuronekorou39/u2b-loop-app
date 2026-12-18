@@ -213,6 +213,13 @@ class LoopItem {
 
   bool get isUnplayable => unplayableReason != null;
 
+  /// 追加した順（古い順）。同じ時刻なら ID（作った順に増える）で決める。
+  /// YouTube のプレイリストから取り込んだ曲は、取り込むときに時刻を 1ms ずつずらして並びを残す
+  static int addedOrder(LoopItem a, LoopItem b) {
+    final c = a.createdAt.compareTo(b.createdAt);
+    return c != 0 ? c : a.id.compareTo(b.id);
+  }
+
   /// テンポの区切りごとの拍の格子（[tempoSections] と同じ並び、1 つにつき
   /// [bpm, offsetMs, confidence, downbeatMs, downbeatConfidence] の 5 つ。小節頭が無ければ −1、
   /// 格子が無ければ bpm が 0）。null = テンポが一定か未計測

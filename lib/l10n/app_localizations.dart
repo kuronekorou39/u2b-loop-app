@@ -3584,6 +3584,42 @@ abstract class AppLocalizations {
   /// **'プレイリストを削除'**
   String get deletePlaylist;
 
+  /// No description provided for @sortByAdded.
+  ///
+  /// In ja, this message translates to:
+  /// **'追加した順に並べ替え'**
+  String get sortByAdded;
+
+  /// No description provided for @sortByTitleNumber.
+  ///
+  /// In ja, this message translates to:
+  /// **'曲名の順に並べ替え'**
+  String get sortByTitleNumber;
+
+  /// No description provided for @sorted.
+  ///
+  /// In ja, this message translates to:
+  /// **'並べ替えました'**
+  String get sorted;
+
+  /// No description provided for @offlinePlayable.
+  ///
+  /// In ja, this message translates to:
+  /// **'通信なしで聴ける曲'**
+  String get offlinePlayable;
+
+  /// No description provided for @createFromOffline.
+  ///
+  /// In ja, this message translates to:
+  /// **'通信なしで聴ける曲から作る'**
+  String get createFromOffline;
+
+  /// No description provided for @offlineEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'通信なしで聴ける曲がまだありません'**
+  String get offlineEmpty;
+
   /// No description provided for @sortByMatch.
   ///
   /// In ja, this message translates to:

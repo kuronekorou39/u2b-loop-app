@@ -6,6 +6,7 @@ import '../core/l10n.dart';
 import '../core/audio/track_compatibility.dart';
 import '../core/constants.dart';
 import '../widgets/reorder_handle.dart';
+import '../core/utils/natural_compare.dart';
 import '../widgets/playlist_cover.dart';
 import '../widgets/selection_mark.dart';
 import '../core/storage/app_boxes.dart';
@@ -130,6 +131,22 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         unknown > 0
             ? L10n.current.sortedByMatchUnknown(unknown)
             : L10n.current.sortedByMatch));
+  }
+
+  /// 追加した順（YouTube のプレイリストから取り込んだ曲はその並び）か、曲名の番号順に並べ替える
+  void _sortBy(Playlist pl, List<LoopItem> items, {required bool byTitle}) {
+    final sorted = List<LoopItem>.of(items)
+      ..sort(byTitle
+          ? (a, b) {
+              final c = naturalCompare(a.title, b.title);
+              return c != 0 ? c : LoopItem.addedOrder(a, b);
+            }
+          : LoopItem.addedOrder);
+    final ids = sorted.map((e) => e.id).toList();
+    final orphans = pl.itemIds.where((id) => !ids.contains(id)).toList();
+    pl.itemIds = [...ids, ...orphans];
+    ref.read(playlistsProvider.notifier).update(pl);
+    _toast(AppSnackBar.success(context.l10n.sorted));
   }
 
   void _sharePlaylist(Playlist pl, List<LoopItem> items) {
@@ -487,6 +504,18 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                         enabled: unanalyzed > 0 && bulk == null && !restoring,
                         onTap: () => _analyzeUnanalyzed(pl, items),
                       ),
+                      if (items.length > 1) ...[
+                        SheetAction(
+                          icon: Icons.history,
+                          label: context.l10n.sortByAdded,
+                          onTap: () => _sortBy(pl, items, byTitle: false),
+                        ),
+                        SheetAction(
+                          icon: Icons.sort_by_alpha,
+                          label: context.l10n.sortByTitleNumber,
+                          onTap: () => _sortBy(pl, items, byTitle: true),
+                        ),
+                      ],
                       SheetAction(
                         icon: Icons.join_inner,
                         label: context.l10n.sortByMatch,

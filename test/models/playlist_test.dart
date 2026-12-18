@@ -89,6 +89,22 @@ void main() {
       expect(pl.excludedItemIds, isEmpty);
     });
 
+    test('並べる順は渡された順でなく追加した順（取り込んだアルバムの曲順）', () {
+      final t0 = DateTime(2026, 12, 18);
+      LoopItem at(String id, int ms) => LoopItem(
+          id: id,
+          title: id,
+          uri: id,
+          sourceType: SourceTypes.youtube,
+          tagIds: ['album'],
+          createdAt: t0.add(Duration(milliseconds: ms)),
+          updatedAt: t0.add(Duration(days: 1, milliseconds: -ms)));
+      final pl = Playlist(id: 'p', name: 'PL', tagIds: ['album']);
+      // 一覧は更新が新しい順（= 取り込みの逆順）で渡ってくる
+      pl.syncTagItems([at('3', 2), at('2', 1), at('1', 0)]);
+      expect(pl.itemIds, ['1', '2', '3']);
+    });
+
     test('変わらなければ false', () {
       final pl = Playlist(id: 'p', name: 'PL', tagIds: ['rock']);
       pl.syncTagItems([_song('a', ['rock'])]);

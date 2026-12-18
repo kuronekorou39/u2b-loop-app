@@ -31,6 +31,39 @@ void main() {
 
   List<String> ids(List<LoopItem> l) => l.map((i) => i.id).toList();
 
+  group('通信なしで聴ける曲（offlineId）', () {
+    LoopItem yt(String id, String videoId, {List<String> tags = const []}) =>
+        LoopItem(
+            id: id,
+            title: id,
+            uri: '',
+            sourceType: 'youtube',
+            videoId: videoId,
+            tagIds: tags);
+    final cached = yt('cached', 'v1', tags: ['r']);
+    final stream = yt('stream', 'v2', tags: ['r']);
+    final local = item('local');
+    final list = [cached, stream, local];
+
+    test('含むは端末のファイルと自動キャッシュに映像がある曲、除外はそれ以外', () {
+      expect(
+          ids(ItemFilter.byTags(list, {ItemFilter.offlineId: true},
+              cachedVideoIds: {'v1'})),
+          ['cached', 'local']);
+      expect(
+          ids(ItemFilter.byTags(list, {ItemFilter.offlineId: false},
+              cachedVideoIds: {'v1'})),
+          ['stream']);
+    });
+
+    test('タグとは AND', () {
+      expect(
+          ids(ItemFilter.byTags(list, {ItemFilter.offlineId: true, 'r': true},
+              cachedVideoIds: {'v1'})),
+          ['cached']);
+    });
+  });
+
   group('ItemFilter.byTags', () {
     test('無指定なら全部', () {
       expect(ItemFilter.byTags(all, {}), all);

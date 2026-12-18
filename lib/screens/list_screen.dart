@@ -382,6 +382,9 @@ class _ListScreenState extends ConsumerState<ListScreen>
 
     final items = ItemFilter.apply(allItems,
         tagFilter: filterTagIds,
+        cachedVideoIds: filterTagIds.containsKey(ItemFilter.offlineId)
+            ? ref.watch(cachedVideoIdsProvider).valueOrNull ?? const {}
+            : const {},
         query: _searchQuery,
         sort: _sortField,
         descending: _sortDescending);

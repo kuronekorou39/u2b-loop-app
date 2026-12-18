@@ -10,10 +10,12 @@ import '../../core/ui/app_dialogs.dart';
 import '../../core/ui/app_sheets.dart';
 import '../../core/ui/app_snack_bar.dart';
 import '../../core/utils/id_generator.dart';
+import '../../core/utils/item_filter.dart';
 import '../../models/loop_item.dart';
 import '../../models/playlist.dart';
 import '../../models/tag.dart';
 import '../../providers/data_provider.dart';
+import '../../services/playback/media_cache.dart';
 import '../../widgets/drag_reorder_grid.dart';
 import '../../widgets/now_playing_mark.dart';
 import '../../widgets/playlist_cover.dart';
@@ -57,15 +59,22 @@ class PlaylistTab extends ConsumerWidget {
   /// 空で作ったときの名前（名前は後から変えられるので、作るときには聞かない）
   static String get newPlaylistName => L10n.current.newPlaylist;
 
-  /// FAB の「プレイリストを作成」。空で作るか、タグから作るかを選ぶ
+  /// FAB の「プレイリストを作成」。空で作るか、タグから作るか、通信なしで聴ける曲から作るかを選ぶ
   static Future<void> createPlaylist(BuildContext context, WidgetRef ref) async {
-    final fromTags = await _showCreateDialog(context);
-    if (fromTags == null || !context.mounted) return;
+    final how = await _showCreateDialog(context);
+    if (how == null || !context.mounted) return;
     final notifier = ref.read(playlistsProvider.notifier);
-    if (!fromTags) {
-      await notifier.add(Playlist(id: IdGenerator.next(), name: newPlaylistName));
-      return;
+    switch (how) {
+      case _CreateFrom.empty:
+        await notifier.add(Playlist(id: IdGenerator.next(), name: newPlaylistName));
+        return;
+      case _CreateFrom.offline:
+        await _createFromOffline(context, ref);
+        return;
+      case _CreateFrom.tags:
+        break;
     }
+    if (!context.mounted) return;
     final tags = ref.read(tagsProvider);
     if (tags.isEmpty) {
       AppToast.instance.show(AppSnackBar.info(context.l10n.tagsEmpty));
@@ -92,10 +101,35 @@ class PlaylistTab extends ConsumerWidget {
     await notifier.setTags(id, result);
   }
 
-  /// 作り方を選ぶ。false = 空で作る、true = タグから作る、null = やめた
-  static Future<bool?> _showCreateDialog(BuildContext context) {
+  /// 通信なしで聴ける曲（端末のファイル・保存した曲・自動キャッシュ）を、追加した順に入れて作る。
+  /// その時点の曲で作るだけで、あとからキャッシュが増減しても中身は変わらない
+  static Future<void> _createFromOffline(
+      BuildContext context, WidgetRef ref) async {
+    final cached = await MediaCache.cachedVideoIds();
+    final items = ref
+        .read(loopItemsProvider)
+        .where((i) => i.isReady && ItemFilter.playableOffline(i, cached))
+        .toList()
+      ..sort(LoopItem.addedOrder);
+    if (items.isEmpty) {
+      AppToast.instance.show(AppSnackBar.info(L10n.current.offlineEmpty));
+      return;
+    }
+    final notifier = ref.read(playlistsProvider.notifier);
+    final id = IdGenerator.next();
+    await notifier.add(Playlist(
+        id: id,
+        name: AppLimits.clip(
+            L10n.current.offlinePlayable, AppLimits.playlistNameMaxLength)));
+    await notifier.addItems(id, [for (final i in items) i.id]);
+    AppToast.instance
+        .show(AppSnackBar.success(L10n.current.addedCount(items.length)));
+  }
+
+  /// 作り方を選ぶ。null = やめた
+  static Future<_CreateFrom?> _showCreateDialog(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return showDialog<bool>(
+    return showDialog<_CreateFrom>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(context.l10n.createPlaylist, style: textTheme.displaySmall),
@@ -109,13 +143,20 @@ class PlaylistTab extends ConsumerWidget {
                 leading:
                     const Icon(Icons.playlist_add, color: AppTheme.accentGreen),
                 title: Text(context.l10n.createEmpty, style: textTheme.bodyLarge),
-                onTap: () => Navigator.pop(ctx, false),
+                onTap: () => Navigator.pop(ctx, _CreateFrom.empty),
               ),
               ListTile(
                 leading:
                     const Icon(Icons.label_outline, color: AppTheme.accentGreen),
                 title: Text(context.l10n.createFromTags, style: textTheme.bodyLarge),
-                onTap: () => Navigator.pop(ctx, true),
+                onTap: () => Navigator.pop(ctx, _CreateFrom.tags),
+              ),
+              ListTile(
+                leading: const Icon(Icons.offline_pin_outlined,
+                    color: AppTheme.accentGreen),
+                title: Text(context.l10n.createFromOffline,
+                    style: textTheme.bodyLarge),
+                onTap: () => Navigator.pop(ctx, _CreateFrom.offline),
               ),
             ],
           ),
@@ -524,3 +565,6 @@ class _Thumb extends StatelessWidget {
     );
   }
 }
+
+/// プレイリストの作り方
+enum _CreateFrom { empty, tags, offline }

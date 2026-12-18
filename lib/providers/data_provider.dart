@@ -21,6 +21,7 @@ import '../models/loop_region.dart';
 import '../models/playlist.dart' as app;
 import '../models/tag.dart';
 import '../services/cache_service.dart';
+import '../services/playback/media_cache.dart';
 import '../services/local_media_import.dart';
 import '../services/share_service.dart';
 import '../services/thumbnail_service.dart';
@@ -637,11 +638,16 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
     String? tagId,
   }) async {
     final addedIds = <String>[];
+    // 追加した時刻を 1ms ずつずらし、取り込み元の並び（アルバムの曲順など）を残す
+    final base = DateTime.now();
     for (final v in videos) {
       if (_box.values.any((i) => i.videoId == v.videoId)) continue;
       final id = IdGenerator.next();
+      final at = base.add(Duration(milliseconds: addedIds.length));
       final item = LoopItem(
         id: id,
+        createdAt: at,
+        updatedAt: at,
         title: v.title,
         uri: '',
         sourceType: SourceTypes.youtube,
@@ -974,6 +980,11 @@ class TagsNotifier extends StateNotifier<List<Tag>> {
 
 /// タグフィルター: キー=タグID, 値=true(含む)/false(除外)
 final tagFilterProvider = StateProvider<Map<String, bool>>((ref) => {});
+
+/// 自動キャッシュに映像がある動画の ID（絞り込み「通信なしで聴ける曲」用）。
+/// キャッシュは裏で増減するので、絞り込みのシートを開くときに読み直す
+final cachedVideoIdsProvider =
+    FutureProvider<Set<String>>((ref) => MediaCache.cachedVideoIds());
 
 // --- Playlist ---
 

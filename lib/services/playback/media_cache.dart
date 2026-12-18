@@ -116,6 +116,21 @@ class MediaCache {
     return null;
   }
 
+  /// 映像が残っている動画の ID（絞り込み「通信なしで聴ける曲」用。使った順は変えない）
+  static Future<Set<String>> cachedVideoIds() async {
+    final ids = <String>{};
+    try {
+      final d = await dir();
+      await for (final e in d.list()) {
+        if (e is! File) continue;
+        final m = _videoName.firstMatch(_name(e.path));
+        if (m == null || !await isComplete(e)) continue;
+        ids.add(m.group(1)!);
+      }
+    } catch (_) {}
+    return ids;
+  }
+
   /// 再生に使っている一体型（[YouTubeService.pickStreamUrl] と同じ選び方）を落とす。
   /// 残っていれば即返す。一体型が無い・長すぎる・落とせない時は null
   static Future<String?> fetchVideo(

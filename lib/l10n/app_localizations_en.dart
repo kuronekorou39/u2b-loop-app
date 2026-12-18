@@ -2106,6 +2106,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePlaylist => 'Delete playlist';
 
   @override
+  String get sortByAdded => 'Sort by date added';
+
+  @override
+  String get sortByTitleNumber => 'Sort by title';
+
+  @override
+  String get sorted => 'Sorted';
+
+  @override
+  String get offlinePlayable => 'Playable offline';
+
+  @override
+  String get createFromOffline => 'From songs playable offline';
+
+  @override
+  String get offlineEmpty => 'No songs are playable offline yet';
+
+  @override
   String get sortByMatch => 'Sort for mixing';
 
   @override
