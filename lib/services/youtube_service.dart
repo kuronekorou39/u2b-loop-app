@@ -147,8 +147,15 @@ class YouTubeService {
   /// muxed は 360p しか配られず音声も 96kbps なので、音声は別途 HqAudio が
   /// 音声専用ストリームを落として重ねる（ここで選ぶのは映像の土台）
   static String pickStreamUrl(StreamManifest manifest) {
+    final stream = pickVideoStream(manifest);
+    if (stream == null) throw Exception(L10n.current.noPlayableStream);
+    return stream.url.toString();
+  }
+
+  /// [pickStreamUrl] が選ぶストリーム（自動キャッシュも同じものを落とす）。無ければ null
+  static VideoStreamInfo? pickVideoStream(StreamManifest manifest) {
     final muxed = manifest.muxed.sortByVideoQuality();
-    if (muxed.isNotEmpty) return muxed.last.url.toString();
+    if (muxed.isNotEmpty) return muxed.last;
     final list = manifest.videoOnly.toList();
     final i = pickVideoOnlyIndex([
       for (final v in list)
@@ -158,8 +165,7 @@ class YouTubeService {
           avc: v.videoCodec.startsWith('avc'),
         ),
     ]);
-    if (i < 0) throw Exception(L10n.current.noPlayableStream);
-    return list[i].url.toString();
+    return i < 0 ? null : list[i];
   }
 
   /// 映像専用の選び方（純粋な計算。テスト用に分けてある）。

@@ -120,8 +120,7 @@ class HqAudio {
 
   /// ファイル名は `<videoId>.<itag>.<kbps>k[.long].<mp4|webm>`。
   /// 素性を画面に出すため（[labelFor]）、名前に埋めておく。`.long` は長い曲の印（[MediaCache]）
-  static final _fileName =
-      RegExp(r'^([^.]+)\.(\d+)\.(\d+)k(\.long)?\.(mp4|webm)$');
+  static final _fileName = MediaCache.audioName;
 
   static String fileNameFor(String videoId, AudioOnlyStreamInfo info) {
     final long = MediaCache.isTooLong(MediaCache.estimateDuration(

@@ -7,8 +7,13 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 import '../../core/storage/app_boxes.dart';
 import '../ranged_downloader.dart';
+import '../youtube_service.dart';
 
 /// 一度開いた YouTube の曲の映像（一体型 360p）と高音質の音声を、しばらく端末に残す。
+///
+/// 一体型を配らない動画は、再生に使う映像専用（音なし）を残す。開くときは残した音声と
+/// 組にする（音声が無ければ使わない）。映像が無く音声だけ残っている曲も、通信できない
+/// ときは音声だけで鳴らす（[MediaOpener]）。どれかが残っていれば「通信なしで聴ける曲」
 ///
 /// - 2 回目以降は通信なしで開ける。AB ループで A 点へ戻るたびの Range 要求が無くなり、
 ///   ストリーム URL の失効（数時間）で途中から再生できなくなる経路も消える
@@ -92,22 +97,41 @@ class MediaCache {
 
   // ---- 映像 ----
 
-  /// 映像のファイル名 `<videoId>.v<itag>.mp4`
-  static final _videoName = RegExp(r'^([^.]+)\.v(\d+)\.mp4$');
+  /// 映像のファイル名 `<videoId>.v<itag>.<mp4|webm>`
+  static final _videoName = RegExp(r'^([^.]+)\.v(\d+)\.(mp4|webm)$');
 
-  static String videoFileName(String videoId, int itag) =>
-      '$videoId.v$itag.mp4';
+  static String videoFileName(String videoId, int itag, [String ext = 'mp4']) =>
+      '$videoId.v$itag.$ext';
+
+  /// 高音質の音声のファイル名 `<videoId>.<itag>.<kbps>k[.long].<mp4|webm>`（[HqAudio] が付ける）
+  static final audioName =
+      RegExp(r'^([^.]+)\.(\d+)\.(\d+)k(\.long)?\.(mp4|webm)$');
+
+  /// 音の入った一体型の itag（360p と、昔の動画に残る 720p）
+  static const _muxedItags = {'18', '22'};
+
+  /// [path] がこのキャッシュの音の無い映像（映像専用）か
+  static bool isSilentVideo(String path) {
+    final m = _videoName.firstMatch(_name(path));
+    return m != null && !_muxedItags.contains(m.group(2));
+  }
+
+  /// [path] がこのキャッシュの音声だけのファイルか
+  static bool isAudioFile(String path) => audioName.hasMatch(_name(path));
 
   static final _inFlight = <String, Future<String?>>{};
 
-  /// 映像が残っていればそのパス（通信なし）。使った順を保つため触っておく
-  static Future<String?> existingVideo(String videoId) async {
+  /// 映像が残っていればそのパス（通信なし）。使った順を保つため触っておく。
+  /// 音の無い映像（[isSilentVideo]）は [silentOk] のときだけ返す
+  static Future<String?> existingVideo(String videoId,
+      {bool silentOk = false}) async {
     try {
       final d = await dir();
       await for (final e in d.list()) {
         if (e is! File) continue;
         final m = _videoName.firstMatch(_name(e.path));
         if (m == null || m.group(1) != videoId) continue;
+        if (!silentOk && isSilentVideo(e.path)) continue;
         if (!await isComplete(e)) continue;
         await touch(e.path);
         return e.path;
@@ -116,23 +140,33 @@ class MediaCache {
     return null;
   }
 
-  /// 映像が残っている動画の ID（絞り込み「通信なしで聴ける曲」用。使った順は変えない）
+  /// 通信なしで鳴らせる動画の ID（絞り込み「通信なしで聴ける曲」用。使った順は変えない）。
+  /// 音の入った映像か、音声が残っているもの（音の無い映像だけでは鳴らない）
   static Future<Set<String>> cachedVideoIds() async {
-    final ids = <String>{};
+    final names = <String>[];
     try {
       final d = await dir();
       await for (final e in d.list()) {
-        if (e is! File) continue;
-        final m = _videoName.firstMatch(_name(e.path));
-        if (m == null || !await isComplete(e)) continue;
-        ids.add(m.group(1)!);
+        if (e is File && await isComplete(e)) names.add(_name(e.path));
       }
     } catch (_) {}
+    return playableIds(names);
+  }
+
+  /// ファイル名の一覧から、通信なしで鳴らせる動画の ID（純粋な計算。テスト用に分けてある）
+  static Set<String> playableIds(Iterable<String> names) {
+    final ids = <String>{};
+    for (final name in names) {
+      final v = _videoName.firstMatch(name);
+      if (v != null && !_muxedItags.contains(v.group(2))) continue;
+      final id = (v ?? audioName.firstMatch(name))?.group(1);
+      if (id != null) ids.add(id);
+    }
     return ids;
   }
 
-  /// 再生に使っている一体型（[YouTubeService.pickStreamUrl] と同じ選び方）を落とす。
-  /// 残っていれば即返す。一体型が無い・長すぎる・落とせない時は null
+  /// 再生に使っている映像（[YouTubeService.pickStreamUrl] と同じ選び方。一体型が無ければ
+  /// 音の無い映像専用）を落とす。残っていれば即返す。長すぎる・落とせない時は null
   static Future<String?> fetchVideo(
     String videoId,
     StreamManifest manifest, {
@@ -153,11 +187,10 @@ class MediaCache {
     StreamManifest manifest,
     bool Function()? isCancelled,
   ) async {
-    final ready = await existingVideo(videoId);
+    final ready = await existingVideo(videoId, silentOk: true);
     if (ready != null) return ready;
-    final muxed = manifest.muxed.sortByVideoQuality();
-    if (muxed.isEmpty) return null;
-    final info = muxed.last;
+    final info = YouTubeService.pickVideoStream(manifest);
+    if (info == null) return null;
     final length =
         estimateDuration(info.size.totalBytes, info.bitrate.bitsPerSecond);
     if (isTooLong(length)) {
@@ -165,7 +198,8 @@ class MediaCache {
       return null;
     }
     final d = await dir();
-    final file = File('${d.path}/${videoFileName(videoId, info.tag)}');
+    final file = File(
+        '${d.path}/${videoFileName(videoId, info.tag, info.container.name)}');
     final part = File('${file.path}.part');
     final state = await RangedDownloader.download(
       info.url.toString(),

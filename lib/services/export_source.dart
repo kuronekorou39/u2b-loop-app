@@ -9,6 +9,7 @@ import '../models/loop_item.dart';
 import 'cache_service.dart';
 import 'export_service.dart';
 import 'playback/hq_audio.dart';
+import 'playback/media_cache.dart';
 import 'ranged_downloader.dart';
 import 'youtube_client_info.dart';
 import 'youtube_http.dart';
@@ -103,8 +104,10 @@ class ExportSource {
       return ExportInput(fallbackUri);
     }
     // 一体型が無い動画は [fallbackUri] に音が無い。360p でも結合し、失敗したら無音で
-    // 書き出さずに例外にする
-    final silent = YouTubeService.isVideoOnlyUrl(fallbackUri);
+    // 書き出さずに例外にする。自動キャッシュの音の無い映像・音声だけで鳴らしているときも同じ
+    final silent = YouTubeService.isVideoOnlyUrl(fallbackUri) ||
+        MediaCache.isSilentVideo(fallbackUri) ||
+        MediaCache.isAudioFile(fallbackUri);
     // 音質「標準」: 一体型（96kbps）からそのまま切り出す
     if (format == ExportFormat.audioOnly && !hqAudio && !silent) {
       return ExportInput(fallbackUri);

@@ -55,4 +55,38 @@ void main() {
     ], 1 << 62);
     expect(out, isEmpty);
   });
+
+  group('通信なしで鳴らせるもの', () {
+    test('音の無い映像（映像専用）を見分ける', () {
+      expect(MediaCache.isSilentVideo('/c/media_cache/abc.v18.mp4'), isFalse);
+      expect(MediaCache.isSilentVideo('/c/media_cache/abc.v22.mp4'), isFalse);
+      expect(MediaCache.isSilentVideo('/c/media_cache/abc.v135.mp4'), isTrue);
+      expect(MediaCache.isSilentVideo('/c/media_cache/abc.v244.webm'), isTrue);
+      expect(MediaCache.isSilentVideo('/c/media_cache/abc.140.129k.mp4'),
+          isFalse);
+      expect(MediaCache.isSilentVideo('https://x.googlevideo.com/v?itag=135'),
+          isFalse);
+    });
+
+    test('音声だけのファイルを見分ける', () {
+      expect(MediaCache.isAudioFile('/c/media_cache/abc.140.129k.mp4'), isTrue);
+      expect(MediaCache.isAudioFile('/c/media_cache/abc.251.141k.long.webm'),
+          isTrue);
+      expect(MediaCache.isAudioFile('/c/media_cache/abc.v18.mp4'), isFalse);
+    });
+
+    test('音の入った映像か音声があれば鳴らせる。音の無い映像だけでは鳴らない', () {
+      expect(
+          MediaCache.playableIds([
+            'muxed.v18.mp4',
+            'silent.v135.mp4',
+            'pair.v135.mp4',
+            'pair.140.129k.mp4',
+            'audio.251.141k.webm',
+            'long.140.129k.long.mp4',
+            'half.v18.mp4.part',
+          ]),
+          {'muxed', 'pair', 'audio', 'long'});
+    });
+  });
 }

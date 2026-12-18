@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:media_kit/media_kit.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 import '../../core/l10n.dart';
 import '../../core/audio/audio_quality.dart';
+import '../../core/utils/app_errors.dart';
 import '../../models/loop_item.dart';
 import '../../providers/data_provider.dart';
 import '../../providers/player_provider.dart';
@@ -24,7 +26,7 @@ enum MediaOrigin {
   /// オフライン保存したファイル
   offline,
 
-  /// YouTube（自動キャッシュに残っている映像か、ストリーム）
+  /// YouTube（自動キャッシュに残っている映像・音声か、ストリーム）
   youtube,
 
   /// 端末の動画・音声ファイル
@@ -51,7 +53,8 @@ class OpenedMedia {
 /// 片方だけ直す事故の元だった）。
 /// 1. 前の曲の名残（音声フィルタ・ブレーキやループロール）を外す
 /// 2. オフライン保存 → 自動キャッシュの映像 → YouTube のマニフェスト（再生できない動画は
-///    [UnplayableWatch] が曲に残す）→ ローカルのファイル、の順に開くものを決めて開く
+///    [UnplayableWatch] が曲に残す）→ ローカルのファイル、の順に開くものを決めて開く。
+///    YouTube に届かないときは、自動キャッシュに残った音声だけでも鳴らす
 /// 3. duration が取れるまで無音で短く鳴らす（0 のままだとループ監視も終端検知も働かない）
 /// 4. 高音質の音声を待って付ける（間に合わなければ落ち次第、同じ曲のままなら付け替える）
 /// 5. 開始位置へシークし、**毎回**速度を設定する（プレイヤーを使い回すので前の曲の速度が残る）
@@ -123,55 +126,85 @@ class MediaOpener {
     } else if (item.isYouTube && item.videoId != null) {
       final videoId = item.videoId!;
       StreamManifest? manifest;
-      // 自動キャッシュに映像が残っていれば通信なしで開く（マニフェストも取らない）
-      var local = await MediaCache.existingVideo(videoId);
+      // 自動キャッシュに映像が残っていれば通信なしで開く（マニフェストも取らない）。
+      // 音の無い映像は、音声も残っているときだけ使う
+      var local = await MediaCache.existingVideo(videoId, silentOk: true);
+      final cachedAudio = await HqAudio.existing(videoId);
+      if (local != null &&
+          MediaCache.isSilentVideo(local) &&
+          cachedAudio == null) {
+        local = null;
+      }
+      // 映像は無いが音声は残っている: YouTube に届かなければ音声だけで鳴らす
+      String? audioOnly;
       if (local != null) {
         _step(0.40, L10n.current.loadingFromCache);
+      } else if (cachedAudio != null && !await _youTubeReachable()) {
+        audioOnly = cachedAudio;
       } else {
         _step(0.15, L10n.current.loadingStreamInfo);
-        // 年齢制限などで開けない曲は残して、プレイリストでは飛ばす
-        manifest = await UnplayableWatch.fetch<StreamManifest>(
-            _read(loopItemsProvider.notifier),
-            _read(playlistPlayerProvider.notifier),
-            item,
-            () => _read(youtubeServiceProvider).getManifestWithFallback(videoId));
+        try {
+          // 年齢制限などで開けない曲は残して、プレイリストでは飛ばす
+          manifest = await UnplayableWatch.fetch<StreamManifest>(
+              _read(loopItemsProvider.notifier),
+              _read(playlistPlayerProvider.notifier),
+              item,
+              () => _read(youtubeServiceProvider)
+                  .getManifestWithFallback(videoId));
+        } catch (e) {
+          if (cachedAudio == null || AppErrors.permanentReason(e) != null) {
+            rethrow;
+          }
+          audioOnly = cachedAudio;
+        }
         await _yieldFrame();
         if (isCancelled()) return null;
       }
-      silentVideo =
-          manifest != null && YouTubeService.needsSeparateAudio(manifest);
-      if (silentVideo) soleAudio = HqAudio.pickAudio(manifest.audioOnly);
-      if (HqAudio.enabled || silentVideo) {
-        // 開くのと並行して落とす。波形の先読みも同じファイルを使う（HqAudio が 1 回にまとめる）
-        HqAudio.log('$logTag: 取得を依頼');
-        hqAudio = HqAudio.fetch(videoId,
-            manifest: manifest, isCancelled: isCancelled);
+      if (audioOnly != null) {
+        HqAudio.log('$logTag: 通信できないので残っている音声だけで鳴らす');
+        _step(0.40, L10n.current.loadingFromCache);
+        media = OpenedMedia(uri: audioOnly, origin: MediaOrigin.youtube);
+        quality.set(player, AudioQuality.hq(HqAudio.labelFor(audioOnly)));
+        _step(0.70, L10n.current.preparingPlayer);
+        await player.open(Media(audioOnly), play: false);
       } else {
-        HqAudio.log('$logTag: 高音質はオフ（設定）');
-      }
-      if (local == null) {
-        if (downloadFirst) {
-          local = await MediaCache.fetchVideo(videoId, manifest!,
-                  isCancelled: isCancelled)
-              .timeout(videoDownloadWait, onTimeout: () => null);
-          if (isCancelled()) return null;
-        } else {
-          // 再生が落ち着いてから裏で映像を残す（次回から通信なし）
-          MediaCache.cacheVideoLater(videoId, manifest!,
-              isCancelled: isCancelled);
+        silentVideo = (local != null && MediaCache.isSilentVideo(local)) ||
+            (manifest != null && YouTubeService.needsSeparateAudio(manifest));
+        if (silentVideo && manifest != null) {
+          soleAudio = HqAudio.pickAudio(manifest.audioOnly);
         }
+        if (HqAudio.enabled || silentVideo) {
+          // 開くのと並行して落とす。波形の先読みも同じファイルを使う（HqAudio が 1 回にまとめる）
+          HqAudio.log('$logTag: 取得を依頼');
+          hqAudio = HqAudio.fetch(videoId,
+              manifest: manifest, isCancelled: isCancelled);
+        } else {
+          HqAudio.log('$logTag: 高音質はオフ（設定）');
+        }
+        if (local == null) {
+          if (downloadFirst) {
+            local = await MediaCache.fetchVideo(videoId, manifest!,
+                    isCancelled: isCancelled)
+                .timeout(videoDownloadWait, onTimeout: () => null);
+            if (isCancelled()) return null;
+          } else {
+            // 再生が落ち着いてから裏で映像を残す（次回から通信なし）
+            MediaCache.cacheVideoLater(videoId, manifest!,
+                isCancelled: isCancelled);
+          }
+        }
+        media = OpenedMedia(
+          uri: local ?? YouTubeService.pickStreamUrl(manifest!),
+          origin: MediaOrigin.youtube,
+          manifest: manifest,
+        );
+        quality.set(player, AudioQuality.standard);
+        _step(0.50, L10n.current.preparingPlayer);
+        final opening = player.open(Media(media.uri), play: false);
+        await (streamOpenTimeout == null
+            ? opening
+            : opening.timeout(streamOpenTimeout));
       }
-      media = OpenedMedia(
-        uri: local ?? YouTubeService.pickStreamUrl(manifest!),
-        origin: MediaOrigin.youtube,
-        manifest: manifest,
-      );
-      quality.set(player, AudioQuality.standard);
-      _step(0.50, L10n.current.preparingPlayer);
-      final opening = player.open(Media(media.uri), play: false);
-      await (streamOpenTimeout == null
-          ? opening
-          : opening.timeout(streamOpenTimeout));
     } else {
       quality.set(player, AudioQuality.local);
       _step(0.30, L10n.current.loadingFile);
@@ -200,6 +233,18 @@ class MediaOpener {
   }
 
   void _step(double value, String text) => onStep?.call(value, text);
+
+  /// YouTube の名前を引けるか（機内モード・圏外なら false）。残った音声で鳴らすかを
+  /// 先に決めるため。マニフェストの取得は届かないと失敗するまで長くかかる
+  static Future<bool> _youTubeReachable() async {
+    try {
+      final found = await InternetAddress.lookup('www.youtube.com')
+          .timeout(const Duration(seconds: 3));
+      return found.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// duration が取れるまで無音で短く鳴らす
   Future<void> _waitForMetadata(Player player, Duration wait) async {
