@@ -1,7 +1,7 @@
 name: u2b_loop_app
 description: "YouTube & Local Video AB Loop Player"
 publish_to: 'none'
-version: 1.161.0-beta.1
+version: 1.161.0-beta.2
 
 environment:
   sdk: ^3.11.0
@@ -30,6 +30,7 @@ dependencies:
   qr_flutter: ^4.1.0
   wakelock_plus: ^1.4.0
   app_links: ^6.4.0
+  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:
@@ -57,3 +58,5 @@ flutter:
   assets:
     - assets/images/
     - assets/sfx/
+    - assets/ejs/yt.solver.lib.min.js
+    - assets/ejs/yt.solver.core.min.js

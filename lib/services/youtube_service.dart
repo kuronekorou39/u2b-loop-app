@@ -1,10 +1,13 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import '../core/l10n.dart';
 import '../models/video_source.dart';
 import 'youtube_client_info.dart';
 import 'youtube_http.dart';
+import 'youtube_js_solver.dart';
 
 /// Androidクライアント + contentCheckOk/racyCheckOk
 /// TVクライアントはBot判定されやすいため、Androidベースで警告回避
@@ -28,8 +31,19 @@ class YouTubeService {
 
   /// ストリームマニフェストを取得（コンテンツ警告付き動画にも対応）
   Future<StreamManifest> getManifestWithFallback(String videoId) =>
-      resolveManifest((client) => yt.videos.streamsClient
-          .getManifest(videoId, ytClients: [client]).timeout(_networkTimeout));
+      resolveManifest(
+        (client) => yt.videos.streamsClient
+            .getManifest(videoId, ytClients: [client]).timeout(_networkTimeout),
+        lastResort: () => _solvingYt.videos.streamsClient.getManifest(videoId,
+            ytClients: [YoutubeApiClient.mweb]).timeout(_networkTimeout),
+      );
+
+  /// 暗号を解ける YoutubeExplode（[WebViewJsSolver]）。ANDROID・VISIONOS で取れない
+  /// 子ども向けの動画を MWEB で取るときだけ使う
+  static final _solvingYt = YoutubeExplode(
+    httpClient: YoutubeHttpClient(YoutubeRequestClient(http.Client())),
+    jsSolver: WebViewJsSolver.instance,
+  );
 
   /// クライアントを順に試す手順（[get] は 1 つのクライアントで取る。テスト用に分けてある）。
   ///
@@ -43,9 +57,14 @@ class YouTubeService {
   ///
   /// ライブラリは 403 でも 5 回やり直す（約 7 秒）ので、[hedgeAfter] たっても ANDROID が
   /// 決まらなければ VISIONOS も並行して試し、先に使えた方を返す
+  ///
+  /// 3. どちらも駄目なら [lastResort]（MWEB + 暗号を解く）。子ども向けの動画は ANDROID の
+  ///    URL が 1MB の先で 403、VISIONOS は「ご覧いただけません」になるが、MWEB なら
+  ///    一体型（360p）が最後まで取れる。ふつうの動画はここまで来ないので、今までどおり
   static Future<StreamManifest> resolveManifest(
     Future<StreamManifest> Function(YoutubeApiClient client) get, {
     Duration hedgeAfter = const Duration(seconds: 2),
+    Future<StreamManifest> Function()? lastResort,
   }) async {
     _Attempt? android;
     final androidRun = _attempt(() => _getAndroid(get)).then((r) => android = r);
@@ -64,6 +83,11 @@ class YouTubeService {
 
     final a = await androidRun;
     if (a.manifest != null) return a.manifest!;
+    if (lastResort != null) {
+      final last = await _attempt(lastResort);
+      if (last.manifest != null) return last.manifest!;
+      debugPrint('[YouTube] MWEB でも取れませんでした: ${last.error}');
+    }
     // 年齢制限などの理由が分かっていればそれを伝える
     final failed = a.error is VideoUnplayableException ? a : vision!;
     Error.throwWithStackTrace(failed.error!, failed.stack!);

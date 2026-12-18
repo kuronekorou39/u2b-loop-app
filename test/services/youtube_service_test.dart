@@ -76,6 +76,51 @@ void main() {
               () async => throw other),
           throwsA(same(other)));
     });
+
+    group('最後の手（MWEB、子ども向けの動画）', () {
+      Future<StreamManifest> withLast(
+        Future<StreamManifest> Function() android,
+        Future<StreamManifest> Function() vision,
+        Future<StreamManifest> Function() last,
+      ) =>
+          YouTubeService.resolveManifest(
+              (c) => isVision(c) ? vision() : android(),
+              hedgeAfter: hedge,
+              lastResort: last);
+
+      test('ANDROID・VISIONOS どちらも取れなければ使う', () async {
+        final m = await withLast(
+            () async => throw YoutubeExplodeException('403'),
+            () async => throw VideoUnplayableException('kids'),
+            () async => muxed);
+        expect(m, same(muxed));
+      });
+
+      test('今までの手で取れる動画では呼ばない', () async {
+        var called = false;
+        Future<StreamManifest> last() async {
+          called = true;
+          return muxed;
+        }
+
+        expect(await withLast(() async => muxed, () async => separate, last),
+            same(muxed));
+        expect(
+            await withLast(() async => throw YoutubeExplodeException('403'),
+                () async => separate, last),
+            same(separate));
+        expect(called, isFalse);
+      });
+
+      test('それもだめなら、今までどおりの理由を投げる', () async {
+        final unplayable = VideoUnplayableException('kids');
+        await expectLater(
+            withLast(() async => throw unplayable,
+                () async => throw Exception('x'),
+                () async => throw Exception('mweb')),
+            throwsA(same(unplayable)));
+      });
+    });
   });
 
   group('pickVideoOnlyIndex', () {

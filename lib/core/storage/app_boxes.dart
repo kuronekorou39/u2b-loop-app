@@ -36,20 +36,26 @@ class AppBoxes {
     await clearUnplayableOnce();
   }
 
-  /// 曲に残っている「再生できない」の印を一度だけ全部消す（v1.160.1）。
+  /// 印を消したときの版。上げると、もう一度だけ全部消す
+  /// （1: v1.160.1 ボット確認、2: v1.161.0 子ども向けの動画が MWEB で開けるようになった）
+  static const _unplayableResetVersion = 2;
+
+  /// 曲に残っている「再生できない」の印を一度だけ全部消す（v1.160.1、v1.161.0）。
   ///
   /// YouTube がボット確認のページを返したのを、ライブラリが「動画が無い」と判断し、
   /// アプリがそれをずっと再生できない理由として曲に残していた。まとめて解析の最中など、
   /// 問い合わせが続くと起きやすく、プレイリストの曲が次々に飛ばされていた。
   /// 本当に再生できない曲は、次に開いたときにまた印が付く
   static Future<void> clearUnplayableOnce() async {
-    if (settings.get(SettingsKeys.unplayableReset) == true) return;
+    if (settings.get(SettingsKeys.unplayableReset) == _unplayableResetVersion) {
+      return;
+    }
     for (final item in loopItems.values.toList()) {
       if (item.unplayableReason == null) continue;
       item.unplayableReason = null;
       await loopItems.put(item.id, item);
     }
-    await settings.put(SettingsKeys.unplayableReset, true);
+    await settings.put(SettingsKeys.unplayableReset, _unplayableResetVersion);
   }
 }
 
