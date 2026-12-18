@@ -96,6 +96,15 @@ void main() {
         expect(m, same(muxed));
       });
 
+      test('ANDROID のやり直しを待たずに始める', () async {
+        final never = Completer<StreamManifest>();
+        final m = await withLast(() => never.future,
+                () async => throw VideoUnplayableException('kids'),
+                () async => muxed)
+            .timeout(const Duration(seconds: 2));
+        expect(m, same(muxed));
+      });
+
       test('今までの手で取れる動画では呼ばない', () async {
         var called = false;
         Future<StreamManifest> last() async {

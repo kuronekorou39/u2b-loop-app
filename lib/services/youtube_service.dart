@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -81,13 +82,26 @@ class YouTubeService {
     final v = (await visionRun).manifest;
     if (v != null) return v;
 
+    // VISIONOS が駄目なら、ANDROID のやり直し（403 で約 7 秒）を待たずに最後の手も始め、
+    // 先に取れた方を使う
+    final lastRun = lastResort == null ? null : _attempt(lastResort);
+    if (lastRun != null) {
+      final first = Completer<StreamManifest?>();
+      void offer(_Attempt r) {
+        if (r.manifest != null && !first.isCompleted) first.complete(r.manifest);
+      }
+
+      androidRun.then((_) => offer(android!));
+      lastRun.then(offer);
+      Future.wait([androidRun, lastRun]).then((_) {
+        if (!first.isCompleted) first.complete(null);
+      });
+      final m = await first.future;
+      if (m != null) return m;
+      debugPrint('[YouTube] MWEB でも取れませんでした: ${(await lastRun).error}');
+    }
     final a = await androidRun;
     if (a.manifest != null) return a.manifest!;
-    if (lastResort != null) {
-      final last = await _attempt(lastResort);
-      if (last.manifest != null) return last.manifest!;
-      debugPrint('[YouTube] MWEB でも取れませんでした: ${last.error}');
-    }
     // 年齢制限などの理由が分かっていればそれを伝える
     final failed = a.error is VideoUnplayableException ? a : vision!;
     Error.throwWithStackTrace(failed.error!, failed.stack!);
