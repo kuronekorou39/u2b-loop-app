@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/build_flavor.dart';
 import '../../core/l10n.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_theme.dart';
@@ -151,13 +152,15 @@ class PlaylistTab extends ConsumerWidget {
                 title: Text(context.l10n.createFromTags, style: textTheme.bodyLarge),
                 onTap: () => Navigator.pop(ctx, _CreateFrom.tags),
               ),
-              ListTile(
-                leading: const Icon(Icons.offline_pin_outlined,
-                    color: AppTheme.accentGreen),
-                title: Text(context.l10n.createFromOffline,
-                    style: textTheme.bodyLarge),
-                onTap: () => Navigator.pop(ctx, _CreateFrom.offline),
-              ),
+              // App Store 版は YouTube の曲を端末に残す機能に見えるものを出さない（5.2.3）
+              if (!BuildFlavor.store)
+                ListTile(
+                  leading: const Icon(Icons.offline_pin_outlined,
+                      color: AppTheme.accentGreen),
+                  title: Text(context.l10n.createFromOffline,
+                      style: textTheme.bodyLarge),
+                  onTap: () => Navigator.pop(ctx, _CreateFrom.offline),
+                ),
             ],
           ),
         ),

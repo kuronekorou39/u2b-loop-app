@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/build_flavor.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_sheets.dart';
@@ -137,12 +138,14 @@ class _TagFilterSheetState extends ConsumerState<_TagFilterSheet> {
               // 一番下までスクロールしても、最後の行が画面の下端（フッター）に付かないように
               padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
               children: [
-                _tile(
-                  id: ItemFilter.offlineId,
-                  title: context.l10n.offlinePlayable,
-                  leading:
-                      const Icon(Icons.offline_pin_outlined, size: AppIconSizes.md),
-                ),
+                // App Store 版は YouTube の曲を端末に残す機能に見えるものを出さない（5.2.3）
+                if (!BuildFlavor.store)
+                  _tile(
+                    id: ItemFilter.offlineId,
+                    title: context.l10n.offlinePlayable,
+                    leading: const Icon(Icons.offline_pin_outlined,
+                        size: AppIconSizes.md),
+                  ),
                 _tile(
                   id: ItemFilter.untaggedId,
                   title: context.l10n.untagged,
