@@ -3,14 +3,12 @@ import 'dart:io';
 
 import '../core/l10n.dart';
 import '../core/constants.dart';
+import '../core/utils/share_link.dart';
 import '../models/loop_item.dart';
 import '../models/loop_region.dart';
 
 /// プレイリスト共有データのエンコード/デコード
 class ShareService {
-  static const _scheme = 'u2bloop';
-  static const _host = 'share';
-
   /// 共有データ構造
   /// {
   ///   "n": "プレイリスト名",
@@ -60,7 +58,7 @@ class ShareService {
     final jsonStr = jsonEncode(data);
     final compressed = gzip.encode(utf8.encode(jsonStr));
     final b64 = base64Url.encode(compressed);
-    return '$_scheme://$_host/$b64';
+    return ShareLink.forData(b64);
   }
 
   static final _controlChars = RegExp(r'[\x00-\x1F\x7F-\x9F]');
@@ -74,14 +72,13 @@ class ShareService {
   /// URLをデコードして共有データを返す
   static ShareData? decode(String url) {
     try {
-      final uri = Uri.parse(url);
-      if (uri.scheme != _scheme || uri.host != _host) return null;
-
-      final b64 = uri.pathSegments.first;
+      final b64 = ShareLink.dataOf(url);
+      if (b64 == null) return null;
       // 圧縮爆弾対策: base64サイズ上限
       if (b64.length > 50000) return null;
 
-      final compressed = base64Url.decode(b64);
+      // 途中で落ちた・書き換わった末尾の = を補う
+      final compressed = base64Url.decode(base64Url.normalize(b64));
       final jsonStr = utf8.decode(gzip.decode(compressed));
       final data = jsonDecode(jsonStr) as Map<String, dynamic>;
 

@@ -139,6 +139,13 @@ void main() {
     test('空・共有 URL・不正', () {
       expect(AddInput.parse('   '), isA<AddInputEmpty>());
       expect(AddInput.parse('u2bloop://abc'), isA<AddInputShare>());
+      expect(AddInput.parse('https://kuronekorou39.github.io/u2b-loop/#s=abc'),
+          isA<AddInputShare>());
+      // Web 版の 1 曲のリンクは、プレイリストの共有ではない
+      expect(
+          AddInput.parse(
+              'https://kuronekorou39.github.io/u2b-loop/?v=dQw4w9WgXcQ'),
+          isA<AddInputInvalid>());
       expect(AddInput.parse('https://example.com/x'), isA<AddInputInvalid>());
     });
 

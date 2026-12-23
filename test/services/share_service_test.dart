@@ -104,6 +104,44 @@ void main() {
     });
   });
 
+  group('リンクの形', () {
+    // Web 版（u2b-loop の js/share.js）が作ったもの
+    const fromWeb =
+        'H4sIAAAAAAAACqtWylOyUno2Z-7jxnXPt295vn-Sko5SppJVdLVSmZKVUkpguUm5ZXh6RHKgko5SCUjp9KXP5qx5sWqewof5fVuVdJSKwIpBpjxu2vq4ebKSjlKikpWJqYGBgY5SkpKVuYWBgUGtDkTJywVrIfIGtbE6SulKVtFKEFuf7FirFAtSBbLV1zwn2TA0LE03zBVqq5HCs9mbns9ep1QbWwsApb9vx7MAAAA=';
+
+    test('送るのは Web で開ける URL。QR に載る長さに収まる', () {
+      final url = ShareService.encode(
+          playlistName: 'PL', items: [_item('aaaaaaaaaaa')], tagIdToName: {});
+      expect(url, startsWith('https://kuronekorou39.github.io/u2b-loop/#s='));
+      expect(url.length, lessThan(AppLimits.qrMaxLength));
+    });
+
+    test('Web の URL も u2bloop:// も読める。末尾の = が欠けても %3D でもよい', () {
+      final bare = fromWeb.replaceAll('=', '');
+      final escaped = fromWeb.replaceAll('=', '%3D');
+      for (final url in [
+        for (final data in [fromWeb, bare, escaped]) ...[
+          'https://kuronekorou39.github.io/u2b-loop/#s=$data',
+          'u2bloop://share/$data',
+        ],
+      ]) {
+        final data = ShareService.decode(url);
+        expect(data, isNotNull, reason: url);
+        expect(data!.name, '朝の練習');
+        expect(data.items.map((i) => i.title), ['日本語 🎵', '2 曲目']);
+        expect(data.items.first.tags, ['練習中']);
+        final regions = data.items.first.regions;
+        expect(regions.map((r) => (r.name, r.pointAMs, r.pointBMs)),
+            [('サビ', 45000, 78000), ('頭', 0, null)]);
+      }
+    });
+
+    test('よそのサイトの同じ形の URL は受け取らない', () {
+      expect(ShareService.decode('https://example.com/u2b-loop/#s=$fromWeb'),
+          isNull);
+    });
+  });
+
   group('decode の防御', () {
     test('不正なURLは null を返す（例外を投げない）', () {
       expect(ShareService.decode(''), isNull);

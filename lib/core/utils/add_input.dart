@@ -1,3 +1,4 @@
+import 'share_link.dart';
 import 'url_utils.dart';
 
 /// 「追加」ダイアログに入力された文字列の種類。
@@ -8,7 +9,7 @@ sealed class AddInput {
   static AddInput parse(String raw) {
     final url = raw.trim();
     if (url.isEmpty) return const AddInputEmpty();
-    if (url.startsWith('u2bloop://')) return AddInputShare(url);
+    if (ShareLink.matches(url)) return AddInputShare(url);
     final videoId = UrlUtils.extractVideoId(url);
     final playlistId = UrlUtils.extractPlaylistId(url);
     if (videoId == null && playlistId != null) {
@@ -27,7 +28,7 @@ class AddInputEmpty extends AddInput {
   const AddInputEmpty();
 }
 
-/// アプリの共有 URL（u2bloop://）
+/// プレイリストの共有リンク（[ShareLink]）
 class AddInputShare extends AddInput {
   const AddInputShare(this.url);
   final String url;
