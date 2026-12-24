@@ -1,14 +1,19 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:media_kit/media_kit.dart' show NativePlayer, Player;
 import '../models/loop_item.dart';
 import '../models/loop_state.dart';
 import 'player_provider.dart';
+import '../core/loop/av_sync_watch.dart';
 import '../core/loop/playback_stall_watch.dart';
 import '../core/loop/region_sequence.dart';
 import '../core/storage/app_boxes.dart';
+import '../core/utils/time_utils.dart';
+import '../services/playback/av_sync_log.dart';
+import '../services/playback/media_cache.dart';
 import 'data_provider.dart';
 
 /// 単体再生で選んでいる区間。-1 は「全体」。
@@ -89,6 +94,8 @@ class LoopNotifier extends StateNotifier<LoopState> {
         _checkLoop();
         _trackPlayTime();
         _recoverStall();
+        _notePositionJump();
+        if (_timer!.tick % _avSyncEveryTicks == 0) unawaited(_checkAvSync());
       },
     );
     _listenCompleted();
@@ -109,6 +116,97 @@ class LoopNotifier extends StateNotifier<LoopState> {
       debugPrint('[LoopNotifier] 再生が止まっていたので動かし直す');
       unawaited(player.pause().then((_) => player.play()));
     }
+  }
+
+  final _avSyncWatch = AvSyncWatch();
+  static const _avSyncEveryTicks = 5; // 0.5 秒ごと
+  bool _checkingAvSync = false;
+
+  static String? _mediaOf(Player player) =>
+      player.state.playlist.medias.firstOrNull?.uri;
+
+  /// 映像と音声が離れたまま進んでいたら、聞こえている音声の位置へ合わせ直して記録する
+  Future<void> _checkAvSync() async {
+    final player = _ref.read(playerProvider);
+    final platform = player.platform;
+    if (platform is! NativePlayer || _checkingAvSync) return;
+    _checkingAvSync = true;
+    try {
+      final s = player.state;
+      final active =
+          s.playing && !s.buffering && !s.completed && !state.isInGap;
+      Duration? video, audio;
+      if (active) {
+        video = _seconds(await platform.getProperty('time-pos'));
+        audio = _seconds(await platform.getProperty('audio-pts'));
+        if (!mounted || !identical(player, _ref.read(playerProvider))) return;
+      }
+      final media = _mediaOf(player);
+      final action = _avSyncWatch.check(
+        media: media,
+        video: video,
+        audio: audio,
+        active: active,
+        canFix: _inForeground,
+        now: DateTime.now(),
+      );
+      if (action == AvSyncAction.none) return;
+      // 交差ありのプレイリストは拍を合わせて鳴らしているので、位置を動かさない
+      final mixing = onTrackEnd != null && _ref.read(crossfadeProvider) != 0;
+      final fix = action == AvSyncAction.resync && !mixing;
+      AvSyncLog.record('映像 ${TimeUtils.format(video!)} '
+          '音声 ${TimeUtils.format(audio!)} '
+          '${_mediaLabel(media)} 曲 ${currentItemId ?? '-'} '
+          'ループ ${state.enabled ? '${TimeUtils.formatNullable(state.pointA)}'
+              '〜${TimeUtils.formatNullable(state.pointB)}' : 'なし'} '
+          '速度 ${s.rate} → ${fix ? '合わせ直した' : mixing ? 'ミックス中なので触らない' : '戻らないのでやめた'}');
+      if (fix) await player.seek(audio);
+    } catch (e) {
+      debugPrint('[LoopNotifier] ずれの確認に失敗: $e');
+    } finally {
+      _checkingAvSync = false;
+    }
+  }
+
+  /// 画面が見えているか（PiP の小窓は inactive）。裏では映像の描画が止まることがあり、
+  /// 合わせ直しても繰り返すだけなので、戻ってきてから直す
+  static bool get _inForeground =>
+      switch (WidgetsBinding.instance.lifecycleState) {
+        AppLifecycleState.hidden ||
+        AppLifecycleState.paused ||
+        AppLifecycleState.detached => false,
+        _ => true,
+      };
+
+  static Duration? _seconds(String value) {
+    final sec = double.tryParse(value);
+    return sec == null ? null : Duration(milliseconds: (sec * 1000).round());
+  }
+
+  /// 開いているものの種類（URL はそのまま残さない）
+  static String _mediaLabel(String? uri) {
+    if (uri == null) return '-';
+    if (MediaCache.isManagedPath(uri)) return '端末 ${uri.split('/').last}';
+    if (uri.startsWith('http')) {
+      return '通信 itag=${Uri.tryParse(uri)?.queryParameters['itag'] ?? '?'}';
+    }
+    return 'ファイル';
+  }
+
+  static const _jumpNoted = Duration(seconds: 2);
+  Duration _lastPosition = Duration.zero;
+  String? _lastMedia;
+
+  /// 位置が飛んだこと（ループの戻り・シーク・意図しない頭出し）を、ずれの記録のために控える
+  void _notePositionJump() {
+    final player = _ref.read(playerProvider);
+    final position = player.state.position;
+    final media = _mediaOf(player);
+    if (media == _lastMedia && (position - _lastPosition).abs() > _jumpNoted) {
+      AvSyncLog.note('位置 ${TimeUtils.format(_lastPosition)}→${TimeUtils.format(position)}');
+    }
+    _lastMedia = media;
+    _lastPosition = position;
   }
 
   /// player.stream.completed を直接listenして曲終了を確実に検知

@@ -15,7 +15,9 @@ class RangedDownloader {
   static const chunkBytes = 9 * 1024 * 1024;
 
   /// [url] を [file] へ落とす。[total] が 0 以下なら終端を応答サイズから推定する。
-  /// 途中で 200/206 以外が返ったら [DownloadState.failed]（書いた分は呼び出し側が消す）
+  /// 途中で 200/206 以外が返ったら [DownloadState.failed]（書いた分は呼び出し側が消す）。
+  /// 頼んだ範囲と違うものが返ったときや、[total] に届かず終わったときも失敗にする
+  /// （継ぎ足すと、途中で切れたり先頭が紛れ込んだりしたファイルになる）
   static Future<DownloadState> download(
     String url,
     int total,
@@ -24,6 +26,7 @@ class RangedDownloader {
     void Function(int received)? onReceived,
     void Function(String reason)? onFailed,
     Duration requestTimeout = const Duration(seconds: 60),
+    int chunk = chunkBytes,
   }) async {
     final client = http.Client();
     IOSink? sink;
@@ -37,9 +40,9 @@ class RangedDownloader {
           return DownloadState.cancelled;
         }
         if (++guard > 2000) break; // 暴走防止
-        final end = (total > 0 && start + chunkBytes - 1 >= total)
+        final end = (total > 0 && start + chunk - 1 >= total)
             ? total - 1
-            : start + chunkBytes - 1;
+            : start + chunk - 1;
         final res = await client
             .get(Uri.parse(url), headers: {'Range': 'bytes=$start-$end'})
             .timeout(requestTimeout);
@@ -48,17 +51,28 @@ class RangedDownloader {
           await sink.close();
           return DownloadState.failed;
         }
+        final from = _rangeStart(res) ?? start;
+        if (from != start) {
+          onFailed?.call('範囲が違う（${start ~/ 1024}KB を頼んで ${from ~/ 1024}KB から）');
+          await sink.close();
+          return DownloadState.failed;
+        }
         if (res.bodyBytes.isEmpty) break;
         sink.add(res.bodyBytes);
         start += res.bodyBytes.length;
         onReceived?.call(start);
+        if (res.statusCode == 200) break; // 範囲を見ずに全体が返った
         // total不明時は、要求量より少なければ終端とみなす
-        if (total <= 0 && res.bodyBytes.length < chunkBytes) break;
+        if (total <= 0 && res.bodyBytes.length < chunk) break;
       }
       await sink.flush();
       await sink.close();
       sink = null;
       if (start == 0) onFailed?.call('応答が空');
+      if (total > 0 && start != total) {
+        onFailed?.call('長さが違う（${start ~/ 1024} / ${total ~/ 1024}KB）');
+        return DownloadState.failed;
+      }
       return start > 0 ? DownloadState.ok : DownloadState.failed;
     } catch (e) {
       onFailed?.call(e.toString().split('\n').first);
@@ -69,5 +83,15 @@ class RangedDownloader {
     } finally {
       client.close();
     }
+  }
+
+  /// 応答がファイルのどこから始まるか。200 は範囲を見ずに先頭から返ったもの。
+  /// 206 で Content-Range が読めなければ null
+  static int? _rangeStart(http.Response res) {
+    if (res.statusCode == 200) return 0;
+    final range = RegExp(r'^bytes (\d+)-')
+        .firstMatch(res.headers['content-range'] ?? '')
+        ?.group(1);
+    return range == null ? null : int.parse(range);
   }
 }

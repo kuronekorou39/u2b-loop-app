@@ -95,6 +95,8 @@ class SettingsKeys {
   static const glassBlur = 'glass_blur';
   static const tagThumbs = 'tag_thumbs';
   static const hqAudio = 'hq_audio';
+  /// 映像と音声がずれたときの記録（AvSyncLog）
+  static const avSyncLog = 'av_sync_log';
   static const exportQuality = 'export_quality';
   // 保存シート（SaveFlow）の前回の選択
   static const saveTarget = 'save_target';

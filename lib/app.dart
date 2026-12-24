@@ -27,6 +27,7 @@ import 'widgets/perf_overlay.dart';
 import 'widgets/player/player_status_views.dart';
 import 'widgets/share_import_dialog.dart';
 import 'widgets/thumbnail_queue_bar.dart';
+import 'services/playback/av_sync_log.dart';
 import 'services/playback/pip_bridge.dart';
 
 class App extends ConsumerWidget {
@@ -207,6 +208,7 @@ class _HomeState extends ConsumerState<_Home> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    AvSyncLog.note('画面 ${state.name}');
     if (state == AppLifecycleState.inactive) {
       // バックグラウンド移行前: PlayerScreenもミニプレイヤーも非アクティブならPiP無効化
       if (playerScreenActive) return; // PlayerScreen表示中は触らない

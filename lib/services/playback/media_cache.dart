@@ -8,6 +8,7 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import '../../core/storage/app_boxes.dart';
 import '../ranged_downloader.dart';
 import '../youtube_service.dart';
+import 'media_integrity.dart';
 
 /// 一度開いた YouTube の曲の映像（一体型 360p）と高音質の音声を、しばらく端末に残す。
 ///
@@ -133,6 +134,7 @@ class MediaCache {
         if (m == null || m.group(1) != videoId) continue;
         if (!silentOk && isSilentVideo(e.path)) continue;
         if (!await isComplete(e)) continue;
+        if (!await keepIfIntact(e)) continue;
         await touch(e.path);
         return e.path;
       }
@@ -207,7 +209,9 @@ class MediaCache {
       part,
       isCancelled: isCancelled,
     );
-    if (state != DownloadState.ok || !await isComplete(part)) {
+    if (state != DownloadState.ok ||
+        !await isComplete(part) ||
+        !await MediaIntegrity.isIntact(part)) {
       await _delete(part);
       return null;
     }
@@ -324,6 +328,14 @@ class MediaCache {
     } catch (_) {
       return false;
     }
+  }
+
+  /// 中身がそろっていれば true。壊れていれば消して false（次に開くときに取り直す）
+  static Future<bool> keepIfIntact(File f) async {
+    if (await MediaIntegrity.isIntact(f)) return true;
+    debugPrint('[MediaCache] 壊れているので消す: ${_name(f.path)}');
+    await _delete(f);
+    return false;
   }
 
   static String _name(String path) => path.replaceAll('\\', '/').split('/').last;

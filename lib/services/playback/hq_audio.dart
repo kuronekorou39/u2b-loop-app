@@ -12,6 +12,7 @@ import '../ranged_downloader.dart';
 import '../youtube_client_info.dart';
 import '../youtube_http.dart';
 import 'media_cache.dart';
+import 'media_integrity.dart';
 
 /// YouTube が用意している音声の形式 1 つ
 typedef AudioFormat = ({int tag, String label, int kbps});
@@ -157,7 +158,9 @@ class HqAudio {
         final name = e.path.replaceAll('\\', '/').split('/').last;
         final m = _fileName.firstMatch(name);
         if (m == null || m.group(1) != videoId) continue;
-        if (await MediaCache.isComplete(e)) return e.path;
+        if (!await MediaCache.isComplete(e)) continue;
+        if (await MediaCache.keepIfIntact(e)) return e.path;
+        _log('$videoId: 残っていた音声が壊れていたので消した');
       }
     } catch (_) {}
     return null;
@@ -312,6 +315,11 @@ class HqAudio {
     );
     if (state != DownloadState.ok || !await MediaCache.isComplete(part)) {
       if (state == DownloadState.ok) _log('$videoId: DL したが小さすぎる');
+      await _delete(part);
+      return null;
+    }
+    if (!await MediaIntegrity.isIntact(part)) {
+      _log('$videoId: DL したが中身がそろっていない');
       await _delete(part);
       return null;
     }

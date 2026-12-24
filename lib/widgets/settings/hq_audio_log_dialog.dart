@@ -4,16 +4,20 @@ import 'package:flutter/services.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_snack_bar.dart';
+import '../../services/playback/av_sync_log.dart';
 import '../../services/playback/hq_audio.dart';
 import 'audio_formats_section.dart';
 
-/// 高音質の音声（HqAudio）の取得・取り付けの記録を見せる。
+/// 高音質の音声（HqAudio）の取得・取り付けと、映像と音声のずれ（AvSyncLog）の記録を見せる。
 /// 端末では logcat を読めないので、落とせない原因をこれで確かめる。コピーもできる
 class HqAudioLogDialog extends StatelessWidget {
   const HqAudioLogDialog({super.key});
 
   static Future<void> show(BuildContext context) =>
       showDialog(context: context, builder: (_) => const HqAudioLogDialog());
+
+  static List<String> get _lines =>
+      [...AvSyncLog.records, ...HqAudio.recentLog];
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,7 @@ class HqAudioLogDialog extends StatelessWidget {
               ValueListenableBuilder<int>(
                 valueListenable: HqAudio.logVersion,
                 builder: (context, _, _) {
-                  final lines = HqAudio.recentLog;
+                  final lines = _lines;
                   if (lines.isEmpty) {
                     return Text(context.l10n.hqLogEmpty,
                         style: TextStyle(color: AppTheme.muted(context)));
@@ -49,7 +53,7 @@ class HqAudioLogDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () {
-            Clipboard.setData(ClipboardData(text: HqAudio.recentLog.join('\n')));
+            Clipboard.setData(ClipboardData(text: _lines.join('\n')));
             AppToast.instance
                 .show(AppSnackBar.success(context.l10n.logCopied));
           },
