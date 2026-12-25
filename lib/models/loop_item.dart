@@ -8,6 +8,7 @@ import '../core/audio/musical_key.dart';
 import '../core/audio/shared_edges.dart';
 import '../core/audio/tempo_sections.dart';
 import '../core/audio/verse_ending.dart';
+import '../core/utils/channel_name.dart';
 import '../core/utils/media_kind.dart';
 import '../core/utils/time_utils.dart';
 import 'loop_region.dart';
@@ -369,6 +370,19 @@ class LoopItem {
   /// null なら全体を枠に収める
   double? videoFillY;
 
+  /// YouTube のチャンネル名（取ったまま。画面には [channel] を出す）。
+  /// null = まだ取っていない、空 = 取れない動画（非公開など）
+  String? channelName;
+
+  /// 手で付けたチャンネル名（まとまりの名前を変えた・転載の曲を本人の名前にした）
+  String? customChannel;
+
+  /// 最後に聴いた時刻（ミリ秒）。null = 記録が無い（v1.162.0-beta.3 より前にしか聴いていない曲も）
+  int? lastPlayedAt;
+
+  /// 「タグなしでよい」と決めた曲（未整理に出さない）
+  bool? untaggedOk;
+
   LoopItem({
     required this.id,
     required this.title,
@@ -432,6 +446,10 @@ class LoopItem {
     this.firstVerseEnding,
     this.durationMs,
     this.videoFillY,
+    this.channelName,
+    this.customChannel,
+    this.lastPlayedAt,
+    this.untaggedOk,
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now(),
         tagIds = tagIds ?? [],
@@ -569,6 +587,19 @@ class LoopItem {
 
   /// 映像の無いローカルの音楽ファイルか
   bool get isLocalAudio => isLocal && MediaKind.isAudio([uri, title]);
+
+  /// 画面に出すチャンネル名。手で付けた名前、無ければ YouTube の名前。分からなければ null
+  String? get channel {
+    final custom = customChannel;
+    if (custom != null && custom.isNotEmpty) return custom;
+    final name = channelName;
+    if (name == null) return null;
+    final cleaned = ChannelName.clean(name);
+    return cleaned.isEmpty ? null : cleaned;
+  }
+
+  /// まだ片付けていない曲か（タグが無く、「タグなしでよい」とも決めていない）
+  bool get isUnsorted => isReady && tagIds.isEmpty && untaggedOk != true;
 
   bool get isFetching => fetchStatus == 'fetching';
   bool get hasError => fetchStatus != null && fetchStatus!.startsWith('error');
@@ -725,6 +756,10 @@ class LoopItemAdapter extends TypeAdapter<LoopItem> {
       songHeadMs: fields[59] as int?,
       songTailMs: fields[60] as int?,
       videoFillY: (fields[61] as num?)?.toDouble(),
+      channelName: fields[62] as String?,
+      customChannel: fields[63] as String?,
+      lastPlayedAt: fields[64] as int?,
+      untaggedOk: fields[65] as bool?,
     );
   }
 
@@ -793,6 +828,10 @@ class LoopItemAdapter extends TypeAdapter<LoopItem> {
       59: obj.songHeadMs,
       60: obj.songTailMs,
       61: obj.videoFillY,
+      62: obj.channelName,
+      63: obj.customChannel,
+      64: obj.lastPlayedAt,
+      65: obj.untaggedOk,
     });
   }
 }

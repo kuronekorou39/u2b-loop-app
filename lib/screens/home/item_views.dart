@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/item_groups.dart';
 import '../../core/utils/time_utils.dart';
 import '../../models/loop_item.dart';
 import '../../models/tag.dart';
@@ -10,6 +11,7 @@ import '../../widgets/selection_mark.dart';
 import '../../widgets/glass_surface.dart';
 import '../../widgets/item_thumbnail.dart';
 import '../../widgets/tag_chip.dart';
+import 'channel_group_header.dart';
 import 'home_parts.dart';
 import '../../core/utils/rate_label.dart';
 
@@ -53,9 +55,35 @@ class ItemCollectionView extends StatelessWidget {
     required this.onLongPress,
     required this.onToggleSelect,
     required this.onMenu,
+    this.isFaded,
+    this.groups,
+    this.openGroups = const {},
+    this.groupNote,
+    this.onToggleGroup,
+    this.onSelectGroup,
+    this.onGroupMenu,
   });
 
   final List<LoopItem> items;
+
+  /// 控えめに出す曲（長く聴いていない曲）
+  final bool Function(LoopItem item)? isFaded;
+
+  /// チャンネルごとにまとめて出すときのまとまり（null なら [items] をそのまま並べる）
+  final List<ItemGroup>? groups;
+
+  /// 開いているまとまり（[ItemGroup.key]）
+  final Set<String> openGroups;
+
+  /// 「チャンネル不明」の見出しに添える文（名前を集めている間の進み具合）
+  final String? groupNote;
+  final ValueChanged<ItemGroup>? onToggleGroup;
+
+  /// 見出しの長押し（選択中は印のタップも）: まとまりの曲をまとめて選ぶ
+  final ValueChanged<ItemGroup>? onSelectGroup;
+
+  /// 見出しの ⋮
+  final void Function(ItemGroup group, BuildContext anchor)? onGroupMenu;
   final List<Tag> tags;
   final ItemViewMode viewMode;
   final Set<String> selectedIds;
@@ -73,48 +101,131 @@ class ItemCollectionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (groups case final groups?) return _buildGroups(context, groups);
     return switch (viewMode) {
       // 同じサウンドトラックの曲などサムネで見分けにくいときに、曲名を長く出す
       ItemViewMode.titles => _buildList(context, titleLines: 3, detailed: true),
       ItemViewMode.list => _buildList(context, titleLines: 1, detailed: false),
       // サムネ + 曲名 + 情報 + タグが収まる高さ（ガラス面の余白ぶん縦長）
-      ItemViewMode.grid2 =>
-        _buildGrid(context, maxExtent: 220, ratio: 16 / 15.5, compact: false),
-      ItemViewMode.grid4 =>
-        _buildGrid(context, maxExtent: 120, ratio: 16 / 11, compact: true),
+      ItemViewMode.grid2 => _buildGrid(context, compact: false),
+      ItemViewMode.grid4 => _buildGrid(context, compact: true),
     };
   }
 
+  // === チャンネルごと ===
+
+  /// 見出しの並びに、開いているまとまりの曲を挟む。曲の出し方はいつもの表示モードのまま
+  Widget _buildGroups(BuildContext context, List<ItemGroup> groups) {
+    final list =
+        viewMode == ItemViewMode.titles || viewMode == ItemViewMode.list;
+    final slivers = <Widget>[];
+    // 閉じた見出しが続く所は 1 つのリストにまとめる（見える分だけ組み立てる）
+    var headers = <ItemGroup>[];
+    void flushHeaders() {
+      final batch = headers;
+      if (batch.isEmpty) return;
+      headers = [];
+      slivers.add(SliverList.builder(
+        itemCount: batch.length,
+        itemBuilder: (context, i) => _buildHeader(batch[i], card: !list),
+      ));
+    }
+
+    for (final group in groups) {
+      headers.add(group);
+      if (!openGroups.contains(group.key)) continue;
+      flushHeaders();
+      // チャンネル名は見出しにあるので、曲には 1 曲だけのチャンネルのときだけ添える
+      final showChannel = group.kind == ItemGroupKind.singles;
+      slivers.add(list
+          ? SliverPadding(
+              padding: const EdgeInsets.only(left: AppSpacing.lg),
+              sliver: SliverList.builder(
+                itemCount: group.items.length,
+                itemBuilder: (_, i) => _tileAt(group.items[i],
+                    titleLines: viewMode == ItemViewMode.titles ? 3 : 1,
+                    detailed: viewMode == ItemViewMode.titles,
+                    showChannel: showChannel),
+              ),
+            )
+          : SliverPadding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              sliver: SliverGrid.builder(
+                gridDelegate:
+                    _gridDelegate(compact: viewMode == ItemViewMode.grid4),
+                itemCount: group.items.length,
+                itemBuilder: (_, i) => _cardAt(group.items[i],
+                    compact: viewMode == ItemViewMode.grid4,
+                    showChannel: showChannel),
+              ),
+            ));
+    }
+    flushHeaders();
+
+    final padding = list ? HomeListSurface.listPadding : _gridPadding(context);
+    final view = CustomScrollView(slivers: [
+      SliverPadding(
+          padding: padding, sliver: SliverMainAxisGroup(slivers: slivers)),
+    ]);
+    return list ? HomeListSurface(child: view) : view;
+  }
+
+  Widget _buildHeader(ItemGroup group, {required bool card}) =>
+      ChannelGroupHeader(
+        group: group,
+        card: card,
+        open: openGroups.contains(group.key),
+        selecting: selecting,
+        selectedCount:
+            group.items.where((i) => selectedIds.contains(i.id)).length,
+        note: group.kind == ItemGroupKind.unknown ? groupNote : null,
+        onToggle: () => onToggleGroup?.call(group),
+        onSelect: () => onSelectGroup?.call(group),
+        onMenu: (anchor) => onGroupMenu?.call(group, anchor),
+      );
+
   // === Grid ===
 
-  Widget _buildGrid(BuildContext context,
-      {required double maxExtent, required double ratio, required bool compact}) {
-    final bottomPad = MediaQuery.of(context).viewPadding.bottom;
-    // 幅に応じて列数を自動算出（横画面・タブレットで列が増える）
-    return GridView.builder(
-      padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, 80 + bottomPad),
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: maxExtent,
-        childAspectRatio: ratio,
+  static EdgeInsets _gridPadding(BuildContext context) => EdgeInsets.fromLTRB(
+      AppSpacing.lg,
+      AppSpacing.xs,
+      AppSpacing.lg,
+      80 + MediaQuery.viewPaddingOf(context).bottom);
+
+  /// 幅に応じて列数を自動算出（横画面・タブレットで列が増える）
+  static SliverGridDelegate _gridDelegate({required bool compact}) =>
+      SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: compact ? 120 : 220,
+        childAspectRatio: compact ? 16 / 11 : 16 / 15.5,
         crossAxisSpacing: compact ? AppSpacing.sm : AppSpacing.md + 2,
         mainAxisSpacing: compact ? AppSpacing.sm : AppSpacing.md + 2,
-      ),
+      );
+
+  Widget _buildGrid(BuildContext context, {required bool compact}) {
+    return GridView.builder(
+      padding: _gridPadding(context),
+      gridDelegate: _gridDelegate(compact: compact),
       itemCount: items.length,
-      // メニューをカードの脇に出すので、カードの context を取る
-      itemBuilder: (context, i) => SelectionDim(
-        selecting: selecting,
-        selected: selectedIds.contains(items[i].id),
-        child: Builder(
-            builder: (card) => _buildCard(card, items[i], compact: compact)),
-      ),
+      itemBuilder: (_, i) => _cardAt(items[i], compact: compact),
     );
   }
+
+  /// メニューをカードの脇に出すので、カードの context を取る
+  Widget _cardAt(LoopItem item,
+          {required bool compact, bool showChannel = false}) =>
+      SelectionDim(
+        selecting: selecting,
+        selected: selectedIds.contains(item.id),
+        faded: isFaded?.call(item) ?? false,
+        child: Builder(
+            builder: (card) => _buildCard(card, item,
+                compact: compact, showChannel: showChannel)),
+      );
 
   /// グリッドのカード（ガラス面）。サムネ・曲名・区間/メモ・タグ。
   /// 選択中は緑の薄い面 + チェック
   Widget _buildCard(BuildContext context, LoopItem item,
-      {required bool compact}) {
+      {required bool compact, required bool showChannel}) {
     final selected = selectedIds.contains(item.id);
     final pad = compact ? 3.0 : AppSpacing.md;
     final thumb = ClipRRect(
@@ -236,7 +347,8 @@ class ItemCollectionView extends StatelessWidget {
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 if (item.isReady)
-                  if (cardInfoText(item) case final info?)
+                  if ((showChannel ? item.channel : null) ?? cardInfoText(item)
+                      case final info?)
                     Text(
                       info,
                       maxLines: 1,
@@ -283,20 +395,32 @@ class ItemCollectionView extends StatelessWidget {
       child: ListView.builder(
         padding: HomeListSurface.listPadding,
         itemCount: items.length,
-        // メニューを行の脇に出すので、行の context を取る
-        itemBuilder: (context, i) => SelectionDim(
-          selecting: selecting,
-          selected: selectedIds.contains(items[i].id),
-          child: Builder(
-              builder: (row) => _buildTile(row, items[i],
-                  titleLines: titleLines, detailed: detailed)),
-        ),
+        itemBuilder: (_, i) =>
+            _tileAt(items[i], titleLines: titleLines, detailed: detailed),
       ),
     );
   }
 
+  /// メニューを行の脇に出すので、行の context を取る
+  Widget _tileAt(LoopItem item,
+          {required int titleLines,
+          required bool detailed,
+          bool showChannel = false}) =>
+      SelectionDim(
+        selecting: selecting,
+        selected: selectedIds.contains(item.id),
+        faded: isFaded?.call(item) ?? false,
+        child: Builder(
+            builder: (row) => _buildTile(row, item,
+                titleLines: titleLines,
+                detailed: detailed,
+                showChannel: showChannel)),
+      );
+
   Widget _buildTile(BuildContext context, LoopItem item,
-      {required int titleLines, required bool detailed}) {
+      {required int titleLines,
+      required bool detailed,
+      required bool showChannel}) {
     final textTheme = Theme.of(context).textTheme;
     final selected = selectedIds.contains(item.id);
     return ListTile(
@@ -355,7 +479,8 @@ class ItemCollectionView extends StatelessWidget {
             ? textTheme.bodyLarge?.copyWith(color: AppTheme.muted(context))
             : textTheme.bodyLarge,
       ),
-      subtitle: _buildSubtitle(context, item, detailed: detailed),
+      subtitle: _buildSubtitle(context, item,
+          detailed: detailed, showChannel: showChannel),
       // 選択の印は右端のメニューの場所に（メニューは隠すだけで場所は残す）
       trailing: SelectionTrailing(
         selecting: selecting,
@@ -389,7 +514,7 @@ class ItemCollectionView extends StatelessWidget {
   }
 
   Widget? _buildSubtitle(BuildContext context, LoopItem item,
-      {required bool detailed}) {
+      {required bool detailed, required bool showChannel}) {
     final textTheme = Theme.of(context).textTheme;
     if (item.isFetching) {
       return Text(context.l10n.fetchingInfo,
@@ -405,9 +530,11 @@ class ItemCollectionView extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: textTheme.labelSmall?.copyWith(color: Colors.orange.shade300));
     }
-    if (!detailed) return null;
+    final channel = showChannel ? item.channel : null;
+    if (!detailed && channel == null) return null;
 
-    final info = <String>[
+    final info = !detailed ? [channel!] : <String>[
+      ?channel,
       ?regionInfoText(item),
       if (item.speed != 1.0) rateLabel(item.speed),
       if (item.playCount > 0) context.l10n.playCountShort(item.playCount),
@@ -421,7 +548,7 @@ class ItemCollectionView extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style:
                 textTheme.labelSmall?.copyWith(color: AppTheme.muted(context))),
-      if (item.tagIds.isNotEmpty)
+      if (detailed && item.tagIds.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: _tagChips(item),

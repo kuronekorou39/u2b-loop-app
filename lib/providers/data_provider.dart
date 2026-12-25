@@ -457,6 +457,77 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
     _refresh();
   }
 
+  /// 聴いた日を残す（曲を開いてしばらく鳴らしたら、1 回だけ呼ばれる）。
+  /// 一覧の並びを変えないよう updatedAt は触らない
+  Future<void> markPlayed(String itemId) async {
+    final item = _box.get(itemId);
+    if (item == null) return;
+    item.lastPlayedAt = DateTime.now().millisecondsSinceEpoch;
+    await _box.put(item.id, item);
+    _refresh();
+  }
+
+  // --- チャンネル ---
+
+  /// まとまりの名前を変えたチャンネル（YouTube の名前 → 付けた名前）。
+  /// 2 曲以上が同じ名前になっているものだけ。1 曲だけ直したのは、その曲の都合
+  /// （転載など）かもしれないので、同じチャンネルのほかの曲には広げない
+  Map<String, String> _renamedChannels() {
+    final custom = <String, Set<String?>>{};
+    final counts = <String, int>{};
+    for (final i in _box.values) {
+      final channel = i.channelName;
+      if (channel == null || channel.isEmpty) continue;
+      (custom[channel] ??= {}).add(i.customChannel);
+      counts[channel] = (counts[channel] ?? 0) + 1;
+    }
+    return {
+      for (final MapEntry(:key, :value) in custom.entries)
+        if (counts[key]! >= 2 && value.length == 1) key: ?value.single,
+    };
+  }
+
+  /// 裏で取ったチャンネル名をまとめて保存する（曲の ID → 名前。空 = 取れない動画）。
+  /// まとまりの名前を変えたチャンネルに曲が増えたら、その名前を引き継ぐ
+  Future<void> saveChannelNames(Map<String, String> names) async {
+    final renamed = _renamedChannels();
+    final changed = <String, LoopItem>{};
+    for (final MapEntry(key: id, value: name) in names.entries) {
+      final item = _box.get(id);
+      if (item == null) continue;
+      item.channelName = name;
+      item.customChannel ??= renamed[name];
+      changed[id] = item;
+    }
+    if (changed.isEmpty) return;
+    await _box.putAll(changed);
+    _refresh();
+  }
+
+  /// チャンネル名を手で付ける。空か、もとの名前と同じなら YouTube の名前に戻す
+  Future<void> setChannel(Iterable<String> ids, String? name) async {
+    final custom = name?.trim() ?? '';
+    final changed = <String, LoopItem>{};
+    for (final id in ids) {
+      final item = _box.get(id);
+      if (item == null) continue;
+      item.customChannel = null;
+      if (custom.isNotEmpty && custom != item.channel) item.customChannel = custom;
+      changed[id] = item;
+    }
+    await _box.putAll(changed);
+    _refresh();
+  }
+
+  /// 「タグなしでよい」と決める（未整理に出さない）
+  Future<void> markUntaggedOk(String id) async {
+    final item = _box.get(id);
+    if (item == null) return;
+    item.untaggedOk = true;
+    await _box.put(id, item);
+    _refresh();
+  }
+
   /// 曲の長さを保存する（再生開始時・解析前の問い合わせで分かったとき）。
   /// 一覧の並びを変えないよう updatedAt は触らない。変わらなければ書かない
   Future<void> saveDuration(String itemId, int durationMs) async {
@@ -634,12 +705,21 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
 
   /// プレイリスト一括追加（サムネイルDLなし・1回のみUI更新）
   Future<List<String>> addYouTubeBatch({
-    required List<({String videoId, String title, String url, String? thumbnailUrl})> videos,
+    required List<
+            ({
+              String videoId,
+              String title,
+              String url,
+              String? thumbnailUrl,
+              String? channel,
+            })>
+        videos,
     String? tagId,
   }) async {
     final addedIds = <String>[];
     // 追加した時刻を 1ms ずつずらし、取り込み元の並び（アルバムの曲順など）を残す
     final base = DateTime.now();
+    final renamed = _renamedChannels();
     for (final v in videos) {
       if (_box.values.any((i) => i.videoId == v.videoId)) continue;
       final id = IdGenerator.next();
@@ -654,6 +734,8 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
         videoId: v.videoId,
         youtubeUrl: v.url,
         thumbnailUrl: v.thumbnailUrl,
+        channelName: v.channel,
+        customChannel: renamed[v.channel],
         fetchStatus: null,
         tagIds: tagId != null ? [tagId] : null,
       );
@@ -765,6 +847,8 @@ class LoopItemsNotifier extends StateNotifier<List<LoopItem>> {
       memo: source.memo,
       tagIds: List.from(source.tagIds),
       youtubeUrl: source.youtubeUrl,
+      channelName: source.channelName,
+      customChannel: source.customChannel,
       regions: source.regions
           .asMap()
           .entries

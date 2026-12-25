@@ -5,15 +5,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n.dart';
+import '../core/constants.dart';
 import '../core/storage/app_boxes.dart';
 import '../core/theme/app_theme.dart';
 import '../core/ui/app_dialogs.dart';
 import '../core/ui/app_sheets.dart';
 import '../core/ui/app_snack_bar.dart';
+import '../core/utils/channel_name.dart';
+import '../core/utils/dormancy.dart';
 import '../core/utils/item_filter.dart';
+import '../core/utils/item_groups.dart';
 import '../models/loop_item.dart';
 import '../models/playlist.dart';
 import '../models/tag.dart';
+import '../providers/channel_fill_provider.dart';
 import '../providers/data_provider.dart';
 import '../providers/mini_player_provider.dart';
 import '../providers/player_provider.dart';
@@ -70,6 +75,10 @@ class _ListScreenState extends ConsumerState<ListScreen>
       AppBoxes.settings.get(SettingsKeys.homeTagView) as String?,
       legacyGrid: AppBoxes.settings
           .get(SettingsKeys.homeTagGrid, defaultValue: false) as bool);
+  /// 曲をチャンネルごとにまとめるか（次に開いたときも同じ）と、開いているまとまり
+  bool _groupByChannel = AppBoxes.settings
+      .get(SettingsKeys.homeGroupByChannel, defaultValue: false) as bool;
+  final _openGroups = <String>{};
   bool _playlistGrid = AppBoxes.settings
       .get(SettingsKeys.homePlaylistGrid, defaultValue: false) as bool;
 
@@ -89,6 +98,11 @@ class _ListScreenState extends ConsumerState<ListScreen>
   void _setItemViewMode(ItemViewMode mode) {
     setState(() => _itemViewMode = mode);
     AppBoxes.settings.put(SettingsKeys.homeItemView, mode.name);
+  }
+
+  void _toggleGroupByChannel() {
+    setState(() => _groupByChannel = !_groupByChannel);
+    AppBoxes.settings.put(SettingsKeys.homeGroupByChannel, _groupByChannel);
   }
 
   void _setTagViewMode(TagViewMode mode) {
@@ -330,6 +344,72 @@ class _ListScreenState extends ConsumerState<ListScreen>
       _selectMode = true;
       _selectedIds.add(id);
     });
+  }
+
+  // --- チャンネルごとのまとまり ---
+
+  void _toggleGroup(ItemGroup group) => setState(() {
+        if (!_openGroups.remove(group.key)) _openGroups.add(group.key);
+      });
+
+  /// まとまりの曲をまとめて選ぶ（全部選んであれば外す）
+  void _selectGroup(ItemGroup group) {
+    final ids = group.items.map((i) => i.id);
+    setState(() {
+      if (_selectedIds.containsAll(ids)) {
+        _selectedIds.removeAll(ids);
+        if (_selectedIds.isEmpty) _selectMode = false;
+      } else {
+        _selectMode = true;
+        _selectedIds.addAll(ids);
+      }
+    });
+  }
+
+  void _showGroupMenu(ItemGroup group, BuildContext anchor) {
+    // 絞り込みで隠れている曲の名前もそろえて変える
+    final members = [
+      for (final i in ref.read(loopItemsProvider))
+        if (ItemGroups.keyOf(i) == group.key) i,
+    ];
+    final notifier = ref.read(loopItemsProvider.notifier);
+    AppSheets.actions(
+      context,
+      anchor: anchor,
+      title: group.name!,
+      actions: [
+        SheetAction(
+          icon: Icons.select_all,
+          label: context.l10n.selectAll,
+          onTap: () => _selectGroup(group),
+        ),
+        SheetAction(
+          icon: Icons.edit,
+          label: context.l10n.rename,
+          onTap: () async {
+            final name = await AppDialogs.prompt(context,
+                title: context.l10n.channelName,
+                initialValue: group.name!,
+                maxLength: AppLimits.titleMaxLength);
+            if (name == null || name == group.name) return;
+            await notifier.setChannel(members.map((i) => i.id), name);
+            _keepGroupOpen(group.key, ChannelName.key(name));
+          },
+        ),
+        if (members.any((i) => i.customChannel != null && i.channelName != null))
+          SheetAction(
+            icon: Icons.undo,
+            label: context.l10n.channelRestoreName,
+            onTap: () => notifier.setChannel(members.map((i) => i.id), null),
+          ),
+      ],
+    );
+  }
+
+  /// 名前を変えて別のまとまりになっても、開いていたなら開いたままにする
+  void _keepGroupOpen(String from, String to) {
+    if (!mounted || !_openGroups.remove(from)) return;
+    setState(() => _openGroups.add(to));
   }
 
   void _selectAll(Iterable<String> ids) {
@@ -624,6 +704,11 @@ class _ListScreenState extends ConsumerState<ListScreen>
   /// 曲タブの一覧（検索・絞り込み・並び替えの行は見出しの中 [_buildSearchRow]）
   Widget _buildItemsTab(List<LoopItem> items, Map<String, bool> filterTagIds) {
     final allTags = ref.watch(tagsProvider);
+    // 検索中は 1 曲を探しているので、まとめずにそのまま並べる
+    final grouped = _groupByChannel && _searchQuery.trim().isEmpty;
+    final filling = grouped ? ref.watch(channelFillProvider) : null;
+    final now = DateTime.now();
+    final trackingSince = AppBoxes.playTrackingSince;
     return items.isEmpty
               ? EmptyHint(
                   icon: Icons.music_note_outlined,
@@ -644,6 +729,21 @@ class _ListScreenState extends ConsumerState<ListScreen>
                   onLongPress: (item) => _startSelectId(item.id),
                   onToggleSelect: (item) => _toggleSelectId(item.id),
                   onMenu: _showItemMenu,
+                  isFaded: (item) => Dormancy.isDormant(item,
+                      now: now, trackingSince: trackingSince),
+                  groups: grouped
+                      ? ItemGroups.byChannel(items,
+                          allItems: ref.watch(loopItemsProvider),
+                          sort: _sortField,
+                          descending: _sortDescending)
+                      : null,
+                  openGroups: _openGroups,
+                  groupNote: filling == null
+                      ? null
+                      : context.l10n.channelFilling(filling.done, filling.total),
+                  onToggleGroup: _toggleGroup,
+                  onSelectGroup: _selectGroup,
+                  onGroupMenu: _showGroupMenu,
                 );
   }
 
@@ -773,6 +873,12 @@ class _ListScreenState extends ConsumerState<ListScreen>
                 checked: m == _itemViewMode,
                 child: Text(m.label),
               ),
+            const PopupMenuDivider(),
+            CheckedPopupMenuItem(
+              checked: _groupByChannel,
+              onTap: _toggleGroupByChannel,
+              child: Text(context.l10n.groupByChannel),
+            ),
           ],
         ),
       _ => IconButton(

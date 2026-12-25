@@ -2727,4 +2727,58 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get wholeSongRange => '曲全体';
+
+  @override
+  String get sortLastPlayed => '聴いた日';
+
+  @override
+  String get groupByChannel => 'チャンネルごと';
+
+  @override
+  String get channelSingles => '1 曲だけのチャンネル';
+
+  @override
+  String get channelUnknown => 'チャンネル不明';
+
+  @override
+  String get channelRestoreName => '元の名前に戻す';
+
+  @override
+  String get channelName => 'チャンネル名';
+
+  @override
+  String channelFilling(int done, int total) {
+    return '名前を取得中 $done / $total';
+  }
+
+  @override
+  String channelSelectedOf(int selected, int count) {
+    return '$selected / $count 曲';
+  }
+
+  @override
+  String get unsorted => '未整理';
+
+  @override
+  String get unsortedDone => '最後の曲まで見ました';
+
+  @override
+  String unsortedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '残り $count 曲',
+      zero: '未整理の曲はありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get untaggedOk => 'タグなしで OK';
+
+  @override
+  String get groupOpen => '開く';
+
+  @override
+  String get groupClose => '閉じる';
 }

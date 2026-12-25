@@ -801,5 +801,19 @@
   "loadingTapCancel": "Loading... (tap to cancel)",
   "loadTimeout": "Loading took too long. You can use the controls again.",
   "waveformFailedShort": "Waveform failed",
-  "wholeSongRange": "Full song"
+  "wholeSongRange": "Full song",
+  "sortLastPlayed": "Last played",
+  "groupByChannel": "By channel",
+  "channelSingles": "Channels with one song",
+  "channelUnknown": "Unknown channel",
+  "channelRestoreName": "Restore original name",
+  "channelName": "Channel name",
+  "channelFilling": "Getting names {done} / {total}",
+  "channelSelectedOf": "{selected} / {count}",
+  "unsorted": "Unsorted",
+  "unsortedDone": "That was the last song",
+  "unsortedLeft": "{count, plural, =0{Nothing left to sort} one{1 song left} other{{count} songs left}}",
+  "untaggedOk": "No tag needed",
+  "groupOpen": "Open",
+  "groupClose": "Close"
 }

@@ -36,6 +36,16 @@ class AppBoxes {
     await clearUnplayableOnce();
   }
 
+  /// 聴いた日を記録し始めた日（初めて読んだときに決まる）。
+  /// それより前に聴いた曲は、いつ聴いたか分からない
+  static DateTime get playTrackingSince {
+    final saved = settings.get(SettingsKeys.playTrackingSince) as int?;
+    if (saved != null) return DateTime.fromMillisecondsSinceEpoch(saved);
+    final now = DateTime.now();
+    settings.put(SettingsKeys.playTrackingSince, now.millisecondsSinceEpoch);
+    return now;
+  }
+
   /// 印を消したときの版。上げると、もう一度だけ全部消す
   /// （1: v1.160.1 ボット確認、2: v1.161.0 子ども向けの動画が MWEB で開けるようになった）
   static const _unplayableResetVersion = 2;
@@ -104,6 +114,12 @@ class SettingsKeys {
   static const saveHqAudio = 'save_hq_audio';
   static const mediaCacheLimitMb = 'media_cache_limit_mb';
   static const homeItemView = 'home_item_view';
+
+  /// 曲一覧をチャンネルごとにまとめる
+  static const homeGroupByChannel = 'home_group_by_channel';
+
+  /// 聴いた日を記録し始めた時刻（ミリ秒。[AppBoxes.playTrackingSince]）
+  static const playTrackingSince = 'play_tracking_since';
   /// 旧: タグをグリッドで出すか（bool）。[homeTagView] が無いときだけ読む
   static const homeTagGrid = 'home_tag_grid';
   static const homeTagView = 'home_tag_view';

@@ -74,6 +74,23 @@ void main() {
       expect(back.videoFillY, -0.4);
     });
 
+    test('チャンネル名・聴いた日・「タグなしで OK」が保たれる', () {
+      final back = BackupService.itemFromJson(BackupService.itemToJson(LoopItem(
+        id: 'a',
+        title: '曲',
+        uri: '',
+        sourceType: 'youtube',
+        channelName: 'avex',
+        customChannel: '浜崎あゆみ',
+        lastPlayedAt: 1700000000000,
+        untaggedOk: true,
+      )));
+      expect(back.channelName, 'avex');
+      expect(back.channel, '浜崎あゆみ');
+      expect(back.lastPlayedAt, 1700000000000);
+      expect(back.untaggedOk, isTrue);
+    });
+
     test('日時が保たれる', () {
       final back = _roundTrip(items: [_item('a')]).items.single;
       expect(back.createdAt, DateTime(2026, 1, 2, 3, 4, 5));

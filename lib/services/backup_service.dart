@@ -170,6 +170,10 @@ class BackupService {
         'firstVerseEnding': item.firstVerseEnding,
         'durationMs': item.durationMs,
         'videoFillY': item.videoFillY,
+        'channelName': item.channelName,
+        'customChannel': item.customChannel,
+        'lastPlayedAt': item.lastPlayedAt,
+        'untaggedOk': item.untaggedOk,
       };
 
   static LoopItem itemFromJson(Map<String, dynamic> j) => LoopItem(
@@ -238,6 +242,10 @@ class BackupService {
         firstVerseEnding: j['firstVerseEnding'] as String?,
         durationMs: j['durationMs'] as int?,
         videoFillY: (j['videoFillY'] as num?)?.toDouble(),
+        channelName: j['channelName'] as String?,
+        customChannel: j['customChannel'] as String?,
+        lastPlayedAt: j['lastPlayedAt'] as int?,
+        untaggedOk: j['untaggedOk'] as bool?,
       );
 
   static Map<String, dynamic> playlistToJson(Playlist pl) => {

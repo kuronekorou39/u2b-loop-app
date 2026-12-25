@@ -2002,5 +2002,46 @@
   "loadingTapCancel": "読込中...（タップでキャンセル）",
   "loadTimeout": "読込タイムアウト。操作可能です。",
   "waveformFailedShort": "波形取得失敗",
-  "wholeSongRange": "曲全体"
+  "wholeSongRange": "曲全体",
+  "sortLastPlayed": "聴いた日",
+  "groupByChannel": "チャンネルごと",
+  "channelSingles": "1 曲だけのチャンネル",
+  "channelUnknown": "チャンネル不明",
+  "channelRestoreName": "元の名前に戻す",
+  "channelName": "チャンネル名",
+  "channelFilling": "名前を取得中 {done} / {total}",
+  "@channelFilling": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "channelSelectedOf": "{selected} / {count} 曲",
+  "@channelSelectedOf": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unsorted": "未整理",
+  "unsortedDone": "最後の曲まで見ました",
+  "unsortedLeft": "{count, plural, =0{未整理の曲はありません} other{残り {count} 曲}}",
+  "@unsortedLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "untaggedOk": "タグなしで OK",
+  "groupOpen": "開く",
+  "groupClose": "閉じる"
 }

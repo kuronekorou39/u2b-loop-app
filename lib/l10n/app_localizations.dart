@@ -4909,6 +4909,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'曲全体'**
   String get wholeSongRange;
+
+  /// No description provided for @sortLastPlayed.
+  ///
+  /// In ja, this message translates to:
+  /// **'聴いた日'**
+  String get sortLastPlayed;
+
+  /// No description provided for @groupByChannel.
+  ///
+  /// In ja, this message translates to:
+  /// **'チャンネルごと'**
+  String get groupByChannel;
+
+  /// No description provided for @channelSingles.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 曲だけのチャンネル'**
+  String get channelSingles;
+
+  /// No description provided for @channelUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'チャンネル不明'**
+  String get channelUnknown;
+
+  /// No description provided for @channelRestoreName.
+  ///
+  /// In ja, this message translates to:
+  /// **'元の名前に戻す'**
+  String get channelRestoreName;
+
+  /// No description provided for @channelName.
+  ///
+  /// In ja, this message translates to:
+  /// **'チャンネル名'**
+  String get channelName;
+
+  /// No description provided for @channelFilling.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前を取得中 {done} / {total}'**
+  String channelFilling(int done, int total);
+
+  /// No description provided for @channelSelectedOf.
+  ///
+  /// In ja, this message translates to:
+  /// **'{selected} / {count} 曲'**
+  String channelSelectedOf(int selected, int count);
+
+  /// No description provided for @unsorted.
+  ///
+  /// In ja, this message translates to:
+  /// **'未整理'**
+  String get unsorted;
+
+  /// No description provided for @unsortedDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'最後の曲まで見ました'**
+  String get unsortedDone;
+
+  /// No description provided for @unsortedLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, =0{未整理の曲はありません} other{残り {count} 曲}}'**
+  String unsortedLeft(int count);
+
+  /// No description provided for @untaggedOk.
+  ///
+  /// In ja, this message translates to:
+  /// **'タグなしで OK'**
+  String get untaggedOk;
+
+  /// No description provided for @groupOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get groupOpen;
+
+  /// No description provided for @groupClose.
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get groupClose;
 }
 
 class _AppLocalizationsDelegate

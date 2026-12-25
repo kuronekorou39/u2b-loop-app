@@ -1,12 +1,18 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+
+import 'channel_service.dart';
 
 /// プレイリスト取り込み用の軽量な動画情報。
 class PlaylistVideoInfo {
   final String id;
   final String title;
-  const PlaylistVideoInfo({required this.id, required this.title});
+
+  /// チャンネル名（一覧から読み取れたときだけ）
+  final String? channel;
+  const PlaylistVideoInfo({required this.id, required this.title, this.channel});
 
   String get thumbnailLowUrl => 'https://i.ytimg.com/vi/$id/mqdefault.jpg';
   String get thumbnailHighUrl => 'https://i.ytimg.com/vi/$id/hqdefault.jpg';
@@ -117,6 +123,14 @@ class PlaylistService {
     return mf is String && mf.isNotEmpty ? mf : null;
   }
 
+  /// 応答の中の動画の行を読む
+  @visibleForTesting
+  List<PlaylistVideoInfo> videosIn(Object? data) {
+    final videos = <PlaylistVideoInfo>[];
+    _collectVideos(data, {}, videos);
+    return videos;
+  }
+
   /// 新 `lockupViewModel`（動画）と旧 `playlistVideoRenderer` を再帰収集。
   /// JSONの出現順＝プレイリスト順を保つ。コンテナ階層の変化に強い。
   void _collectVideos(
@@ -129,8 +143,10 @@ class PlaylistService {
         if (id is String && _isVideoId(id) && seen.add(id)) {
           final title = _at(lockup,
               ['metadata', 'lockupMetadataViewModel', 'title', 'content']);
-          out.add(
-              PlaylistVideoInfo(id: id, title: title is String ? title : ''));
+          out.add(PlaylistVideoInfo(
+              id: id,
+              title: title is String ? title : '',
+              channel: _lockupChannel(lockup)));
         }
       }
       final pvr = node['playlistVideoRenderer'];
@@ -139,8 +155,11 @@ class PlaylistService {
         if (id is String && _isVideoId(id) && seen.add(id)) {
           final title = _runsText(_at(pvr, ['title', 'runs'])) ??
               _at(pvr, ['title', 'simpleText']);
-          out.add(
-              PlaylistVideoInfo(id: id, title: title is String ? title : ''));
+          final channel = _runsText(_at(pvr, ['shortBylineText', 'runs']));
+          out.add(PlaylistVideoInfo(
+              id: id,
+              title: title is String ? title : '',
+              channel: channel == null || channel.isEmpty ? null : channel));
         }
       }
       for (final v in node.values) {
@@ -151,6 +170,26 @@ class PlaylistService {
         _collectVideos(v, seen, out);
       }
     }
+  }
+
+  /// 新しい形の行のチャンネル名（曲名の下の 1 行目）。再生回数などと取り違えないよう、
+  /// チャンネルへのリンクが付いているときだけ。連名の動画はリンクが無く、
+  /// アイコンを押すと出る一覧に名前が並ぶので、その先頭
+  static String? _lockupChannel(Map<dynamic, dynamic> lockup) {
+    final rows = _at(lockup, [
+      'metadata',
+      'lockupMetadataViewModel',
+      'metadata',
+      'contentMetadataViewModel',
+      'metadataRows',
+    ]);
+    final row = rows is List ? rows.firstOrNull : null;
+    final parts = _at(row, ['metadataParts']);
+    final text = _at(parts is List ? parts.firstOrNull : null, ['text']);
+    final name = _at(text, ['content']);
+    final linked = _findFirst(_at(text, ['commandRuns']), 'browseEndpoint') != null;
+    if (linked && name is String && name.trim().isNotEmpty) return name;
+    return ChannelService.firstCollaborator(lockup['metadata']);
   }
 
   /// 次ページの継続トークン。新 `continuationItemViewModel` と

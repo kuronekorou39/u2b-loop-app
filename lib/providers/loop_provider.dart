@@ -87,6 +87,10 @@ class LoopNotifier extends StateNotifier<LoopState> {
   static const _playCountSaveInterval = 5000; // 5秒ごとにHive保存
   int _msSinceLastSave = 0;
 
+  /// 開いた曲をこれだけ鳴らしたら「聴いた」とする（少し確かめただけの曲は数えない）
+  static const _playedAfterMs = 30000;
+  int _listenedMs = 0;
+
   LoopNotifier(this._ref) : super(const LoopState()) {
     _timer = Timer.periodic(
       const Duration(milliseconds: 100),
@@ -441,6 +445,13 @@ class LoopNotifier extends StateNotifier<LoopState> {
     _msSinceLastSave += 100;
 
     final threshold = LoopItem.playCountThresholdMs(durationMs);
+    final played = min(_playedAfterMs, threshold);
+    if (_listenedMs < played) {
+      _listenedMs += 100;
+      if (_listenedMs >= played) {
+        _ref.read(loopItemsProvider.notifier).markPlayed(currentItemId!);
+      }
+    }
     if (_playCountAccMs < threshold) {
       // しきい値未達でも定期保存（アプリ終了対策）
       if (_msSinceLastSave >= _playCountSaveInterval) {
@@ -471,6 +482,7 @@ class LoopNotifier extends StateNotifier<LoopState> {
     if (currentItemId != null && currentItemId != itemId) {
       _saveAccumulatedTime();
     }
+    if (currentItemId != itemId) _listenedMs = 0;
     currentItemId = itemId;
     _msSinceLastSave = 0;
     if (itemId != null) {

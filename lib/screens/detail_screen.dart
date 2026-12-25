@@ -608,6 +608,35 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                       ),
                     ),
                   ),
+                  // チャンネル名（タップで直す。転載の曲を本人の名前にするなど）
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                    child: InkWell(
+                      onTap: () => _editChannel(item),
+                      borderRadius: AppRadius.borderMd,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                        child: Row(
+                          children: [
+                            Icon(Icons.person_outline,
+                                size: AppIconSizes.s,
+                                color: dim.withValues(alpha: 0.7)),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                item.channel ?? context.l10n.channelUnknown,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall!.copyWith(
+                                    color: dim.withValues(
+                                        alpha: item.channel == null ? 0.5 : 0.8)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
               ];
               // 右（横画面は右の列）: テンポとキー・タグ・区間・メモ
               final body = <Widget>[
@@ -764,6 +793,18 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         maxLength: AppLimits.titleMaxLength);
     if (name == null) return;
     setState(() => _titleController.text = name);
+  }
+
+  /// 空にすると YouTube のチャンネル名に戻る。タグと同じくその場で保存する
+  Future<void> _editChannel(LoopItem item) async {
+    final name = await AppDialogs.prompt(context,
+        title: context.l10n.channelName,
+        initialValue: item.channel ?? '',
+        hintText: context.l10n.channelName,
+        maxLength: AppLimits.titleMaxLength,
+        allowEmpty: true);
+    if (name == null) return;
+    await ref.read(loopItemsProvider.notifier).setChannel([item.id], name);
   }
 
   /// メモは空にもできるので AppDialogs.prompt（空 = キャンセル扱い）は使わない

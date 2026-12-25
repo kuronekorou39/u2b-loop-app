@@ -68,18 +68,27 @@ class SelectionDim extends StatelessWidget {
     required this.selecting,
     required this.selected,
     required this.child,
+    this.faded = false,
   });
 
   final bool selecting;
   final bool selected;
   final Widget child;
 
+  /// ふだんから控えめに出す（長く聴いていない曲）。選択中は選択の明暗だけにする
+  final bool faded;
+
   static const dimOpacity = 0.45;
+  static const fadedOpacity = 0.55;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedOpacity(
-      opacity: selecting && !selected ? dimOpacity : 1,
+      opacity: selecting
+          ? (selected ? 1 : dimOpacity)
+          : faded
+              ? fadedOpacity
+              : 1,
       duration: const Duration(milliseconds: 150),
       child: child,
     );

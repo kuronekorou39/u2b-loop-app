@@ -2884,4 +2884,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wholeSongRange => 'Full song';
+
+  @override
+  String get sortLastPlayed => 'Last played';
+
+  @override
+  String get groupByChannel => 'By channel';
+
+  @override
+  String get channelSingles => 'Channels with one song';
+
+  @override
+  String get channelUnknown => 'Unknown channel';
+
+  @override
+  String get channelRestoreName => 'Restore original name';
+
+  @override
+  String get channelName => 'Channel name';
+
+  @override
+  String channelFilling(int done, int total) {
+    return 'Getting names $done / $total';
+  }
+
+  @override
+  String channelSelectedOf(int selected, int count) {
+    return '$selected / $count';
+  }
+
+  @override
+  String get unsorted => 'Unsorted';
+
+  @override
+  String get unsortedDone => 'That was the last song';
+
+  @override
+  String unsortedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs left',
+      one: '1 song left',
+      zero: 'Nothing left to sort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get untaggedOk => 'No tag needed';
+
+  @override
+  String get groupOpen => 'Open';
+
+  @override
+  String get groupClose => 'Close';
 }

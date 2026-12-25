@@ -6,14 +6,15 @@ enum ItemSortField {
   updated,
   created,
   title,
-  playCount;
-
+  playCount,
+  lastPlayed;
 
   String get label => switch (this) {
         updated => L10n.current.sortUpdated,
         created => L10n.current.sortCreated,
         title => L10n.current.sortTitle,
         playCount => L10n.current.sortPlayCount,
+        lastPlayed => L10n.current.sortLastPlayed,
       };
 }
 
@@ -71,13 +72,14 @@ class ItemFilter {
     }).toList();
   }
 
-  /// 曲名とメモの部分一致（大文字小文字は区別しない）
+  /// 曲名・チャンネル名・メモの部分一致（大文字小文字は区別しない）
   static List<LoopItem> bySearch(List<LoopItem> items, String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return items;
     return items
         .where((i) =>
             i.title.toLowerCase().contains(q) ||
+            (i.channel ?? '').toLowerCase().contains(q) ||
             (i.memo ?? '').toLowerCase().contains(q))
         .toList();
   }
@@ -90,6 +92,8 @@ class ItemFilter {
       ItemSortField.created => (a, b) => a.createdAt.compareTo(b.createdAt),
       ItemSortField.title => (a, b) => a.title.compareTo(b.title),
       ItemSortField.playCount => (a, b) => a.playCount.compareTo(b.playCount),
+      ItemSortField.lastPlayed => (a, b) =>
+          (a.lastPlayedAt ?? 0).compareTo(b.lastPlayedAt ?? 0),
     };
     return List<LoopItem>.from(items)
       ..sort(descending ? (a, b) => ascending(b, a) : ascending);

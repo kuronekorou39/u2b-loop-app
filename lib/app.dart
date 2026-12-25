@@ -9,6 +9,7 @@ import 'core/app_navigation.dart';
 import 'core/l10n.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
+import 'providers/channel_fill_provider.dart';
 import 'providers/data_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/perf_overlay_provider.dart';
@@ -187,6 +188,7 @@ class _HomeState extends ConsumerState<_Home> with WidgetsBindingObserver {
       unawaited(SharedEdgeService.scanLibrary(ref.read(loopItemsProvider.notifier)));
       unawaited(ref.read(thumbnailQueueProvider.notifier).restoreOnLaunch());
       unawaited(ref.read(loopItemsProvider.notifier).renamePlaceholders());
+      unawaited(ref.read(channelFillProvider.notifier).start());
     });
   }
 

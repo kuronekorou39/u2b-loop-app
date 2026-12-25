@@ -334,6 +334,7 @@ class YouTubeImportFlow {
                 title: v.title,
                 url: 'https://youtu.be/${v.id}',
                 thumbnailUrl: v.thumbnailHighUrl,
+                channel: v.channel,
               ))
           .toList(),
       tagId: tagId,

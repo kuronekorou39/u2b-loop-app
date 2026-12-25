@@ -19,6 +19,7 @@ import '../../widgets/reorder_handle.dart';
 import '../../widgets/selection_mark.dart';
 import '../../widgets/tag_chip.dart';
 import '../../widgets/thumb_picker_sheet.dart';
+import '../triage_screen.dart';
 import 'home_parts.dart';
 
 /// タグ一覧の表示: リスト / グリッド大 / グリッド小（小は並べ替え向け。列数は幅で決まる）
@@ -181,9 +182,27 @@ class TagManagerTab extends ConsumerWidget {
     final tags = ref.watch(tagsProvider);
     final allItems = ref.watch(loopItemsProvider);
 
+    // まだ片付けていない曲（1 曲ずつタグを付ける画面へ）。無ければ出さない
+    final unsorted = allItems.where((i) => i.isUnsorted).length;
+    Widget? unsortedRow({required bool card}) => unsorted == 0
+        ? null
+        : ReorderDim(
+            reordering: selecting || reordering,
+            child: _UnsortedRow(count: unsorted, card: card),
+          );
+
     if (tags.isEmpty) {
-      return EmptyHint(
-          icon: Icons.label_outline, title: context.l10n.tagsEmpty, subtitle: context.l10n.plusToCreate2);
+      return Column(
+        children: [
+          ?unsortedRow(card: true),
+          Expanded(
+            child: EmptyHint(
+                icon: Icons.label_outline,
+                title: context.l10n.tagsEmpty,
+                subtitle: context.l10n.plusToCreate2),
+          ),
+        ],
+      );
     }
 
     int countOf(Tag tag) =>
@@ -201,6 +220,7 @@ class TagManagerTab extends ConsumerWidget {
       return Column(
         children: [
           const _TagOrderHint(),
+          ?unsortedRow(card: true),
           Expanded(
             child: _TagGrid(
               tags: tags,
@@ -223,7 +243,10 @@ class TagManagerTab extends ConsumerWidget {
     return HomeListSurface(
       child: ReorderableListView.builder(
         padding: HomeListSurface.listPadding,
-        header: const _TagOrderHint(),
+        header: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [const _TagOrderHint(), ?unsortedRow(card: false)],
+        ),
         buildDefaultDragHandles: false,
         itemCount: tags.length,
         onReorderItem: ref.read(tagsProvider.notifier).reorder,
@@ -359,6 +382,53 @@ class TagManagerTab extends ConsumerWidget {
         maxLength: AppLimits.tagNameMaxLength);
     if (name == null) return;
     ref.read(tagsProvider.notifier).rename(tag.id, name);
+  }
+}
+
+/// 一覧の先頭の「未整理」。押すと 1 曲ずつ片付ける画面（[TriageScreen]）
+class _UnsortedRow extends StatelessWidget {
+  const _UnsortedRow({required this.count, required this.card});
+
+  final int count;
+
+  /// グリッド表示のとき（まわりに面が無いので面を敷く）
+  final bool card;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    void open() => Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const TriageScreen()));
+    final row = ListTile(
+      contentPadding: const EdgeInsetsDirectional.only(
+          start: AppSpacing.xl, end: TagManagerTab._rowEndPadding),
+      leading: const Icon(Icons.inbox_outlined, size: AppIconSizes.lg),
+      title: Text(context.l10n.unsorted, style: textTheme.bodyLarge),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(context.l10n.songCount(count), style: textTheme.bodySmall),
+          SizedBox.square(
+            dimension: TagManagerTab._trailingButtonSize,
+            child: Icon(Icons.chevron_right,
+                size: AppIconSizes.md, color: AppTheme.muted(context)),
+          ),
+        ],
+      ),
+      onTap: open,
+    );
+    if (!card) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [row, const Divider(height: 1)],
+      );
+    }
+    return GlassSurface(
+      radius: 14,
+      margin: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm),
+      child: ClipRRect(borderRadius: BorderRadius.circular(14), child: row),
+    );
   }
 }
 
