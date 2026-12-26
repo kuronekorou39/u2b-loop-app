@@ -47,7 +47,7 @@ class PipHandlers {
   final bool Function()? getPlayState;
 }
 
-/// ネイティブ（MainActivity.kt / PlaybackService.kt）の PiP・バックグラウンド再生通知との橋渡し。
+/// ネイティブ（MainActivity.kt / PlaybackService.kt / AppDelegate.swift）の PiP・バックグラウンド再生通知との橋渡し。
 ///
 /// 送る側は static、受ける側は [listen] に [PipHandlers] を渡す。
 /// メソッド名と引数のキーはネイティブと一字一句一致している必要があるので、

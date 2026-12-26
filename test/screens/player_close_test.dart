@@ -189,6 +189,38 @@ void main() {
     return result;
   }
 
+  testScreen('画面を消している間にイヤホンが抜けたら止まり、戻っても鳴り出さない', (tester) async {
+    push(PlayerScreen(item: songs[0]));
+    await settle(tester);
+    expect(player.playing, isTrue);
+
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await native(tester, 'onAudioNoisy');
+    expect(player.playing, isFalse);
+    // 裏で止められたときに鳴らし直す処理（0.5 秒後）が働かない
+    await tester.pump(const Duration(seconds: 1));
+    expect(player.playing, isFalse);
+
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await settle(tester);
+    expect(player.playing, isFalse);
+
+    nav.currentState!.pop();
+    await settle(tester);
+  });
+
   testScreen('単体再生: 閉じた後も通知の一時停止とイヤホン抜けが効く', (tester) async {
     push(PlayerScreen(item: songs[0]));
     await settle(tester);

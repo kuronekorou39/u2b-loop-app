@@ -173,6 +173,17 @@ enum AppLanguage {
       }
     }
 
+    // イヤホンが抜けた・Bluetooth が切れたら止める（Android の ACTION_AUDIO_BECOMING_NOISY と同じ）。
+    // 知らせが無いと、mpv は出力先がスピーカーに変わってもそのまま鳴らし続ける
+    NotificationCenter.default.addObserver(
+      forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+    ) { note in
+      guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+            AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable
+      else { return }
+      pc.invokeMethod("onAudioNoisy", arguments: nil)
+    }
+
     DispatchQueue.main.async { [weak self] in
       self?.setupPiPIfReady()
     }
