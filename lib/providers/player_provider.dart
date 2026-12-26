@@ -129,15 +129,14 @@ final slotPlayerProvider = Provider.family<Player, ActiveSlot>((ref, slot) {
   };
 });
 
-/// 作ってあるプレイヤーをすべて止め、スロットを最初（A が鳴る・B が次）に戻す。
-/// C は作っていなければ作らない
-void stopAllPlayers(WidgetRef ref, {bool resetSlots = false}) {
+/// 作ってあるプレイヤーをすべて止める。C は作っていなければ作らない。
+/// 画面の後始末（dispose）からも呼べるよう、WidgetRef ではなくコンテナから読む
+void stopAllPlayers(ProviderContainer container) {
   try {
-    ref.read(playerAProvider).stop();
-    ref.read(playerBProvider).stop();
-    if (ref.exists(playerCProvider)) ref.read(playerCProvider).stop();
+    container.read(playerAProvider).stop();
+    container.read(playerBProvider).stop();
+    if (container.exists(playerCProvider)) container.read(playerCProvider).stop();
   } catch (_) {}
-  if (resetSlots) resetPlayerSlots(ref);
 }
 
 /// スロットを最初（A が鳴る・B が次）に戻す

@@ -7,6 +7,7 @@ import '../../models/video_source.dart';
 import '../../providers/data_provider.dart';
 import '../../providers/mini_player_provider.dart';
 import '../../providers/player_provider.dart';
+import 'pip_bridge.dart';
 import 'playlist_engine.dart';
 import '../../providers/playlist_player_provider.dart';
 import '../../providers/provider_reader.dart';
@@ -32,6 +33,44 @@ PlaylistTransportController startMiniTransport(ProviderReader read,
   // 画面が途中まで読んでいた分も捨てない（予約が無ければ監視が残り時間で読みに行く）
   transport.startPreloadMonitor(keepPreload: true);
   return transport;
+}
+
+/// ミニプレイヤー中（再生画面を閉じた後）の、通知・PiP のボタンとイヤホン抜けの受け口。
+///
+/// 画面の ref は画面が消えると例外になるので、[read]（ProviderContainer.read）から読む。
+/// [transport] はプレイリストの進行役。単体再生では null（前後の曲が無い）
+void listenPipForMini(ProviderReader read,
+    {PlaylistTransportController? transport}) {
+  void notify() => PipBridge.notifyPlayState(
+        playing: read(playerProvider).state.playing,
+        item: read(miniPlayerProvider).item,
+      );
+  PipBridge.listen(PipHandlers(
+    // PiP の映像はアプリのルートが pipModeProvider を見て出すので、伝えるだけでよい
+    onPiPChanged: (inPiP) => read(pipModeProvider.notifier).state = inPiP,
+    onAction: (action) async {
+      switch (action) {
+        case PipAction.playPause:
+          await read(playerProvider).playOrPause();
+          notify();
+        case PipAction.next:
+          await transport?.manualNext();
+        case PipAction.prev:
+          await transport?.manualPrev();
+      }
+    },
+    onAudioDeviceChanged: (device) =>
+        read(audioDeviceProvider.notifier).state = device,
+    onAudioNoisy: () async {
+      // ヘッドホン抜き/Bluetooth切断 → 一時停止。
+      // 止まっているときは伝えない（ミニプレイヤーを閉じた後だと、消した通知がまた出る）
+      final player = read(playerProvider);
+      if (!player.state.playing) return;
+      await player.pause();
+      notify();
+    },
+    getPlayState: () => read(playerProvider).state.playing,
+  ));
 }
 
 /// 画面の無いときの [TransportHost]。映像・波形はプロバイダーに入れておくだけ

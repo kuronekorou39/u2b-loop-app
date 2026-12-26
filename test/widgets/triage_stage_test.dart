@@ -162,6 +162,22 @@ void main() {
     container.dispose();
   });
 
+  testWidgets('イヤホンが抜けたら一時停止', (tester) async {
+    setUpPlayers(tester);
+    await show(tester, await song('a'));
+    await settle(tester);
+    tester.takeException();
+    expect(player.playing, isTrue);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'com.u2bloop/pip',
+        const StandardMethodCodec()
+            .encodeMethodCall(const MethodCall('onAudioNoisy')),
+        (_) {});
+    expect(player.playing, isFalse);
+    await show(tester, null);
+    container.dispose();
+  });
+
   testWidgets('アプリが裏に回ったら一時停止', (tester) async {
     setUpPlayers(tester);
     await show(tester, await song('a'));

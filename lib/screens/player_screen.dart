@@ -86,8 +86,6 @@ import '../services/tail_renderer.dart';
 import '../widgets/player/first_verse_sheet.dart';
 
 /// 汎用プレーヤー画面。単体再生・プレイリスト再生・PiP対応。
-/// ミニプレイヤー中に通知・PiPから届くメディア操作の受け口。
-/// PlayerScreen の dispose 後に呼ばれるため、ref や mounted に依存しないこと。
 class PlayerScreen extends ConsumerStatefulWidget {
   final LoopItem item;
   final List<LoopItem>? playlistItems;
@@ -210,9 +208,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
 
   bool _wasPlayingBeforePause = false;
 
-  /// ミニプレイヤー中（この画面の dispose 後）のプレイリスト進行と、通知・PiP のボタン。
-  /// 画面と同じ PlaylistTransportController を、画面の無い受け口で動かす
-  PlaylistTransportController? _miniTransport;
+  /// 画面が消えた後も使える読み口（ミニプレイヤーへの引き渡しと [dispose] で使う）
+  late final ProviderContainer _container;
 
   /// 字幕の用意（オフライン SRT / YouTube 取得 / 言語の選び直し）
   late final _subtitles = SubtitleLoader(ref, isMounted: () => mounted);
@@ -220,6 +217,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   @override
   void initState() {
     super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
     WidgetsBinding.instance.addObserver(this);
     setPlayerScreenActive(true);
     // 帯域の波形はデコードの少しあとで保存される。鳴っている曲・次の曲のができたら、
@@ -309,7 +307,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       // ミニプレイヤーが再生中: 停止してから新規ロード
       if (miniState.item != null || miniState.active) {
         ref.read(miniPlayerProvider.notifier).deactivate();
-        stopAllPlayers(ref);
+        stopAllPlayers(_container);
       }
 
       // 前のプレイリスト（ミニプレイヤーで続いていた分も）を打ち切る
@@ -377,36 +375,38 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     if (Platform.isIOS) PipBridge.setVideoHidden(hide);
   }
 
+  /// 「戻る」で再生をミニプレイヤーに引き渡した（[dispose] で再生に触らない）
+  bool _handedOver = false;
+
+  /// 「戻る」で閉じる: この画面の間だけの設定を戻して、再生をミニプレイヤーに引き渡す。
+  /// 画面が消えるのは閉じる動きの後で、その間に別の曲を開かれることもある。
+  /// 後から消えた画面が新しい再生を止めないよう、引き渡しはここで全部済ませる
+  void _handOver() {
+    // 単体再生で AB を編集中に戻ったら、「保存して終了」と同じく残す
+    if (_editMode && !_isPlaylist) _finishEdit();
+    // 練習モードは画面と一緒に終える（速度と消していた音を戻す）
+    _stopPractice();
+    // 「動画」のオフはこの画面の間だけ（ミニプレイヤーや PiP に残さない）
+    if (_hideVideo) _publishHideVideo(false);
+    _activateMiniPlayer();
+    _handedOver = true;
+  }
+
+  /// ここでは ref は使えない（必ず例外になり、その先が実行されない）。[_container] から読む
   @override
   void dispose() {
-    // 「動画」のオフはこの画面の間だけ（ミニプレイヤーや PiP に残さない）
-    // 後始末の最中は provider を書き換えられないので、次の番に回す
-    if (_hideVideo) {
-      final hidden = ref.read(videoHiddenProvider.notifier);
-      Future.microtask(() => hidden.state = false);
-      if (Platform.isIOS) PipBridge.setVideoHidden(false);
-    }
-    // 練習モードは画面と一緒に終える（速度と消していた音を戻す。ミニプレイヤーへ続くときのため）
-    try {
-      if (ref.read(practiceProvider) != null) {
-        ref.read(practiceProvider.notifier).stop();
-        _transport.setBaseVolume(
-            _normalizedVolume(_currentItem, ignorePractice: true));
-      }
-    } catch (_) {}
     WidgetsBinding.instance.removeObserver(this);
     _bandsSub?.cancel();
     setPlayerScreenActive(false);
     _progress.dispose();
     _overlayHideTimer?.cancel();
+    _trackListController.dispose();
+    _transport.dispose();
+    _waveform.dispose();
+    // 全画面モード解除（バックジェスチャ等で全画面のまま離脱しても向きを戻す）
     if (_isFullscreen) {
       GestureBinding.instance.pointerRouter
           .removeGlobalRoute(_onFullscreenPointer);
-    }
-    _trackListController.dispose();
-    _transport.dispose();
-    // 全画面モード解除（バックジェスチャ等で全画面のまま離脱しても向きを戻す）
-    if (_isFullscreen) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
       SystemChrome.setPreferredOrientations(const [
         DeviceOrientation.portraitUp,
@@ -414,76 +414,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
         DeviceOrientation.landscapeRight,
       ]);
     }
-
-    // ミニプレイヤー有効時は再生状態を温存
-    final miniActive = ref.read(miniPlayerProvider).active;
-
-    // 自動PiP: ミニプレイヤー有効時は維持（PiP突入後にPlayerScreenに遷移する）
-    if (!miniActive) {
-      PipBridge.setAutoPiP(enabled: false);
-      try {
-        ref.read(loopProvider.notifier).setCurrentItem(null);
-        stopAllPlayers(ref);
-        ref.read(loopProvider.notifier).onBPointReached = null;
-        ref.read(loopProvider.notifier).onTrackEnd = null;
-        if (_isPlaylist) ref.read(playlistPlayerProvider.notifier).clear();
-        ref.read(playlistEngineProvider).endSession();
-        resetPlayerSlots(ref);
-      } catch (_) {}
-    }
-
-    // dispose後もプロバイダーコンテナは生きているので、コントローラを先に捕まえておく
-    final pipMode = ref.read(pipModeProvider.notifier);
-
-    if (miniActive) {
-      // ミニプレイヤー中のハンドラ。
-      // PiP表示はアプリのルートが pipModeProvider を見て切り替えるので、
-      // ここでは状態を伝えるだけでよい（以前はPiP突入後にPlayerScreenを
-      // pushして映像に差し替えようとしていたが、PiPに入った後では手遅れで、
-      // 一覧画面がそのままPiPに映っていた）。
-      // 単体再生（プレイリストでない）では _miniTransport が無いので、
-      // 再生/一時停止だけは直接プレイヤーを叩く
-      final transport = _miniTransport;
-      final engine = ref.read(playlistEngineProvider);
-      final miniNotifier = ref.read(miniPlayerProvider.notifier);
-      final audioDevice = ref.read(audioDeviceProvider.notifier);
-      void notify() => PipBridge.notifyPlayState(
-            playing: engine.activePlayer.state.playing,
-            item: miniNotifier.currentState.item,
-          );
-      PipBridge.listen(PipHandlers(
-        onPiPChanged: (inPiP) => pipMode.state = inPiP,
-        onAction: (action) async {
-          switch (action) {
-            case PipAction.playPause:
-              await engine.activePlayer.playOrPause();
-              notify();
-            case PipAction.next:
-              await transport?.manualNext();
-            case PipAction.prev:
-              await transport?.manualPrev();
-          }
-        },
-        onAudioDeviceChanged: (device) => audioDevice.state = device,
-        onAudioNoisy: () async {
-          // ヘッドホン抜き/Bluetooth切断 → 一時停止
-          final player = engine.activePlayer;
-          if (player.state.playing) await player.pause();
-          notify();
-        },
-        getPlayState: () => engine.activePlayer.state.playing,
-      ));
-    } else {
-      pipMode.state = false;
-      PipBridge.stopListening();
-    }
-    _waveform.dispose();
-    // ミニプレイヤー非アクティブならバックグラウンド再生停止
-    if (!miniActive) {
-      WakelockPlus.disable();
-      PipBridge.stopPlaybackService();
-    }
+    if (!_handedOver) _stopPlayback();
     super.dispose();
+  }
+
+  /// 「戻る」を通らずに画面が消えた: 引き渡す先が無いので止める。
+  /// 後始末の最中は provider の値を書き換えられないので、曲順やスロットは次に開くときに任せる
+  void _stopPlayback() {
+    _container.read(loopProvider.notifier)
+      ..setCurrentItem(null)
+      ..onBPointReached = null
+      ..onTrackEnd = null;
+    stopAllPlayers(_container);
+    PipBridge.setAutoPiP(enabled: false);
+    PipBridge.stopListening();
+    PipBridge.stopPlaybackService();
+    WakelockPlus.disable();
   }
 
   // =====================================================================
@@ -1802,9 +1748,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       canPop: !_isFullscreen,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
-          // 単体再生で AB を編集中に戻ったら、「保存して終了」と同じく残す
-          if (_editMode && !_isPlaylist) _finishEdit();
-          _activateMiniPlayer();
+          _handOver();
         } else if (_isFullscreen) {
           _exitFullscreen();
         }
@@ -1895,15 +1839,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     );
 
     // プレイリストモード: dispose 後も動く進行役を立てる（画面側のコールバックと置き換わる）。
-    // ref.read は dispose 後に使えないので、provider コンテナに生き続けるものをここで渡す
-    if (_isPlaylist) {
-      // 先読み済みの次曲（✓）は進行役に引き継ぐ（読み直さない）。読み込み中の分は
-      // 画面と一緒に止まるので、進行役が自分で読みに行く
-      _miniTransport = startMiniTransport(
-        ProviderScope.containerOf(context, listen: false).read,
-        preloadedIndex: _transport.preloadedIndex,
-      );
-    }
+    // 先読み済みの次曲（✓）は進行役に引き継ぐ（読み直さない）。読み込み中の分は
+    // 画面と一緒に止まるので、進行役が自分で読みに行く
+    final transport = _isPlaylist
+        ? startMiniTransport(_container.read,
+            preloadedIndex: _transport.preloadedIndex)
+        : null;
+    // 通知・PiP のボタンとイヤホン抜けの受け口も、画面が消えた後も動くものに替える
+    listenPipForMini(_container.read, transport: transport);
   }
 
   // =====================================================================

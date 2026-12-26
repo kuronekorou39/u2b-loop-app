@@ -98,12 +98,20 @@ class _TriageStageState extends ConsumerState<TriageStage>
   /// ミニプレイヤーで鳴っていた曲・プレイリストを終わらせて、プレイヤーを使う
   void _takeOver() {
     ref.read(miniPlayerProvider.notifier).deactivate();
-    stopAllPlayers(ref);
+    stopAllPlayers(_container);
     ref.read(playlistEngineProvider).endPlaylist();
     resetPlayerSlots(ref);
     PipBridge.setAutoPiP(enabled: false);
     PipBridge.stopPlaybackService();
-    PipBridge.stopListening();
+    // イヤホンが抜けたら止める。閉じた後に届いても、止まっているので何も起きない
+    PipBridge.listen(PipHandlers(
+      onAudioDeviceChanged: (device) =>
+          _container.read(audioDeviceProvider.notifier).state = device,
+      onAudioNoisy: () async {
+        final player = _container.read(playerProvider);
+        if (player.state.playing) await player.pause();
+      },
+    ));
     WakelockPlus.enable();
   }
 
